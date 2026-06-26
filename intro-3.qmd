@@ -1,0 +1,309 @@
+# Inferential Statistics
+
+Inferential statistics is a branch of statistics that allows us to draw conclusions about a population based on a sample of data. It involves using probability theory to make predictions or inferences about a population parameter based on sample data.
+
+The name **inference** comes from the Latin word *inferre*, which means "to bring in" or "to deduce." In statistics, inference refers to the process of drawing conclusions about a population based on a sample of data, given uncertainty about those conclusions.
+
+We use inferential statistics for many things, but particularly for **hypothesis testing**.
+
+- **Hypothesis testing:** to test assumptions or claims about differences between groups or relationships between variables. For example, we might want to test whether a new drug is more effective than an existing one. Hypothesis testing allows us to make decisions about the effectiveness of the new drug based on sample data, given the results of the test and its uncertainty estimates. The hypothesis-testing world is vast, including:
+  - *Difference between means:* used to compare the means of two groups to determine whether there is a statistically significant difference between them. For example, comparing the average test scores of students who received different teaching methods.
+  - *Difference between proportions:* used to compare the proportions of two groups. For example, comparing the proportion of people who support a particular political candidate in two different regions.
+  - *Correlation and regression analysis:* used to examine the relationship between two or more variables. For example, investigating whether there is a relationship between hours of study and exam performance.
+  - *ROC curve analysis:* used to evaluate the performance of a binary classification model. For example, assessing the accuracy of a medical test in diagnosing a disease.
+
+There are classically two schools of thought in inferential statistics: **frequentist** and **Bayesian**.
+
+## Frequentist Approach
+
+First, the **frequentist** approach is based on the idea that probabilities are long-run frequencies of events. In this approach, we use sample data to make inferences about population parameters, relying on hypothesis testing and confidence intervals to draw conclusions. Frequentist methods are widely used in scientific research and are often considered the standard approach to statistical inference.
+
+The frequentist approach assumes that, as the sample size grows, any probability distribution of the sample mean converges to a normal distribution. This is known as the Central Limit Theorem (CLT). The CLT states that, given a sufficiently large sample size, the sampling distribution of the sample mean will be approximately normally distributed, regardless of the shape of the population distribution. The foundation of frequentist statistics is algebraically based on the CLT, which in turn is founded on the Law of Large Numbers (LLN). The LLN states that as the sample size increases, the sample mean converges to the population mean. This means that with a large enough sample size, we can make accurate inferences about the population based on the sample data. For example, if we draw a small sample, the convergence will probably be poor; however, as we increase it, the convergence improves until it approaches the "truth." Let's see this graphically in @fig-clt-grid.
+
+```{r}
+#| label: fig-clt-grid
+#| fig-cap: "Law of Large Numbers for different sample sizes converging to a given parameter $E(X)$."
+
+if (!requireNamespace("ggplot2", quietly = TRUE)) install.packages("ggplot2")
+library(ggplot2)
+
+# Set seed for reproducibility
+set.seed(42)
+
+# 1. Simulation setup
+lambda <- 0.2
+true_mean <- 5
+num_simulations <- 2000
+sample_sizes <- c(10, 50, 100, 500)
+
+# 2. Generate data for the histograms
+df_list <- list()
+
+for (n in sample_sizes) {
+  raw_samples <- matrix(rexp(num_simulations * n, rate = lambda),
+                        nrow = num_simulations, ncol = n)
+
+  df_list[[as.character(n)]] <- data.frame(
+    means = rowMeans(raw_samples),
+    n = paste("n =", n),   # Facet label
+    n_numeric = n          # Kept for calculations
+  )
+}
+df_total <- do.call(rbind, df_list)
+# Keep facets in the correct numerical order
+df_total$n <- factor(df_total$n, levels = paste("n =", sample_sizes))
+
+# 3. Generate smooth theoretical normal curves for each facet
+x_vals <- seq(true_mean - 4, true_mean + 4, length.out = 1000)
+curve_list <- list()
+
+for (n in sample_sizes) {
+  standard_error <- true_mean / sqrt(n)
+  y_vals <- dnorm(x_vals, mean = true_mean, sd = standard_error)
+
+  curve_list[[as.character(n)]] <- data.frame(
+    means = x_vals,
+    density = y_vals,
+    n = paste("n =", n)
+  )
+}
+df_curves <- do.call(rbind, curve_list)
+df_curves$n <- factor(df_curves$n, levels = paste("n =", sample_sizes))
+
+# 4. Plot with facet wrap
+ggplot(df_total, aes(x = means)) +
+  # Empirical histograms
+  geom_histogram(aes(y = after_stat(density)), bins = 40,
+                 fill = "skyblue", color = "white", alpha = 0.7, linewidth = 0.3) +
+  # Smooth theoretical normal curves
+  geom_line(data = df_curves, aes(x = means, y = density),
+            color = "gray60", linewidth = 0.5) +
+  # True population mean reference line
+  geom_vline(xintercept = true_mean, linetype = "dashed", color = "black", linewidth = 0.7) +
+  # 2 x 2 grid facet
+  facet_wrap(~ n, nrow = 2, scales = "free_y") +
+  labs(
+    title = "Central Limit Theorem (CLT) Comparison Grid",
+    subtitle = sprintf("Distribution of %s sample means from an Exponential Population (True Mean = %d)",
+                       format(num_simulations, big.mark = ","), true_mean),
+    x = "Value of Sample Means",
+    y = "Density",
+    caption = "Gray Curve = Theoretical Normal Distribution | Dashed Line = True Population Mean"
+  ) +
+  xlim(true_mean - 4, true_mean + 4) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5),
+    plot.subtitle = element_text(color = "gray30", hjust = 0.5),
+    strip.text = element_text(face = "bold", size = 12),
+    panel.spacing = unit(1.5, "lines")
+  )
+```
+
+### What Is the Best Implication of the CLT?
+
+The best implication of the Central Limit Theorem (CLT) is that it allows us to make inferences about population parameters even when the underlying population distribution is not normal. Specifically, it states that the sampling distribution of the sample mean will be approximately normally distributed, regardless of the shape of the population distribution, provided that the sample size is sufficiently large. This means that we can apply statistical techniques that assume normality — such as confidence intervals and hypothesis tests — to a wide range of problems, making it a powerful tool in inferential statistics.
+
+### Why Should I Know About the CLT if I Am an Epidemiologist, Not a Statistician?
+
+For an epidemiologist, understanding the Central Limit Theorem (CLT) is crucial because it underpins many statistical methods used in public health research. Epidemiologists often work with sample data to make inferences about larger populations, such as estimating disease prevalence, assessing risk factors, or evaluating interventions. The CLT allows them to:
+
+- **Make valid inferences:** by knowing that the sampling distribution of the sample mean is approximately normal, epidemiologists can apply statistical tests and construct confidence intervals even when the underlying population distribution is unknown or non-normal.
+- **Design studies effectively:** understanding the CLT helps epidemiologists determine appropriate sample sizes, ensuring that their estimates are reliable and that they have sufficient power to detect meaningful effects.
+
+### Calculating Confidence Intervals
+
+Confidence intervals play a central role in the frequentist approach to inferential statistics. Before going into any calculation, it is **fundamental** to understand their meaning correctly.
+
+**Wrong way to interpret a confidence interval:** *"There is a 95% probability that the true population parameter lies within this interval."* This is incorrect because the true population parameter is fixed and does not vary; it either lies within the interval or it does not. In other words, with a real example: if I want to estimate the mean association between obesity and excessive ultra-processed food consumption, and my **relative risk** is $1.40$ with a 95% confidence interval of $(1.10, 1.80)$, it is **incorrect** to say that there is a 95% probability that the true relative risk fluctuates in the range $1.10$ to $1.80$. **The true relative risk is fixed and does not vary!**
+
+**Correct way to interpret a confidence interval:** *"If we were to repeat the sampling process many times and construct a confidence interval from each sample (experiment), we would expect approximately 95% of those intervals to contain the true population parameter."* In other words, with a real example: if I want to estimate the mean association between obesity and excessive ultra-processed food consumption, and my **relative risk** is $1.40$ with a 95% confidence interval of $(1.10, 1.80)$, it is **correct** to say that if we were to repeat the sampling process (experiment) many times and construct a confidence interval from each one, we would expect approximately 95% of those intervals — which will vary — to contain the true relative risk. That is, we would encounter:
+
+$$
+\Omega_{\text{95\% CI}} = \{ (1.10, 1.80), (1.15, 1.85), (1.05, 2.10), \dots, n \text{ intervals} \} \rightarrow \text{LL CI} \geq 1.00
+$$
+
+@fig-cl-interpretation illustrates 100 simulated 95% confidence intervals around the true relative risk of $1.40$ for the association between obesity and excessive ultra-processed food consumption.
+
+```{r}
+#| label: fig-cl-interpretation
+#| fig-cap: "Frequentist interpretation of 95% confidence intervals over 100 independent experiments."
+
+if (!requireNamespace("ggplot2", quietly = TRUE)) install.packages("ggplot2")
+library(ggplot2)
+
+set.seed(123) # For reproducible intervals
+
+# 1. Setup parameters
+true_rr <- 1.40
+n_experiments <- 100
+sample_size <- 250
+true_log_rr <- log(true_rr)
+se_log_rr <- 0.15 # Standard error controlling the width of the intervals
+
+# 2. Simulate 100 experiments
+sim_data <- data.frame(experiment = 1:n_experiments)
+# Simulate sample log RRs around the true log RR
+sim_data$sample_log_rr <- rnorm(n_experiments, mean = true_log_rr, sd = se_log_rr)
+# 95% CI bounds in log scale, then exponentiate back to the RR scale
+sim_data$lower_rr <- exp(sim_data$sample_log_rr - 1.96 * se_log_rr)
+sim_data$upper_rr <- exp(sim_data$sample_log_rr + 1.96 * se_log_rr)
+sim_data$mean_rr  <- exp(sim_data$sample_log_rr)
+
+# Does the interval contain the true RR (1.40)?
+sim_data$captures_true <- with(sim_data, lower_rr <= true_rr & upper_rr >= true_rr)
+sim_data$color_status <- ifelse(sim_data$captures_true, "Contains True RR (95%)", "Misses True RR (5%)")
+
+# 3. Lollipop-style interval plot
+ggplot(sim_data, aes(x = experiment, y = mean_rr)) +
+  # Horizontal reference line for the true population parameter
+  geom_hline(yintercept = true_rr, linetype = "dashed", color = "black", linewidth = 0.4) +
+  # Intervals (the vertical sticks)
+  geom_linerange(aes(ymin = lower_rr, ymax = upper_rr, color = color_status),
+                 alpha = 0.7, linewidth = 0.6) +
+  # Sample means (the lollipop heads)
+  geom_point(aes(color = color_status), size = 1.5) +
+  scale_color_manual(values = c("Contains True RR (95%)" = "lightblue",
+                                "Misses True RR (5%)" = "pink")) +
+  labs(
+    title = "Interpretation of 95% Confidence Intervals",
+    subtitle = paste("100 Simulated Experiments attempting to capture the true Relative Risk =", true_rr),
+    x = "Independent Experiments (Replications)",
+    y = "Relative Risk (RR) with 95% CI",
+    color = "Interval Status"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5),
+    plot.subtitle = element_text(color = "gray30", hjust = 0.5),
+    legend.position = "bottom",
+    panel.grid.minor = element_blank()
+  )
+```
+
+### Calculating *P*-values
+
+*P*-values are a fundamental concept in hypothesis testing, a key component of inferential statistics. A *P*-value is the probability of obtaining a test statistic at least as extreme as the one observed, assuming that the null hypothesis is true. It provides a measure of the strength of evidence against the null hypothesis.
+
+#### What Is a Null Hypothesis?
+
+Briefly, the null hypothesis can be considered a **transitory truth** — a statement that we assume to be true **before** collecting any data, for the purpose of confronting it with the observed data. The null hypothesis **can never be accepted**. This is a philosophical point, but it is fundamental to understanding the frequentist approach: you reject or fail to reject the null hypothesis, but you never accept it, because it is a **virtual, transitory, "fake" truth**.
+
+#### What Is the Alternative Hypothesis?
+
+The alternative hypothesis is the hypothesis you expect to be true and to find after confronting it with the observed data. It is the hypothesis for which you are trying to find evidence, and it is often denoted $H_1$ or $H_a$. The alternative hypothesis can be one-sided (e.g., "the new drug is more effective than the existing drug") or two-sided (e.g., "the new drug is different from the existing drug").
+
+> This is why statistical tests are often called hypothesis tests!
+
+Given that potentially true results cannot be true in themselves, and potentially false results cannot be false in themselves, two types of error can occur in hypothesis testing: **Type I error** and **Type II error**.
+
+The **Type I error** occurs when we reject the null hypothesis when it is actually true. This is also known as a "false positive" or "alpha error." The probability of making a Type I error is denoted by the significance level $\alpha$, which is typically set at 0.05 (5%), but not as a rule. The **Type II error** occurs when we fail to reject the null hypothesis when it is actually false. This is also known as a "false negative" or "beta error." The probability of making a Type II error is denoted by $\beta$, which is typically set at 0.20 (20%), but not as a rule. The complement of $\beta$ is called the **power** of the test — the probability of correctly rejecting the null hypothesis when it is false.
+
+For example, let's take the trial of someone accused of a crime. Until proven otherwise, the subject holds the prerogative of innocence — **that is our null hypothesis**. The alternative hypothesis is that the subject is **guilty**. In this scenario, we have four potential outcomes:
+
+1. The subject is innocent and the jury correctly judges them innocent (true negative).
+2. The subject is innocent and the jury incorrectly judges them guilty (false positive — Type I error).
+3. The subject is guilty and the jury incorrectly judges them innocent (false negative — Type II error).
+4. The subject is guilty and the jury correctly judges them guilty (true positive).
+
+@tbl-error-matrix summarizes these outcomes.
+
+```{r}
+#| label: tbl-error-matrix
+#| tbl-cap: "Cross-table for Type I and Type II errors in hypothesis testing."
+
+if (!requireNamespace("gt", quietly = TRUE)) install.packages("gt")
+library(gt)
+
+# 1. Raw data frame using markdown/LaTeX notation inside the strings
+df_gt <- data.frame(
+  Decision = c("**Reject $H_0$**", "**Fail to Reject $H_0$**"),
+  True = c(
+    "**Type I Error ($\\alpha$)**<br>_False Positive_",
+    "**Correct Decision ($1 - \\alpha$)**<br>_True Negative_"
+  ),
+  False = c(
+    "**Correct Decision ($1 - \\beta$)**<br>_Statistical Power_",
+    "**Type II Error ($\\beta$)**<br>_False Negative_"
+  )
+)
+
+# 2. Publication-ready gt table
+df_gt |>
+  gt() |>
+  tab_header(
+    title = md("**The Statistical Decision Matrix**"),
+    subtitle = md("Outcomes of testing the Null Hypothesis ($H_0$)")
+  ) |>
+  cols_label(
+    Decision = md("**Statistical Decision**"),
+    True = md("**True State: $H_0$ is True**<br>(No Real Association)"),
+    False = md("**True State: $H_0$ is False**<br>(Real Effect Exists)")
+  ) |>
+  fmt_markdown(columns = everything()) |>
+  # Highlight error cells
+  tab_style(style = cell_fill(color = "gray80"),
+            locations = cells_body(columns = True, rows = 1)) |>   # Type I error
+  tab_style(style = cell_fill(color = "gray80"),
+            locations = cells_body(columns = False, rows = 2)) |>  # Type II error
+  tab_style(style = cell_fill(color = "white"),
+            locations = cells_body(columns = True, rows = 2)) |>   # True negative
+  tab_style(style = cell_fill(color = "white"),
+            locations = cells_body(columns = False, rows = 1)) |>  # Power
+  tab_options(table.width = pct(100), data_row.padding = px(15))
+```
+
+#### Correct Interpretation of *P*-values
+
+The correct interpretation of a *P*-value is that it represents the probability of observing a test statistic as extreme as, or more extreme than, the one obtained from the sample data, assuming that the null hypothesis is true. A small *P*-value (typically less than 0.05) indicates strong evidence against the null hypothesis, leading to its rejection in favor of the alternative hypothesis. Conversely, a large *P*-value suggests weak evidence against the null hypothesis, and we fail to reject it.
+
+::: {.callout-tip}
+## Take-home message 3
+
+Judging the strength of evidence solely by *P*-values is a common mistake. It is important to consider the context of the study, the effect size, and the confidence intervals when interpreting *P*-values, as well as the possibility of an underpowered analysis.
+:::
+
+## Bayesian Approach
+
+The Bayesian approach to statistics is based on Bayes' theorem, which provides a way to update our beliefs about a population parameter based on new data. In this approach, we start with a prior distribution that represents our beliefs about the parameter before observing the data. We then use the observed data to update our beliefs and obtain a posterior distribution, which reflects our updated beliefs about the parameter after considering the evidence.
+
+The Bayesian approach also relies on conditional probability — *the probability of an event occurring given that another event has already occurred*. In Bayesian statistics, we are interested in the probability of a parameter (or hypothesis) given the observed data, expressed by **Bayes' theorem**:
+
+$$
+P(A \mid B) = \frac{P(B \mid A) \cdot P(A)}{P(B)}
+$$
+
+where:
+
+- $P(A \mid B)$ is the posterior probability of event $A$ given event $B$ (the updated belief about $A$ after observing $B$).
+- $P(B \mid A)$ is the likelihood of observing event $B$ given that event $A$ occurred.
+- $P(A)$ is the prior probability of event $A$ (the initial belief about $A$ before observing $B$ — the **prior**).
+- $P(B)$ is the marginal probability of event $B$ (the total probability of observing $B$ under all possible scenarios).
+
+Although the formula is simple, estimating the posterior distribution can be computationally intensive, especially for complex models or large data sets. In practice, Bayesian inference often relies on numerical methods such as Markov Chain Monte Carlo (MCMC) to approximate the posterior distribution. Of all the terms in the formula, the hardest to estimate is $P(B)$, the marginal probability of event $B$, because it requires integrating over all possible values of the parameter space, which can be computationally challenging — especially in high-dimensional spaces. In many cases, we can avoid calculating $P(B)$ directly by using techniques such as MCMC or variational inference to sample from the posterior distribution without explicitly computing the marginal likelihood.
+
+Examples of models based on Bayesian inference include:
+
+- *Bayesian linear regression:* a regression model that incorporates prior beliefs about the coefficients and updates them based on observed data. It allows for uncertainty in the estimates and provides a full posterior distribution for the coefficients.
+- *Item Response Theory (IRT):* a framework used in psychometrics to model the relationship between latent traits (e.g., ability or proficiency) and observed responses to test items. Bayesian methods can estimate the parameters of IRT models, allowing for uncertainty and providing a full posterior distribution.
+- *Spatiotemporal models:* models that account for both spatial and temporal dependencies in data. Bayesian methods can estimate their parameters, allowing for uncertainty and providing a full posterior distribution.
+
+### What Is the Difference Between the Frequentist and Bayesian Approaches?
+
+Whilst the frequentist approach relies on the long-run frequency of events and does not incorporate prior beliefs, the Bayesian approach allows the incorporation of prior knowledge or beliefs about a parameter through the use of a prior distribution. In Bayesian inference, we update our beliefs about a parameter based on observed data, resulting in a posterior distribution that reflects those updated beliefs. This allows for a more flexible and nuanced approach to statistical inference, particularly when prior knowledge is available or when dealing with small sample sizes.
+
+For example, suppose two soccer teams are playing and I ask you the probability of teams A and B drawing. Through the traditional probabilistic approach, you might say the probability is $\frac{1}{3}$ — that is, there are only three possible scenarios in a soccer game. However, if you check statistics from mathematicians and others on the probability of draws in soccer, it is rarely $\frac{1}{3}$. In fact, they consider a number of factors **a priori**, such as:
+
+- The teams' historical performance and head-to-head records;
+- The current form and recent results of the teams;
+- The quality and availability of key players (e.g., injuries, suspensions);
+- The tactical approach and playing style of the teams;
+- Others.
+
+This fully modifies the probability of a draw, and it is no longer $\frac{1}{3}$. This is the Bayesian approach in action, where prior knowledge and information are incorporated into the analysis to provide a more accurate estimate of the probability of an event.
+
+> **There is no universally better statistical approach between frequentist and Bayesian.** Both are valid and useful, but they have different strengths and weaknesses depending on the context of the analysis and their proper use.
+
+### Why Should I Use Bayesian Inference?
+
+Bayesian inference is particularly useful when prior knowledge or expert opinion is available, as it allows this information to be incorporated into the analysis. It is also beneficial when dealing with small sample sizes, as it can provide more accurate estimates and uncertainty quantification than frequentist methods. Additionally, Bayesian methods handle complex models and hierarchical structures more naturally, making them suitable for a wide range of applications in fields such as epidemiology, psychology, and machine learning. Not least, Bayesian approaches provide a posterior distribution containing probability statements about the parameters of interest — i.e., the probability of a parameter being within a certain range given the observed data — which can be more intuitive and informative than traditional point estimates and confidence intervals.

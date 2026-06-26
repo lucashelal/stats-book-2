@@ -1,0 +1,38 @@
+project:
+  type: book
+
+execute:
+  echo: false
+  warning: false
+  message: false
+  error: false
+
+book:
+  title: "Epidemiology and Statistical Methods for Observational Studies: Repeated Measure Analysis"
+  author: 
+    name: "Lucas Helal, PhD"
+    affiliation: "Universidade Federal do Maranhão (UFMA)"
+    orcid: "0000-0002-0781-0919"
+  date: "6/25/2026"
+  chapters:
+    - index.qmd
+    - intro.qmd
+    - intro-2.qmd
+    - intro-3.qmd
+    - epidemiology-1.qmd
+    - summary.qmd
+    - references.qmd
+
+bibliography: references.bib
+
+format:
+  html:
+    theme:
+      - cosmo
+      - brand
+  pdf:
+    documentclass: scrreprt
+
+editor: visual
+execute:
+  freeze: auto

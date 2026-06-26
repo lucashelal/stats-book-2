@@ -1,0 +1,32 @@
+# Epidemiological Designs I: Cross-Sectional and Cohort Studies
+
+After these short introductory chapters on epidemiology and statistics, we now move to the focus of this book: understanding epidemiological designs and the role of advanced statistics in supporting us as epidemiologists, particularly in observational studies. This is an introductory chapter on the two most common epidemiological designs — cross-sectional and cohort studies — and the basis of modern epidemiology. I will start with a brief introduction to causal models and causal inference through directed acyclic graphs (DAGs), then introduce cross-sectional and cohort studies and their strengths and limitations. Finally, I will discuss the role of advanced statistics in these designs, including regression models and propensity-score methods.
+
+## Causal Models and Causal Inference
+
+In my opinion, causality is the most expensive and important concept in epidemiology. It is the basis of our understanding of the relationship between exposures and outcomes, and it is the foundation of our ability to make informed decisions about public health interventions. Causal inference is the process of drawing conclusions about causal relationships from data, and it is a central goal of epidemiological research. Moreover, to claim that a relationship between two or more variables is **causal** is a strong statement: **to be causal** means that a change in one variable will lead to a change in another, and that this relationship is not due to confounding or other biases. In other words, causality implies that there is a direct and specific relationship between the exposure and the outcome, and that this relationship is not due to other factors associated with both.
+
+As stated before, Hill's causality criteria are still a very important tool to assess causality **in potential** between an exposure and an outcome, but they are not a tool to assess causality **in fact**. In other words, Hill's criteria can help us identify potential causal relationships, but they cannot prove that a relationship is causal. To assess causality in fact, we need more advanced methods, such as randomized controlled trials (RCTs) or natural experiments. However, RCTs are not always feasible or ethical, and natural experiments are rare and difficult to identify. Therefore, we often have to rely on observational studies to assess causality in fact.
+
+Nowadays, there are tools and methods to assess causality in fact, to quantify the causal effect, to decompose it into direct and indirect effects, and to assess mediators, confounders, and effect modifiers — as well as to prevent epidemiologists from incurring bias and confounding during analysis. DAGs (directed acyclic graphs) are a very useful tool to represent causal relationships between variables, and they can help us identify potential confounders, mediators, and effect modifiers. DAGs are graphical representations of causal relationships, where the nodes represent variables and the edges represent causal relationships. The direction of the edges indicates the direction of causality, and the absence of cycles indicates that there are no feedback loops. Importantly, the visual representation of relationships between variables is not particular to DAGs, but also to other graphical models such as Bayesian networks, structural equation models, and path analysis.
+
+The foundation of causal inference, compared with other methods, is that you can test your causal model against the data and use statistical methods to estimate the causal effect of an exposure on an outcome while controlling for confounding variables. You can also test assumptions, such as the assumption of no unmeasured confounding, and use sensitivity analyses to assess the robustness of your findings. In other words, causal inference is a framework that allows us to make causal claims based on observational data while accounting for potential biases and confounding factors.
+
+In particular, this book intends, in its v1.0, to focus on longitudinal analysis and repeated-measures data, modeling it using DAGs as a tool to represent causal relationships between variables and to identify potential confounders, mediators, and effect modifiers. In this way, we can use statistical methods to estimate the causal effect of an exposure on an outcome while controlling for confounding variables, test assumptions such as no unmeasured confounding, and use sensitivity analyses to assess the robustness of our findings.
+
+I will introduce the following concepts:
+
+- Mediation, confounding, and effect modification, and how to identify them using DAGs — mainly using the `dagitty` package in R, and the `ggdag` package to visualize DAGs.
+- Direct and indirect effects, and how to estimate them using statistical methods such as regression models and structural equation models.
+- Generalized linear models (GLMs), particularly *generalized estimating equations* (GEE), to analyze longitudinal and repeated-measures data, and how to use them to estimate causal effects while accounting for potential confounding variables.
+- How to work with longitudinal and repeated-measures data in a panel structure, even when the data are unbalanced or in wide format.
+- Transversely, how to use `R` and other languages to organize, analyze, and visualize data, and to implement methods for data harmonization, cleaning, manipulation, visualization, and statistical analysis.
+- Transversely, how to deal with missing data and how to weight data sets.
+
+The data will be simulated and all code will be provided in a step-by-step manner, so that the reader can reproduce the results and learn how to implement the methods in their own research. The book will also provide practical examples and case studies to illustrate the concepts and methods discussed. The reference variables will come from the **São Luís 1997/98 Birth Cohort**, the **BRISA Cohort**, and the **São Luís 2026 Birth Cohort (interim analysis)**.
+
+Students, professors, and users should preferably use `R` and `RStudio`, along with `GitHub`, to organize their workflow.
+
+See you in the next chapter,
+
+Lucas.

@@ -1,0 +1,35 @@
+# Preface {.unnumbered}
+
+This is a book I developed to help undergraduate and graduate students, researchers, professors, and the whole community in an open-science manner.
+
+This book is kept up to date and shared on my GitHub: <https://www.github.com/lucashelal>.
+
+## About the Author
+
+I'm Lucas Helal, MMSc, PhD, currently an external professor and post-doctoral researcher at the Universidade Federal do Maranhão (UFMA), Programa de Pós-Graduação em Saúde Coletiva, Departamento de Saúde Coletiva. I currently work with birth cohorts — mostly at the **Consórcio RPS**, the **BRISA Cohort**, the **2026 São Luís Birth Cohort**, and the **2027 30-years anniversary of the RPS Birth Cohort**. I also have experience in data management, data analysis, and research planning.
+
+## About the Book
+
+This book was inspired by the need to provide a comprehensive resource for those interested in the field of public health and epidemiological/statistical methods. It starts with the basics of epidemiology, probability, and statistics and moves to advanced concepts such as causal inference, non-linear estimating models, spatio-temporal analysis, graphical models, and much more. This book is designed to be accessible to readers with varying levels of expertise, from beginners to advanced researchers. It includes practical examples, case studies, and exercises to reinforce learning and facilitate the application of concepts in real-world scenarios.
+
+This book was also intended to be a comprehensive document encompassing the necessary concepts at the intersection of epidemiology and statistics, focused on real-world applications.
+
+## Translation and Contributions
+
+This book is written in English, with translated versions in Portuguese (Brazilian), Spanish, French, and Chinese (Mandarin).
+
+I want to thank Prof. Carolina Abreu de Carvalho, PhD (Departamento de Saúde Pública, Programa de Pós-Graduação em Saúde Coletiva, Universidade Federal do Maranhão), for her valuable insights and feedback on the content of this book. Her expertise in epidemiology and public health has greatly enriched the material presented here. I also thank Prof. Thiago Cerqueira-Silva (London School of Hygiene and Tropical Medicine) for his valuable contributions to the book, particularly in the areas of epidemiological methods and statistical analysis. His expertise and guidance have been instrumental in shaping the content and ensuring its accuracy and relevance.
+
+## License
+
+The *Epidemiological Framework for Public Health* book is licensed under a Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License. You are free to share and adapt the material, provided you give appropriate credit, do not use it for commercial purposes, and distribute any derivative works under the same license. Please see the full license details at <https://creativecommons.org/licenses/by-nc-sa/4.0/> and <https://www.github.com/lucashelal/epidemiological-framework-for-public-health>, and feel free to contribute to any mistake found during development through our pull-request system.
+
+## Contact
+
+- **Author:** Lucas Helal, MMSc, PhD
+- **Institution:** Universidade Federal do Maranhão (UFMA), Programa de Pós-Graduação em Saúde Coletiva, Departamento de Saúde Coletiva
+- **Address:** Rua Barão de Itapary, Centro, São Luís, Maranhão, Brazil
+- **E-mail 1:** <lucas.helal@ufma.br>
+- **E-mail 2:** <lucashelal@gmail.com>
+- **ORCID:** [0000-0002-0781-0919](https://orcid.org/0000-0002-0781-0919)
+- **Lattes:** <http://lattes.cnpq.br/5431648099471359>

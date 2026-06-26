@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>1&nbsp; Introduction to Epidemiology – stats-book-2</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./intro-2.html" rel="next">
+<link href="./index.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<link href="site_libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
+<script src="site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<link href="site_libs/leaflet-1.3.1/leaflet.css" rel="stylesheet">
+<script src="site_libs/leaflet-1.3.1/leaflet.js"></script>
+<link href="site_libs/leafletfix-1.0.0/leafletfix.css" rel="stylesheet">
+<script src="site_libs/proj4-2.6.2/proj4.min.js"></script>
+<script src="site_libs/Proj4Leaflet-1.0.1/proj4leaflet.js"></script>
+<link href="site_libs/rstudio_leaflet-1.3.1/rstudio_leaflet.css" rel="stylesheet">
+<script src="site_libs/leaflet-binding-2.2.3/leaflet.js"></script>
+<script src="site_libs/leaflet-providers-3.0.0/leaflet-providers.js"></script>
+<script src="site_libs/leaflet-providers-plugin-2.2.3/leaflet-providers-plugin.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./intro.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction to Epidemiology</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">stats-book-2</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./intro.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction to Epidemiology</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./intro-2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction to Statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./intro-3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Inferential Statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./epidemiology-1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Epidemiological Designs I: Cross-Sectional and Cohort Studies</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./summary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Summary</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#john-snow-and-the-cholera-outbreak" id="toc-john-snow-and-the-cholera-outbreak" class="nav-link active" data-scroll-target="#john-snow-and-the-cholera-outbreak"><span class="header-section-number">1.1</span> John Snow and the Cholera Outbreak</a></li>
+  <li><a href="#hills-causality-criteria" id="toc-hills-causality-criteria" class="nav-link" data-scroll-target="#hills-causality-criteria"><span class="header-section-number">1.2</span> Hill’s Causality Criteria</a>
+  <ul class="collapse">
+  <li><a href="#sec-example-smoking" id="toc-sec-example-smoking" class="nav-link" data-scroll-target="#sec-example-smoking"><span class="header-section-number">1.2.1</span> Example 1: Hypothetical Study Between Smoking and Lung Cancer</a></li>
+  </ul></li>
+  <li><a href="#types-of-association" id="toc-types-of-association" class="nav-link" data-scroll-target="#types-of-association"><span class="header-section-number">1.3</span> Types of Association</a></li>
+  <li><a href="#conclusions-on-epidemiology" id="toc-conclusions-on-epidemiology" class="nav-link" data-scroll-target="#conclusions-on-epidemiology"><span class="header-section-number">1.4</span> Conclusions on Epidemiology</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction to Epidemiology</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Epidemiology is the science that studies the distribution and determinants of health-related states/events in specified populations to foster the application of this knowledge to control health problems. Epidemiology is a cornerstone of public health, and it informs policy decisions and evidence-based practice by identifying risk factors for disease and targets for preventive healthcare <span class="citation" data-cites="gordis2020">(<a href="references.html#ref-gordis2020" role="doc-biblioref"><strong>gordis2020?</strong></a>)</span>.</p>
+<p>On the other hand, (bio)statistics is the science of collecting and analyzing data to make descriptive and inferential conclusions given the data. In the context of epidemiology, biostatistics provides the tools and methods to analyze health data and should therefore not be considered a separate discipline <span class="citation" data-cites="james2021">(<a href="references.html#ref-james2021" role="doc-biblioref"><strong>james2021?</strong></a>)</span>. It is a very common misconception that epidemiological information can only be provided through statistical methods. Recently, the use of acyclic causal diagrams popularized the notion that epidemiology is a science of causal inference <span class="citation" data-cites="hernan2020">(<a href="references.html#ref-hernan2020" role="doc-biblioref"><strong>hernan2020?</strong></a>)</span>. However, the use of causal diagrams is not a requirement for epidemiological research, and many epidemiological studies do not use them <span class="citation" data-cites="hernan2020">(<a href="references.html#ref-hernan2020" role="doc-biblioref"><strong>hernan2020?</strong></a>)</span>; and, from the very beginning of epidemiology, causal criteria have been used to assess the plausibility of causal relationships <span class="citation" data-cites="hill1965">(<a href="references.html#ref-hill1965" role="doc-biblioref"><strong>hill1965?</strong></a>)</span>. We should not forget the benchmark case of John Snow and the cholera outbreak in London, which is considered one of the founding events of modern epidemiology in the 19th century.</p>
+<section id="john-snow-and-the-cholera-outbreak" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="john-snow-and-the-cholera-outbreak"><span class="header-section-number">1.1</span> John Snow and the Cholera Outbreak</h2>
+<p>During the 19th century, London faced a severe cholera outbreak that claimed thousands of lives. John Snow, a physician, is often credited with pioneering the field of epidemiology through his investigation of this outbreak. By meticulously mapping the cases of cholera and analyzing the patterns of disease spread, Snow was able to identify contaminated water sources as the primary cause of the epidemic. His work not only provided critical insights into the transmission of cholera but also laid the groundwork for modern epidemiological methods, emphasizing the importance of data collection, analysis, and evidence-based interventions in public health. <strong>He determined the cause of the outbreak using only descriptive statistics and spatial analysis, without the use of causal diagrams.</strong> This historical example underscores the significance of observational studies and statistical reasoning in understanding and controlling disease outbreaks.</p>
+<p><a href="#fig-john-snow-map" class="quarto-xref">Figure&nbsp;<span>1.1</span></a> is an interactive reconstruction of the cholera deaths (red dots) and the locations of water pumps (blue icons) in Soho, London, during the 1854 outbreak. This visualization illustrates how Snow’s spatial analysis led to the identification of contaminated water sources as the cause of the epidemic.</p>
+<div class="cell">
+<div id="fig-john-snow-map" class="cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-john-snow-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="leaflet html-widget html-fill-item" id="htmlwidget-27beca283b69ee7d115c" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-27beca283b69ee7d115c">{"x":{"options":{"crs":{"crsClass":"L.CRS.EPSG3857","code":null,"proj4def":null,"projectedBounds":null,"options":{}}},"calls":[{"method":"addProviderTiles","args":["CartoDB.Positron",null,null,{"errorTileUrl":"","noWrap":false,"detectRetina":false}]},{"method":"addCircleMarkers","args":[[51.51306434,51.513283877,51.512927066,51.51289895044999,51.5133444785,51.5127333569,51.5129841215,51.5131800695,51.5131556765,51.51284657885,51.513438557,51.513122321,51.5131800215,51.5129865665,51.513548402,51.51300083749999,51.5130058775,51.5129291885,51.512906018,51.51287348225,51.51319738999999,51.513169685,51.5129575835,51.51331256749999,51.51317768299999,51.51317803849999,51.51286388435,51.513401033,51.513149147,51.513446378,51.513498239,51.513142322,51.5132976965,51.51288442145,51.512925155,51.5131109735,51.513067493,51.513062339,51.5128052597,51.513375323,51.51327989449999,51.513200711,51.5129367965,51.51314297899999,51.5135278685,51.51320210599999,51.513412073,51.513257063,51.51355235299999,51.5126880137,51.513225821,51.51286742375,51.51343727,51.513241859,51.5136615845,51.5134823645,51.513369995,51.512901677,51.51305158549999,51.5133382235,51.5130821945,51.5127116483,51.513025412,51.5124783908,51.5136100565,51.513005852,51.5128900211,51.513516851,51.5129852225,51.5127477191,51.5134892465,51.513171398,51.513010184,51.51307889749999,51.5132310575,51.5131877405,51.5133163235,51.513109007,51.513084332,51.51272974175,51.5129840645,51.5131183325,51.513415898,51.512954699,51.5132825375,51.513943895,51.5134847135,51.51330816199999,51.513138395,51.5133398,51.51308957299999,51.5133802835,51.51314154049999,51.5133762845,51.5133612455,51.5133917285,51.5136303605,51.513105053,51.5131444055,51.5132458895,51.51278584205,51.5132823905,51.51287597705,51.5132571185,51.5131958255,51.513109082,51.512947268,51.513137264,51.5124803786,51.5133556415,51.51270740584999,51.5131140755,51.5131876355,51.51310797049999,51.5130727385,51.513382382,51.5128962254,51.5125090394,51.51287304995,51.513256835,51.51285975755,51.513132026,51.5130428795,51.5132771345,51.513945914,51.51306389299999,51.5130151235,51.5128404491,51.51361625,51.51293456,51.5129322245,51.5131242245,51.51344045899999,51.51308147149999,51.51281940499999,51.51330438799999,51.513264257,51.5130568895,51.513490343,51.5127363764,51.5132508845,51.51291011,51.512977106,51.513113216,51.512943887,51.513516818,51.5129891885,51.51272247049999,51.51282877685,51.5135531255,51.5130394685,51.512990045,51.513225263,51.513125069,51.51324777049999,51.513320114,51.5131403,51.5131559885,51.51231350705,51.5130740435,51.5129402765,51.513069335,51.5135030195,51.513151907,51.5133927155,51.5131177415,51.5133141305,51.513006206,51.5132684975,51.513828398,51.513414986,51.51271662515,51.51288317705,51.5130766025,51.51307409,51.513054179,51.5130515525,51.5130128495,51.5132061035,51.5131963655,51.5131710635,51.512987294,51.51319901599999,51.51288243905,51.513069809,51.513120533,51.51311541499999,51.513160613,51.51289483775,51.51309218599999,51.5129303045,51.513107588,51.513435539,51.5131264025,51.513246947,51.5133123755,51.513409907,51.513250013,51.5130959,51.5127732794,51.5123515997,51.51247048115,51.51343513699999,51.5131126385,51.513078737,51.5130951365,51.5130844955,51.513445241,51.5130926555,51.5134082675,51.513670112,51.513100673,51.513543614,51.51314154049999,51.513414158,51.5129322305,51.51317825749999,51.5133039155,51.5127612695,51.513351698,51.5132606105,51.51250038035,51.513066863,51.5135606435,51.513051476,51.51335065849999,51.5129871245,51.512911754,51.513069386,51.513172814,51.5131773725,51.513182063,51.51331445,51.513288149,51.513143576,51.5130847265,51.5134981805,51.512950823,51.5131267385,51.513165854,51.51308957299999,51.51320819,51.51277437485,51.5131819565,51.51280063295,51.5131618355,51.5127027239,51.513092033,51.5131671215,51.5130644945,51.5132239265,51.5128865222,51.513096872,51.5130550535,51.5127608522,51.5131795175,51.51285306815,51.513143402,51.5129994845,51.5134723415,51.51346933249999,51.5128954931,51.51290746399999,51.513263393,51.512914163,51.5131017275,51.5129726405,51.512906321,51.5134420895,51.5134182065,51.5135468165,51.512869238,51.5131665275,51.51308165,51.5128183481,51.513109412,51.5131711025,51.513240995,51.513112745,51.513010796,51.5131953335,51.5136247265,51.513017663,51.51277098245,51.5128349849,51.5134775135,51.513155909,51.5132161925,51.5131684625,51.51308733499999,51.513343166,51.513403346,51.51355597849999,51.5135952725,51.5128587506,51.513501488,51.5129140415,51.513285164,51.5132440175,51.51320033149999,51.513140255,51.513590258,51.513066917,51.51284473865,51.51325539499999,51.513084035,51.5130795995,51.5130673985,51.5128456919,51.51311642749999,51.5131294445,51.513040895,51.51247504625,51.5134009265,51.513349688,51.5128006823,51.513086471,51.51249950435,51.513547976,51.5134542095,51.51316835599999,51.5131532465,51.5133293555,51.5130369335,51.5135507165,51.5129972075,51.5133312185,51.5133249395,51.5130897635,51.5130774125,51.5133373925,51.5134348805,51.51284654614999,51.51300687499999,51.51308119999999,51.51348185299999,51.513058331,51.5129714405,51.513543584,51.5130477995,51.5130941105,51.513554042,51.513209966,51.5133356405,51.513284663,51.5132102,51.5129140235,51.5130806285,51.512953295,51.5130757445,51.5130413765,51.513604994,51.5130581165,51.5130860915,51.51309439849999,51.5131635545,51.513243692,51.513134564,51.513242537,51.5135242265,51.51295070899999,51.5132263985,51.5133270065,51.5129946215,51.512830916,51.513247385,51.513049601,51.51312626,51.513441728,51.513557234,51.513207758,51.5132240855,51.5131102265,51.51351408049999,51.5127291218,51.5133411395,51.51352580149999,51.513317765,51.513361511,51.51352116349999,51.51311322799999,51.5130132365,51.5130811235,51.51272656745,51.5129157635,51.5131864385,51.51272531825,51.5132055005,51.51310552549999,51.513585371,51.5131408055,51.51320349949999,51.51304559,51.5133197645,51.51352618249999,51.513204812,51.513102479,51.51311234,51.513290159,51.5131053365,51.51317585749999,51.513444725,51.513364397,51.51333911,51.5130712895,51.513039599,51.513525329,51.513095636,51.5129367785,51.5133680255,51.51287537165,51.513344843,51.5132047265,51.51289279535,51.513482474,51.51302035699999,51.513345197,51.5132731745,51.51319367,51.51304253449999,51.513097631,51.5136163895,51.51325268,51.513379949,51.51327532099999,51.512986088,51.513587699,51.513535559,51.5130926555,51.512919026,51.5132201255,51.5132490695,51.5135236385,51.5134398485,51.5131352435,51.513382703,51.51266712709999,51.5124767195,51.5135390525,51.512970005,51.51325387249999,51.5133411905,51.5128955492,51.5129528345,51.51304119349999,51.51275447165,51.513108392,51.51349163,51.51352982,51.5135623715,51.513542426,51.51319212649999,51.51269240075,51.51322600549999,51.5131909445,51.513019076,51.5130108605,51.513141254,51.513273632,51.513414902,51.512962892,51.512954261,51.5132567795,51.5132064695,51.513526187,51.51273305345,51.5133635375,51.513872885,51.51281571425,51.51307385,51.5130972935,51.513119183,51.5128414496,51.51337126849999,51.5131462445,51.513110585,51.5126944724,51.5129546135,51.5130357965,51.5129648345,51.5135595935,51.51364675249999,51.513022859,51.5132092385,51.5129974655,51.5132834315,51.5134167095,51.513277433,51.5131472615,51.5129917625,51.51329576,51.513045209,51.5128691357,51.5130608375,51.513549713,51.51311552449999,51.5129488955,51.5132161625,51.51353149099999,51.512961038,51.5130924335,51.513539357,51.5132684465,51.512996729,51.513079139,51.5135936705,51.5130535715,51.5130427955,51.51353020099999,51.5129685125,51.5129107685,51.5133600395,51.5130695405,51.513268859,51.5135206325,51.5133983465,51.51278157665,51.5129183285,51.5128871711,51.51311687,51.5130612785,51.51311585,51.513065678,51.5136006125,51.5133370715,51.513293429,51.5131317065,51.5136199685,51.513699266,51.512939495,51.51328092049999,51.5130657365,51.5130399365,51.5138028275,51.5128691129,51.5131012805,51.513062258,51.513200504,51.513038078,51.5130766475,51.51299910199999,51.513180827,51.51286184435,51.51305129,51.5129874485,51.51299415499999,51.513071285,51.51327059899999,51.5133314915,51.51304442,51.51318787549999,51.5130709595,51.5130558485,51.51276488975,51.513743525,51.512992466,51.5137265615,51.513468185,51.51347126,51.513299255,51.5128783256,51.51310673,51.5130977645,51.513122333,51.513365333,51.512922299,51.513432527,51.5129225285,51.5132733515,51.5131866215,51.5129560385,51.513135047,51.512945432,51.5131305005,51.512926118,51.51314507,51.513187163,51.5132773715],[-0.1364617985,-0.1370182814,-0.136301903,-0.1362169145,-0.1365256025,-0.1364290745,-0.136534679,-0.1368493955,-0.1362267875,-0.1368310415,-0.13674344,-0.1366488395,-0.136912004,-0.1363145645,-0.1360148525,-0.13707328415,-0.1364994515,-0.136244771,-0.1362290405,-0.136869344,-0.1366180535,-0.1367264495,-0.1366711595,-0.1364186165,-0.136653803,-0.1368539315,-0.136851632,-0.1364737955,-0.1368790205,-0.1366691465,-0.1364151005,-0.136622093,-0.136137647,-0.1365716555,-0.136551701,-0.136447085,-0.1365366665,-0.136486904,-0.136286399,-0.13651925,-0.13702284965,-0.136619051,-0.136489217,-0.136335167,-0.136102112,-0.136865255,-0.136618952,-0.1361237375,-0.136017641,-0.136820057,-0.136133399,-0.136847522,-0.136747514,-0.136768076,-0.1367306915,-0.1365432005,-0.136378634,-0.1362730265,-0.1366125935,-0.136304249,-0.1366290665,-0.136325405,-0.13711627835,-0.1358091605,-0.1368243065,-0.13707680675,-0.1368795875,-0.1360895285,-0.1369426145,-0.1364471795,-0.1361293085,-0.136674023,-0.1367755595,-0.1361890865,-0.1361133455,-0.136971785,-0.13639994,-0.136017974,-0.1358727485,-0.1364332955,-0.136383368,-0.1362971285,-0.1366139345,-0.136744172,-0.136344632,-0.1362180785,-0.1361275805,-0.1364155355,-0.1362225395,-0.136524326,-0.1366020725,-0.1362291035,-0.13657331,-0.136466837,-0.1363955765,-0.136184027,-0.1362731225,-0.136958402,-0.1369205345,-0.1370100347,-0.1363760735,-0.1364572385,-0.1362566015,-0.136145957,-0.13711999115,-0.1359754805,-0.136502822,-0.136915544,-0.13725333995,-0.136491041,-0.136322243,-0.135978671,-0.136293299,-0.1369529495,-0.1365265235,-0.1371374072,-0.136221467,-0.13723458725,-0.136197779,-0.1365029915,-0.136515176,-0.1366170035,-0.1364163515,-0.1364760905,-0.136212791,-0.136761782,-0.1370835638,-0.1367954075,-0.136826459,-0.1367155205,-0.136248038,-0.1364584325,-0.136383965,-0.136930556,-0.136953842,-0.136433162,-0.136488008,-0.136615511,-0.1361507615,-0.1364246825,-0.136515998,-0.1362321965,-0.136513094,-0.1363059185,-0.1363416755,-0.136246724,-0.1365278105,-0.136491437,-0.136734008,-0.1360938995,-0.1369061585,-0.136316009,-0.1371009002,-0.1363237445,-0.1369212725,-0.13640213,-0.1369174475,-0.136902782,-0.136139825,-0.13672964,-0.1367347955,-0.1367639465,-0.1361356925,-0.136901195,-0.1364890925,-0.1368128645,-0.1361695115,-0.136396373,-0.136490192,-0.136313324,-0.1362010685,-0.136329044,-0.1367900645,-0.1366269035,-0.1364328155,-0.1369147805,-0.136919627,-0.1362860645,-0.13636523,-0.136497959,-0.1369342175,-0.136622186,-0.136250027,-0.1369032815,-0.1365312245,-0.13698698,-0.136817705,-0.136563545,-0.1366741205,-0.136633859,-0.136712435,-0.1367792465,-0.136752047,-0.136631657,-0.136283198,-0.1363973,-0.136624391,-0.1371173174,-0.1369403825,-0.1365880955,-0.13713411485,-0.1372486163,-0.136202396,-0.1368225545,-0.1367319665,-0.136592975,-0.1367350265,-0.1366732175,-0.1365975185,-0.136456562,-0.13717811705,-0.136666604,-0.1360722815,-0.13657331,-0.1364585705,-0.136595963,-0.13624625,-0.1364130515,-0.136458797,-0.1366292315,-0.1370194064,-0.135860735,-0.1368345515,-0.136000691,-0.13704604445,-0.1364894705,-0.136530737,-0.13643888,-0.1367483315,-0.1365282155,-0.136531445,-0.136655234,-0.136264394,-0.1367694335,-0.136569074,-0.1368431225,-0.136133669,-0.1365649715,-0.136652672,-0.1370308409,-0.1366020725,-0.1365983615,-0.136105955,-0.136845311,-0.1363866845,-0.136845935,-0.1363187645,-0.136167353,-0.13706310035,-0.1361801405,-0.1363337135,-0.1367925635,-0.136438904,-0.1367913515,-0.136097642,-0.1370117036,-0.1368797315,-0.13660511,-0.1371106901,-0.136432304,-0.136436396,-0.136293818,-0.1362062705,-0.136377971,-0.1364347655,-0.13685411,-0.1366452425,-0.1362775535,-0.136242521,-0.136195763,-0.13658105,-0.1368014,-0.1369323395,-0.1368479765,-0.1364926085,-0.136949174,-0.13705838195,-0.1363179635,-0.1367823155,-0.1365889265,-0.1362560465,-0.136652462,-0.1365674975,-0.13620944,-0.1361337425,-0.136540427,-0.136560617,-0.1362074225,-0.1365472025,-0.1366310855,-0.136134662,-0.136395494,-0.136552826,-0.13641767,-0.136859372,-0.136096382,-0.1362356465,-0.1364803145,-0.1367621855,-0.136895162,-0.13597409,-0.1364141465,-0.1364444915,-0.1365066575,-0.13615094,-0.1361802695,-0.1368513125,-0.136174844,-0.1367440985,-0.136646681,-0.136830692,-0.1370606282,-0.13725118895,-0.1363999085,-0.1365132065,-0.136207244,-0.136175405,-0.136191959,-0.136091279,-0.136642295,-0.1366716695,-0.136231502,-0.136406936,-0.1370572388,-0.1360561025,-0.136603409,-0.1369259345,-0.1364032535,-0.1361717735,-0.1368554015,-0.1365052985,-0.136412738,-0.1365025205,-0.1365879395,-0.1361837675,-0.136145942,-0.1364243615,-0.136748408,-0.136089098,-0.136610702,-0.136196411,-0.1360574,-0.136624757,-0.1361525,-0.1367675375,-0.136367717,-0.136062059,-0.1364564315,-0.1366077095,-0.1367513825,-0.1371843344,-0.136864625,-0.136757522,-0.1365441755,-0.136443899,-0.1368406535,-0.1363141595,-0.1369345055,-0.136529345,-0.136718039,-0.1364991965,-0.13702175915,-0.1365883415,-0.1371071654,-0.1367614175,-0.13653197,-0.136788587,-0.1364541965,-0.1367351315,-0.1360597505,-0.1371896135,-0.1361376305,-0.1366721555,-0.1362820505,-0.136482374,-0.1361394995,-0.136713209,-0.13662092,-0.13634393,-0.136667492,-0.1362079355,-0.136769204,-0.1371430073,-0.136887116,-0.136258085,-0.1365159845,-0.136487639,-0.1363463225,-0.1366693775,-0.1366994885,-0.1364619185,-0.13718637905,-0.1364916785,-0.136614431,-0.136165499,-0.136621838,-0.1366386485,-0.1366446455,-0.1364826365,-0.1366950545,-0.13700830925,-0.136678481,-0.136339082,-0.136144037,-0.1364361635,-0.136783193,-0.136430525,-0.1361634335,-0.1362509105,-0.136383065,-0.136523867,-0.136510883,-0.1368601085,-0.1366779065,-0.1364064035,-0.1368103775,-0.1364861045,-0.1364727005,-0.136284665,-0.136554035,-0.1366361735,-0.1366477925,-0.1365342875,-0.136283159,-0.1370280278,-0.1363783805,-0.1366947965,-0.136085174,-0.1365975185,-0.136295747,-0.13717395035,-0.1369179485,-0.136662647,-0.136739666,-0.13725789275,-0.1366422455,-0.1359899345,-0.136141556,-0.1360875185,-0.136359122,-0.1370394836,-0.1365079385,-0.1360899005,-0.136346936,-0.136489196,-0.1363220465,-0.136314254,-0.1364432345,-0.136064546,-0.136061621,-0.1365788675,-0.136495925,-0.1368233735,-0.1367537675,-0.136289219,-0.13708650305,-0.13708002905,-0.1361433185,-0.1363606895,-0.136371749,-0.1367773715,-0.1362457055,-0.136536923,-0.136856327,-0.13670915,-0.1364777165,-0.136390556,-0.136857911,-0.136369229,-0.1369423895,-0.1361592905,-0.1368090875,-0.136546628,-0.1364631635,-0.1368385295,-0.136310465,-0.1362130445,-0.1364952875,-0.136078463,-0.13635515,-0.1360382435,-0.1366114205,-0.136511798,-0.1368510275,-0.136984757,-0.1361567945,-0.136367612,-0.1364947025,-0.1368832535,-0.136523252,-0.136429097,-0.136786406,-0.1365622265,-0.1364588525,-0.136499327,-0.1366746215,-0.1363448975,-0.13717041065,-0.1361687165,-0.13635266,-0.136995839,-0.1365187115,-0.1369272455,-0.137070047,-0.1369349465,-0.1368610535,-0.13650221,-0.13660778,-0.1365379265,-0.136753109,-0.1364654225,-0.1364936735,-0.136439495,-0.136896761,-0.136671854,-0.1364046185,-0.1362844655,-0.1362376085,-0.1360645115,-0.136202966,-0.136617542,-0.136301522,-0.136620173,-0.136863044,-0.136148123,-0.136752083,-0.13707478085,-0.1365095855,-0.1364575835,-0.1364854145,-0.1364779805,-0.136839224,-0.136560683,-0.136573316,-0.136202588,-0.136582667,-0.13711883825,-0.1363438505,-0.1361627885,-0.1369388915,-0.1365529325,-0.136512623,-0.136855568,-0.136472369,-0.13706268965,-0.136319396,-0.136623236,-0.1368928295,-0.13650269,-0.13709315135,-0.136493141,-0.136471751,-0.1364755985,-0.1364544275,-0.1363603325,-0.1370665124,-0.1363891325,-0.1365582935,-0.136188002,-0.136431593,-0.136787291,-0.1366414325,-0.1365882785,-0.136462217,-0.136386719,-0.1362400085,-0.136208294,-0.1362985805,-0.136493117,-0.1366584635,-0.136350038,-0.1366367735,-0.1366908725,-0.136634294,-0.136242404,-0.135909251,-0.136636085,-0.1362472745],3,null,null,{"interactive":true,"className":"","stroke":false,"color":"#9A1D21","weight":5,"opacity":0.5,"fill":true,"fillColor":"#9A1D21","fillOpacity":0.5},null,null,"Deaths",null,null,{"interactive":false,"permanent":false,"direction":"auto","opacity":1,"offset":[0,0],"textsize":"10px","textOnly":false,"className":"","sticky":true},null]},{"method":"addMarkers","args":[[51.514083739955,51.514177677635,51.51400918112,51.51407148790999,51.513635820485,51.513313031,51.5131590755,51.51251429705,51.5125937375,51.51278781944,51.512860672805,51.51215702567,51.51216515348],[-0.13720231982,-0.136852282955,-0.1364932715,-0.13626802544,-0.1371957848,-0.137170337585,-0.13661429606,-0.136900854545,-0.13647178106,-0.136034766395,-0.13566284141,-0.13609923353,-0.13715008397],null,null,null,{"interactive":true,"draggable":false,"keyboard":true,"title":"","alt":"","zIndexOffset":0,"opacity":1,"riseOnHover":false,"riseOffset":250},["Water Pump ID: Oxford Market","Water Pump ID: Castle St E","Water Pump ID: Oxford St #1","Water Pump ID: Oxford St #2","Water Pump ID: Gt Marlborough","Water Pump ID: Crown Chapel","Water Pump ID: Broad St","Water Pump ID: Warwick","Water Pump ID: Briddle St","Water Pump ID: So Soho","Water Pump ID: Dean St","Water Pump ID: Coventry St","Water Pump ID: Vigo St"],null,null,null,null,{"interactive":false,"permanent":false,"direction":"auto","opacity":1,"offset":[0,0],"textsize":"10px","textOnly":false,"className":"","sticky":true},null]}],"limits":{"lat":[51.51215702567,51.514177677635],"lng":[-0.13725789275,-0.13566284141]}},"evals":[],"jsHooks":[]}</script>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-john-snow-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1.1: John Snow’s reconstruction of the 1854 Soho cholera outbreak: cholera deaths (red) and water pumps (blue).
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Take-home message 1
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Epidemiology does not necessarily require statistical methods to determine <strong>causes</strong>, nor inferential statistics as a condition to do so. This means researchers should be parsimonious, choosing the correct tools to answer the research question given the epidemiological model.</p>
+</div>
+</div>
+</section>
+<section id="hills-causality-criteria" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="hills-causality-criteria"><span class="header-section-number">1.2</span> Hill’s Causality Criteria</h2>
+<p>Even today, Hill’s causality criteria — used to assess how plausible it is that an exposure is a cause of an outcome — are widely applied in epidemiology. They are classified as shown in <a href="#tbl-hill-criteria" class="quarto-xref">Table&nbsp;<span>1.1</span></a>.</p>
+<div class="cell">
+<div id="tbl-hill-criteria" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-hill-criteria-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1.1: Hill’s causality criteria.
+</figcaption>
+<div aria-describedby="tbl-hill-criteria-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div id="hkijorqqka" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#hkijorqqka table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#hkijorqqka thead, #hkijorqqka tbody, #hkijorqqka tfoot, #hkijorqqka tr, #hkijorqqka td, #hkijorqqka th {
+  border-style: none;
+}
+
+#hkijorqqka p {
+  margin: 0;
+  padding: 0;
+}
+
+#hkijorqqka .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 12px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#hkijorqqka .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#hkijorqqka .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#hkijorqqka .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#hkijorqqka .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#hkijorqqka .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#hkijorqqka .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#hkijorqqka .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#hkijorqqka .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#hkijorqqka .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#hkijorqqka .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#hkijorqqka .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#hkijorqqka .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#hkijorqqka .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#hkijorqqka .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#hkijorqqka .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#hkijorqqka .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#hkijorqqka .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#hkijorqqka .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hkijorqqka .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#hkijorqqka .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#hkijorqqka .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#hkijorqqka .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hkijorqqka .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#hkijorqqka .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#hkijorqqka .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#hkijorqqka .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hkijorqqka .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#hkijorqqka .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#hkijorqqka .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#hkijorqqka .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#hkijorqqka .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#hkijorqqka .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hkijorqqka .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#hkijorqqka .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hkijorqqka .gt_left {
+  text-align: left;
+}
+
+#hkijorqqka .gt_center {
+  text-align: center;
+}
+
+#hkijorqqka .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#hkijorqqka .gt_font_normal {
+  font-weight: normal;
+}
+
+#hkijorqqka .gt_font_bold {
+  font-weight: bold;
+}
+
+#hkijorqqka .gt_font_italic {
+  font-style: italic;
+}
+
+#hkijorqqka .gt_super {
+  font-size: 65%;
+}
+
+#hkijorqqka .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#hkijorqqka .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#hkijorqqka .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#hkijorqqka .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#hkijorqqka .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#hkijorqqka .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#hkijorqqka .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#hkijorqqka .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#hkijorqqka div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table cell caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_col_headings header">
+<th id="Criteria" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" style="font-weight: bold" scope="col">Criteria</th>
+<th id="Description" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" style="font-weight: bold" scope="col">Description</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="Criteria">Strength</td>
+<td class="gt_row gt_left" headers="Description">A strong association is more likely to be causal than a weak association.</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="Criteria">Consistency</td>
+<td class="gt_row gt_left" headers="Description">The association is observed repeatedly in different studies and populations.</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Criteria">Specificity</td>
+<td class="gt_row gt_left" headers="Description">A specific exposure leads to a specific outcome, suggesting a causal relationship.</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="Criteria">Temporality</td>
+<td class="gt_row gt_left" headers="Description">The exposure must precede the outcome in time.</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Criteria">Biological Gradient</td>
+<td class="gt_row gt_left" headers="Description">A dose-response relationship exists, where increasing exposure increases the risk of the outcome.</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="Criteria">Plausibility</td>
+<td class="gt_row gt_left" headers="Description">The association is biologically plausible based on existing knowledge.</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Criteria">Coherence</td>
+<td class="gt_row gt_left" headers="Description">The association does not conflict with existing theory and knowledge.</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="Criteria">Experiment</td>
+<td class="gt_row gt_left" headers="Description">Evidence from experiments or interventions supports the causal relationship.</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Criteria">Analogy</td>
+<td class="gt_row gt_left" headers="Description">Similar exposures are known to cause similar outcomes.</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>Hill’s criteria provide a framework for evaluating causal evidence. Below is how to apply them in a hypothetical study investigating the relationship between smoking and lung cancer.</p>
+<section id="sec-example-smoking" class="level3" data-number="1.2.1">
+<h3 data-number="1.2.1" class="anchored" data-anchor-id="sec-example-smoking"><span class="header-section-number">1.2.1</span> Example 1: Hypothetical Study Between Smoking and Lung Cancer</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>What is an exposure?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>An exposure is an ancestor factor under whose influence we consider individuals or populations to be; the factor is considered a potential <strong>cause</strong> or <strong>risk factor</strong> for a specific outcome.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>What is an outcome?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In epidemiology, an outcome is an endpoint in a causal chain that is considered a consequence of — or a factor associated with — the exposure or its mediators. It is often our primary interest in a study, which can have multiple outcomes.</p>
+</div>
+</div>
+<p>For the smoking and lung cancer example, the <strong>exposure</strong> is whether or not a person smokes, and the <strong>outcome</strong> is the incidence of lung cancer in the population (those who smoke and those who do not). The study would aim to determine whether there is a causal relationship between smoking and the development of lung cancer, using Hill’s criteria to assess the strength and validity of the association.</p>
+<p>A simple model of a dependent variable <span class="math inline">\(y\)</span> as a function of an independent variable <span class="math inline">\(x_1\)</span> and an error term <span class="math inline">\(\varepsilon_i\)</span> can be expressed as <a href="#eq-linear-model" class="quarto-xref">Equation&nbsp;<span>1.1</span></a>:</p>
+<p><span id="eq-linear-model"><span class="math display">\[
+y \sim \alpha + \beta_1 x_1 + \varepsilon_i
+\tag{1.1}\]</span></span></p>
+<p>which, for our example, becomes:</p>
+<p><span class="math display">\[
+\text{lung cancer}_i \sim \text{intercept} + \text{smoking (yes/no)} + \text{error}_i
+\]</span></p>
+<p>To address the research question — before applying any statistical or epidemiological method to evaluate plausibility — we should ask ourselves:</p>
+<ul>
+<li><strong>What is the strength of the association between smoking and lung cancer?</strong> A <strong>strong</strong> association <span class="math inline">\(\longrightarrow\)</span> more likely to be causal than a weak association.</li>
+<li><strong>Is the association consistent across different studies and populations?</strong> If the association is observed repeatedly in different studies and populations <span class="math inline">\(\longrightarrow\)</span> more likely to be causal.</li>
+<li><strong>Is the association specific to smoking and lung cancer?</strong> If a specific exposure (smoking) leads to a specific outcome (lung cancer) <span class="math inline">\(\longrightarrow\)</span> more likely to be causal.</li>
+<li><strong>Does the exposure (smoking) precede the outcome (lung cancer) in time?</strong> If the exposure precedes the outcome in time <span class="math inline">\(\longrightarrow\)</span> more likely to be causal.</li>
+<li><strong>Is there a dose-response relationship between smoking and lung cancer?</strong> If a dose-response relationship exists, where increasing exposure (more smoking) increases the risk of the outcome (lung cancer) <span class="math inline">\(\longrightarrow\)</span> more likely to be causal.</li>
+<li><strong>Is the association biologically plausible based on existing knowledge?</strong> If the association is biologically plausible <span class="math inline">\(\longrightarrow\)</span> more likely to be causal.</li>
+<li><strong>Does the association conflict with existing theory and knowledge?</strong> If the association does not conflict with existing theory and knowledge <span class="math inline">\(\longrightarrow\)</span> more likely to be causal.</li>
+<li><strong>Is there evidence from experiments or interventions that supports the causal relationship?</strong> If experimental or interventional evidence supports the relationship <span class="math inline">\(\longrightarrow\)</span> more likely to be causal.</li>
+<li><strong>Are similar exposures known to cause similar outcomes?</strong> If similar exposures are known to cause similar outcomes <span class="math inline">\(\longrightarrow\)</span> more likely to be causal.</li>
+</ul>
+</section>
+</section>
+<section id="types-of-association" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="types-of-association"><span class="header-section-number">1.3</span> Types of Association</h2>
+<p>Associations can be causal but also non-causal. Non-causal associations can arise due to confounding, bias, or chance. Understanding the nature of the association is crucial for interpreting epidemiological findings and making informed public health decisions <span class="citation" data-cites="gordis2020">(<a href="references.html#ref-gordis2020" role="doc-biblioref"><strong>gordis2020?</strong></a>)</span>.</p>
+<p>When an association is claimed to be <strong>causal</strong>, it implies that changes in the exposure directly lead to changes in the outcome. Given <a href="#sec-example-smoking" class="quarto-xref"><span>Section 1.2.1</span></a>, if smoking directly changes the incidence of lung cancer — and if the criteria are met — then we can say that the association is causal. Conversely, the exposure (smoking) can be associated with the outcome (lung cancer incidence) while we observe only a <strong>correlation</strong> between the two variables; we then claim this association to be <strong>non-causal</strong>. Third, the association can be <strong>spurious</strong> or <strong>confounded</strong>. If spurious, the association is due to chance. If there is a <strong>confounder</strong>, we are talking about a third variable in the causal chain that is associated with both the exposure and the outcome, potentially distorting the observed relationship. For example, if in the smoking and lung cancer case we find that age is a confounder — older individuals being more likely to smoke and also at higher risk of developing lung cancer — then the association is <strong>confounded</strong> and has a non-causal component.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>What is a confounder?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A confounder is a variable that is associated with both the exposure and the outcome, potentially distorting the observed relationship between them. It can create a <strong>false</strong> impression of a causal relationship or mask a <strong>true</strong> one. In epidemiological studies, identifying and controlling for confounders is essential to obtain valid and unbiased estimates of the association between exposure and outcome.</p>
+</div>
+</div>
+<p><a href="#fig-confounding-dag" class="quarto-xref">Figure&nbsp;<span>1.2</span></a> represents this confounding structure as a directed acyclic graph (DAG).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-confounding-dag" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-confounding-dag-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="intro_files/figure-html/fig-confounding-dag-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-confounding-dag-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1.2: Confounding in epidemiology: age as a confounder of the smoking-lung cancer relationship.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="conclusions-on-epidemiology" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="conclusions-on-epidemiology"><span class="header-section-number">1.4</span> Conclusions on Epidemiology</h2>
+<p>In this chapter, we explored the foundational concepts of epidemiology and its relationship with biostatistics. We highlighted the historical significance of John Snow’s investigation of the cholera outbreak, demonstrating how descriptive statistics and spatial analysis can lead to critical public health insights without relying on causal diagrams.</p>
+<p>This chapter is a cornerstone for understanding epidemiological research, emphasizing the importance of observational studies, statistical reasoning, and the application of Hill’s causality criteria in assessing potential causal relationships. We also discussed the different types of associations — causal, non-causal, and confounded — underscoring the need for careful consideration of confounding variables in epidemiological studies. Overall, this chapter sets the stage for further exploration of epidemiological methods and their applications in public health research, as well as for the understanding of the next chapters.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./index.html" class="pagination-link" aria-label="Preface">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Preface</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./intro-2.html" class="pagination-link" aria-label="Introduction to Statistics">
+        <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction to Statistics</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
