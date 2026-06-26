@@ -6,6 +6,7 @@ execute:
   warning: false
   message: false
   error: false
+  freeze: auto 
 
 book:
   title: "Epidemiology and Statistical Methods for Observational Studies: Repeated Measure Analysis"
@@ -34,5 +35,3 @@ format:
     documentclass: scrreprt
 
 editor: visual
-execute:
-  freeze: auto
