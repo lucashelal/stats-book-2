@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>4&nbsp; Causality and Causal Models – Epidemiology and Statistical Methods for Observational Studies: Repeated Measure Analysis</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./05-dags-covariate-selection.html" rel="next">
+<link href="./03-inference.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./04-causality.html">Part II — Causality and Causal Inference</a></li><li class="breadcrumb-item"><a href="./04-causality.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Causality and Causal Models</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Epidemiology and Statistical Methods for Observational Studies: Repeated Measure Analysis</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part I — Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-epidemiology.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction to Epidemiology</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-probability-descriptive.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction to Statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Inferential Statistics</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part II — Causality and Causal Inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-causality.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Causality and Causal Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-dags-covariate-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Causal Inference and Directed Acyclic Graphs</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part III — Study Designs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-designs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Epidemiological Designs I: Cross-Sectional and Cohort Studies</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part IV — From Linear Models to GLMs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-linear-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Linear Models and the Violation of Independence</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-glm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Generalized Linear Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-glmm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Generalized Linear Mixed Models</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part V — The GEE Model</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-correlation-structures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Working Correlation Matrices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-gee.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Practical Prerequisites for Fitting GEE</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-gee-applied.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Applying GEE to Birth Cohort Studies</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-workflow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">GEE in R: Operational Manual</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part VI — Practice and Case Studies</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-professional-practices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Professional Practices in R Projects: A Training Environment</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-case-studies.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Case Study: End-to-End Analysis of a Four-Wave Birth Cohort</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part VII — Closing Thoughts</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-closing-thoughts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Closing Thoughts</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-types-of-association" id="toc-sec-types-of-association" class="nav-link active" data-scroll-target="#sec-types-of-association"><span class="header-section-number">4.1</span> From association to causation</a></li>
+  <li><a href="#sec-hill" id="toc-sec-hill" class="nav-link" data-scroll-target="#sec-hill"><span class="header-section-number">4.2</span> Hill’s viewpoints: the classic inductive answer</a></li>
+  <li><a href="#the-sufficient-component-cause-model-rothmans-causal-pies" id="toc-the-sufficient-component-cause-model-rothmans-causal-pies" class="nav-link" data-scroll-target="#the-sufficient-component-cause-model-rothmans-causal-pies"><span class="header-section-number">4.3</span> The sufficient-component cause model (Rothman’s causal pies)</a></li>
+  <li><a href="#the-potential-outcomes-counterfactual-model" id="toc-the-potential-outcomes-counterfactual-model" class="nav-link" data-scroll-target="#the-potential-outcomes-counterfactual-model"><span class="header-section-number">4.4</span> The potential-outcomes (counterfactual) model</a></li>
+  <li><a href="#structural-causal-models-and-dags" id="toc-structural-causal-models-and-dags" class="nav-link" data-scroll-target="#structural-causal-models-and-dags"><span class="header-section-number">4.5</span> Structural causal models and DAGs</a></li>
+  <li><a href="#how-the-four-models-fit-together" id="toc-how-the-four-models-fit-together" class="nav-link" data-scroll-target="#how-the-four-models-fit-together"><span class="header-section-number">4.6</span> How the four models fit together</a></li>
+  <li><a href="#a-caution-for-longitudinal-data" id="toc-a-caution-for-longitudinal-data" class="nav-link" data-scroll-target="#a-caution-for-longitudinal-data"><span class="header-section-number">4.7</span> A caution for longitudinal data</a></li>
+  <li><a href="#key-terms" id="toc-key-terms" class="nav-link" data-scroll-target="#key-terms"><span class="header-section-number">4.8</span> Key terms</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">4.9</span> Exercises</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./04-causality.html">Part II — Causality and Causal Inference</a></li><li class="breadcrumb-item"><a href="./04-causality.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Causality and Causal Models</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-causality" class="quarto-section-identifier"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Causality and Causal Models</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of this chapter, you will be able to:</p>
+<ul>
+<li>Explain why association is not causation, using the counterfactual intuition.</li>
+<li>Compare the four dominant ways of reasoning about cause in epidemiology: Hill’s viewpoints, the sufficient-component cause model, the potential-outcomes model, and directed acyclic graphs (DAGs).</li>
+<li>Read a set of Rothman “causal pies” and define component, sufficient, and necessary causes.</li>
+<li>State the fundamental problem of causal inference and the identifiability conditions (exchangeability, positivity, consistency).</li>
+<li>Distinguish a confounder, a mediator, and a collider on a DAG, and explain why conditioning on a collider <em>introduces</em> bias.</li>
+<li>Recognise the limits of these tools for time-varying exposures, which motivates the longitudinal methods in later parts.</li>
+</ul>
+</div>
+</div>
+<p>Causation is the hardest concept in epidemiology, and almost everything else in this book hangs from it. To say that an exposure <em>causes</em> an outcome is a strong claim: it asserts that intervening on the exposure would change the outcome, and that the observed relationship is not an artefact of confounding, selection, or chance. The trouble is that we rarely get to intervene, and we never observe the same individual both exposed and unexposed at the same moment. Epidemiology has therefore developed several complementary frameworks for reasoning about cause from imperfect, mostly observational, data.</p>
+<p>This chapter treats those frameworks not as competitors but as answers to <em>different questions</em>. Hill’s viewpoints ask <strong>when evidence should persuade us</strong>. The sufficient-component cause model asks <strong>how causes combine to produce disease</strong>. The potential-outcomes model asks <strong>what we even mean by “the effect of an exposure”</strong>. DAGs ask <strong>what we must adjust for, given a causal model</strong>. A researcher who understands all four chooses the right tool for the question rather than defaulting to one habit.</p>
+<section id="sec-types-of-association" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="sec-types-of-association"><span class="header-section-number">4.1</span> From association to causation</h2>
+<p>An association between an exposure <span class="math inline">\(A\)</span> and an outcome <span class="math inline">\(Y\)</span> is simply a statistical dependence: knowing <span class="math inline">\(A\)</span> tells us something about <span class="math inline">\(Y\)</span>. Causation is stronger. The cleanest way to see the gap is the <strong>counterfactual</strong> idea: <span class="math inline">\(A\)</span> causes <span class="math inline">\(Y\)</span> in an individual if the outcome <em>would have been different</em> had the exposure been different, with everything else held as it was. The phrase “everything else held as it was” is doing enormous work, and it is exactly what observational data cannot guarantee.</p>
+<p>Associations therefore come in three broad flavours <span class="citation" data-cites="gordis2020">(<a href="references.html#ref-gordis2020" role="doc-biblioref">Celentano and Szklo 2020</a>)</span>:</p>
+<ul>
+<li><strong>Causal</strong> — changing <span class="math inline">\(A\)</span> changes <span class="math inline">\(Y\)</span>.</li>
+<li><strong>Confounded</strong> — <span class="math inline">\(A\)</span> and <span class="math inline">\(Y\)</span> share a common cause, so they move together without <span class="math inline">\(A\)</span> acting on <span class="math inline">\(Y\)</span>. Classic example: in a smoking–lung-cancer study, age is associated with both smoking and lung-cancer risk; left unaddressed it distorts the apparent effect.</li>
+<li><strong>Spurious (chance)</strong> — the association reflects sampling variability and would not reproduce.</li>
+</ul>
+<p>Two further sources of non-causal association deserve early mention because they recur throughout the book: <strong>reverse causation</strong> (the outcome influences the measured exposure, common in cross-sectional data) and <strong>selection bias</strong> (the way individuals enter or remain in the study induces a dependence). We will see that DAGs make all of these visible in a single picture.</p>
+</section>
+<section id="sec-hill" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="sec-hill"><span class="header-section-number">4.2</span> Hill’s viewpoints: the classic inductive answer</h2>
+<p>In 1965, Austin Bradford Hill proposed nine <em>viewpoints</em> (often called “criteria”) to help judge whether an observed association is plausibly causal <span class="citation" data-cites="hill1965">(<a href="references.html#ref-hill1965" role="doc-biblioref">Hill 1965</a>)</span>. They remain widely taught and used, and they represent the classic, pre-counterfactual way of weighing evidence. They are summarised in <a href="#tbl-hill-criteria" class="quarto-xref">Table&nbsp;<span>4.1</span></a>.</p>
+<div class="cell">
+<div id="tbl-hill-criteria" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-hill-criteria-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4.1: Hill’s viewpoints for assessing causation.
+</figcaption>
+<div aria-describedby="tbl-hill-criteria-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div id="sbnczcfjvq" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#sbnczcfjvq table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#sbnczcfjvq thead, #sbnczcfjvq tbody, #sbnczcfjvq tfoot, #sbnczcfjvq tr, #sbnczcfjvq td, #sbnczcfjvq th {
+  border-style: none;
+}
+
+#sbnczcfjvq p {
+  margin: 0;
+  padding: 0;
+}
+
+#sbnczcfjvq .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 12px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#sbnczcfjvq .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#sbnczcfjvq .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#sbnczcfjvq .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#sbnczcfjvq .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#sbnczcfjvq .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#sbnczcfjvq .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#sbnczcfjvq .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#sbnczcfjvq .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#sbnczcfjvq .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#sbnczcfjvq .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#sbnczcfjvq .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#sbnczcfjvq .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#sbnczcfjvq .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#sbnczcfjvq .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#sbnczcfjvq .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#sbnczcfjvq .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#sbnczcfjvq .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#sbnczcfjvq .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#sbnczcfjvq .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#sbnczcfjvq .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#sbnczcfjvq .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#sbnczcfjvq .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#sbnczcfjvq .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#sbnczcfjvq .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#sbnczcfjvq .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#sbnczcfjvq .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#sbnczcfjvq .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#sbnczcfjvq .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#sbnczcfjvq .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#sbnczcfjvq .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#sbnczcfjvq .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#sbnczcfjvq .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#sbnczcfjvq .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#sbnczcfjvq .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#sbnczcfjvq .gt_left {
+  text-align: left;
+}
+
+#sbnczcfjvq .gt_center {
+  text-align: center;
+}
+
+#sbnczcfjvq .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#sbnczcfjvq .gt_font_normal {
+  font-weight: normal;
+}
+
+#sbnczcfjvq .gt_font_bold {
+  font-weight: bold;
+}
+
+#sbnczcfjvq .gt_font_italic {
+  font-style: italic;
+}
+
+#sbnczcfjvq .gt_super {
+  font-size: 65%;
+}
+
+#sbnczcfjvq .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#sbnczcfjvq .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#sbnczcfjvq .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#sbnczcfjvq .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#sbnczcfjvq .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#sbnczcfjvq .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#sbnczcfjvq .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#sbnczcfjvq .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#sbnczcfjvq div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table cell caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_col_headings header">
+<th id="Viewpoint" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" style="font-weight: bold" scope="col">Viewpoint</th>
+<th id="Description" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" style="font-weight: bold" scope="col">Description</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="Viewpoint">Strength</td>
+<td class="gt_row gt_left" headers="Description">A strong association is more likely to be causal than a weak one.</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="Viewpoint">Consistency</td>
+<td class="gt_row gt_left" headers="Description">The association is observed repeatedly in different studies and populations.</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Viewpoint">Specificity</td>
+<td class="gt_row gt_left" headers="Description">A specific exposure leads to a specific outcome.</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="Viewpoint">Temporality</td>
+<td class="gt_row gt_left" headers="Description">The exposure precedes the outcome in time.</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Viewpoint">Biological gradient</td>
+<td class="gt_row gt_left" headers="Description">A dose-response relationship: more exposure, more risk.</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="Viewpoint">Plausibility</td>
+<td class="gt_row gt_left" headers="Description">The association is biologically plausible given current knowledge.</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Viewpoint">Coherence</td>
+<td class="gt_row gt_left" headers="Description">The association does not conflict with established theory.</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="Viewpoint">Experiment</td>
+<td class="gt_row gt_left" headers="Description">Experimental or interventional evidence supports the relationship.</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Viewpoint">Analogy</td>
+<td class="gt_row gt_left" headers="Description">Similar exposures are known to cause similar outcomes.</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>Consider the textbook example of <strong>smoking and lung cancer</strong>. The exposure is whether a person smokes; the outcome is the incidence of lung cancer. A simple model relating an outcome <span class="math inline">\(y\)</span> to an exposure <span class="math inline">\(x_1\)</span> is given in <a href="#eq-linear-model" class="quarto-xref">Equation&nbsp;<span>4.1</span></a>:</p>
+<p><span id="eq-linear-model"><span class="math display">\[
+y \sim \alpha + \beta_1 x_1 + \varepsilon_i
+\tag{4.1}\]</span></span></p>
+<p>which here reads <span class="math inline">\(\text{lung cancer}_i \sim \text{intercept} + \text{smoking (yes/no)} + \text{error}_i\)</span>. Hill’s viewpoints would ask, before any modelling: is the association strong, consistent, dose-responsive, temporally ordered, biologically plausible, and so on. For smoking and lung cancer, the answer to nearly all of them is yes — which is why the causal conclusion became compelling decades before any randomized trial.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>A modern caution about Hill’s viewpoints
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Hill never intended these as a checklist, and most are neither necessary nor sufficient. <strong>Temporality</strong> is the only near-necessary condition. <strong>Strength</strong> is especially slippery: as the next section shows, how “strong” a cause looks depends on the prevalence of the <em>other</em> causes acting alongside it — not on the biology alone. Treat the viewpoints as a structured prompt for judgement, not as a scoring rubric.</p>
+</div>
+</div>
+</section>
+<section id="the-sufficient-component-cause-model-rothmans-causal-pies" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="the-sufficient-component-cause-model-rothmans-causal-pies"><span class="header-section-number">4.3</span> The sufficient-component cause model (Rothman’s causal pies)</h2>
+<p>Where Hill’s viewpoints are about <em>evidence</em>, Rothman’s sufficient-component cause model is about <em>mechanism</em> — how causes physically combine to produce disease <span class="citation" data-cites="rothman1976">(<a href="references.html#ref-rothman1976" role="doc-biblioref">Rothman 1976</a>)</span>. Three definitions anchor it:</p>
+<ul>
+<li>A <strong>component cause</strong> is any condition or event that contributes to disease.</li>
+<li>A <strong>sufficient cause</strong> is a <em>complete</em> causal mechanism: a minimal set of component causes that inevitably produces the outcome. Once the last component is in place, disease follows.</li>
+<li>A <strong>necessary cause</strong> is a component that appears in <em>every</em> sufficient cause; without it, the disease cannot occur.</li>
+</ul>
+<p><a href="#fig-causal-pies" class="quarto-xref">Figure&nbsp;<span>4.1</span></a> shows the idea as “causal pies.” Each pie is one sufficient cause; each slice is a component cause.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-causal-pies" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-causal-pies-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="04-causality_files/figure-html/fig-causal-pies-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-causal-pies-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.1: The sufficient-component cause model. Each pie is a distinct sufficient cause (a complete mechanism); each slice is a component cause. Component A appears in every pie, so it is a <em>necessary</em> cause.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>This deceptively simple picture has deep consequences:</p>
+<ul>
+<li><strong>Multicausality.</strong> Most outcomes have several sufficient causes; there is rarely a single “the cause.”</li>
+<li><strong>Interaction is biology, not a statistical artefact.</strong> Two components in the <em>same</em> pie act together — this is biologic synergy. It need not coincide with statistical interaction on any particular scale.</li>
+<li><strong>Strength is contextual.</strong> A component cause looks “strong” only when its complementary components are common in the population. The same biological cause can appear strong in one population and weak in another. This is precisely why Hill’s “strength” viewpoint must be read with care.</li>
+<li><strong>Prevention.</strong> Blocking <em>any single</em> component breaks that whole sufficient cause — you do not need to remove every cause to prevent disease.</li>
+<li><strong>Induction period.</strong> Disease occurs only when the <em>last</em> component falls into place; the gap from the first to the last component is the induction period.</li>
+</ul>
+</section>
+<section id="the-potential-outcomes-counterfactual-model" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="the-potential-outcomes-counterfactual-model"><span class="header-section-number">4.4</span> The potential-outcomes (counterfactual) model</h2>
+<p>The potential-outcomes framework, due to Neyman and developed by Rubin, makes the counterfactual intuition formal and is the foundation of modern causal inference <span class="citation" data-cites="rubin1974 hernan2020">(<a href="references.html#ref-rubin1974" role="doc-biblioref">Rubin 1974</a>; <a href="references.html#ref-hernan2020" role="doc-biblioref">Hernán and Robins 2020</a>)</span>. For a binary exposure <span class="math inline">\(A \in \{0,1\}\)</span>, each individual <span class="math inline">\(i\)</span> has <strong>two potential outcomes</strong>:</p>
+<ul>
+<li><span class="math inline">\(Y_i^{a=1}\)</span> — the outcome that <em>would</em> occur under exposure,</li>
+<li><span class="math inline">\(Y_i^{a=0}\)</span> — the outcome that <em>would</em> occur without it.</li>
+</ul>
+<p>The <strong>individual causal effect</strong> is <span class="math inline">\(Y_i^{a=1} - Y_i^{a=0}\)</span>. The catch — the <strong>fundamental problem of causal inference</strong> — is that we only ever observe the potential outcome corresponding to the exposure the person actually received; the other is counterfactual and forever missing (<a href="#tbl-potential-outcomes" class="quarto-xref">Table&nbsp;<span>4.2</span></a>).</p>
+<div class="cell">
+<div id="tbl-potential-outcomes" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-potential-outcomes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4.2: The fundamental problem of causal inference: only the potential outcome matching the exposure actually received is observed (the other is counterfactual, shown as ‘?’), so the individual causal effect is never identified directly.
+</figcaption>
+<div aria-describedby="tbl-potential-outcomes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div id="uyufntzpaj" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#uyufntzpaj table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#uyufntzpaj thead, #uyufntzpaj tbody, #uyufntzpaj tfoot, #uyufntzpaj tr, #uyufntzpaj td, #uyufntzpaj th {
+  border-style: none;
+}
+
+#uyufntzpaj p {
+  margin: 0;
+  padding: 0;
+}
+
+#uyufntzpaj .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 12px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#uyufntzpaj .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#uyufntzpaj .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#uyufntzpaj .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#uyufntzpaj .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#uyufntzpaj .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#uyufntzpaj .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#uyufntzpaj .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#uyufntzpaj .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#uyufntzpaj .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#uyufntzpaj .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#uyufntzpaj .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#uyufntzpaj .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#uyufntzpaj .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#uyufntzpaj .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#uyufntzpaj .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#uyufntzpaj .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#uyufntzpaj .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#uyufntzpaj .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#uyufntzpaj .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#uyufntzpaj .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#uyufntzpaj .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#uyufntzpaj .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#uyufntzpaj .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#uyufntzpaj .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#uyufntzpaj .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#uyufntzpaj .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#uyufntzpaj .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#uyufntzpaj .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#uyufntzpaj .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#uyufntzpaj .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#uyufntzpaj .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#uyufntzpaj .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#uyufntzpaj .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#uyufntzpaj .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#uyufntzpaj .gt_left {
+  text-align: left;
+}
+
+#uyufntzpaj .gt_center {
+  text-align: center;
+}
+
+#uyufntzpaj .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#uyufntzpaj .gt_font_normal {
+  font-weight: normal;
+}
+
+#uyufntzpaj .gt_font_bold {
+  font-weight: bold;
+}
+
+#uyufntzpaj .gt_font_italic {
+  font-style: italic;
+}
+
+#uyufntzpaj .gt_super {
+  font-size: 65%;
+}
+
+#uyufntzpaj .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#uyufntzpaj .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#uyufntzpaj .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#uyufntzpaj .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#uyufntzpaj .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#uyufntzpaj .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#uyufntzpaj .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#uyufntzpaj .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#uyufntzpaj div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table cell caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_col_headings header">
+<th id="Individual" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" style="font-weight: bold" scope="col">Individual</th>
+<th id="Exposure-A" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" style="font-weight: bold" scope="col">Exposure A</th>
+<th id="Y(1)" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" style="font-weight: bold" scope="col">Y(1)</th>
+<th id="Y(0)" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" style="font-weight: bold" scope="col">Y(0)</th>
+<th id="Effect-Y(1)-Y(0)" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" style="font-weight: bold" scope="col">Effect Y(1)-Y(0)</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_right" headers="Individual">1</td>
+<td class="gt_row gt_right" headers="Exposure A">1</td>
+<td class="gt_row gt_left" headers="Y(1)">1</td>
+<td class="gt_row gt_left" headers="Y(0)">?</td>
+<td class="gt_row gt_left" headers="Effect Y(1)-Y(0)">?</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="Individual">2</td>
+<td class="gt_row gt_right" headers="Exposure A">0</td>
+<td class="gt_row gt_left" headers="Y(1)">?</td>
+<td class="gt_row gt_left" headers="Y(0)">1</td>
+<td class="gt_row gt_left" headers="Effect Y(1)-Y(0)">?</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="Individual">3</td>
+<td class="gt_row gt_right" headers="Exposure A">1</td>
+<td class="gt_row gt_left" headers="Y(1)">0</td>
+<td class="gt_row gt_left" headers="Y(0)">?</td>
+<td class="gt_row gt_left" headers="Effect Y(1)-Y(0)">?</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="Individual">4</td>
+<td class="gt_row gt_right" headers="Exposure A">0</td>
+<td class="gt_row gt_left" headers="Y(1)">?</td>
+<td class="gt_row gt_left" headers="Y(0)">0</td>
+<td class="gt_row gt_left" headers="Effect Y(1)-Y(0)">?</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>Because individual effects are unidentifiable, we target the <strong>average causal effect</strong>, <span class="math inline">\(\text{ACE} = E[Y^{a=1}] - E[Y^{a=0}]\)</span>. This population quantity is <em>not</em> the same as the associational contrast <span class="math inline">\(E[Y \mid A=1] - E[Y \mid A=0]\)</span> that a naïve analysis estimates. They coincide only under three identifiability conditions:</p>
+<ul>
+<li><strong>Exchangeability (no unmeasured confounding):</strong> <span class="math inline">\(Y^{a} \perp\!\!\!\perp A\)</span>, possibly within levels of measured covariates. A randomized trial guarantees this by design; observational studies must argue for it.</li>
+<li><strong>Positivity:</strong> every individual has a non-zero probability of each exposure level.</li>
+<li><strong>Consistency:</strong> the potential outcome under the observed exposure equals the observed outcome.</li>
+</ul>
+<p>These three conditions are the bridge from data to causal claims, and they reappear whenever we fit a model in later chapters and interpret a coefficient as an effect.</p>
+</section>
+<section id="structural-causal-models-and-dags" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="structural-causal-models-and-dags"><span class="header-section-number">4.5</span> Structural causal models and DAGs</h2>
+<p>A directed acyclic graph encodes the qualitative causal assumptions of a problem: nodes are variables, arrows are direct causal effects, and the absence of an arrow is itself an assumption <span class="citation" data-cites="pearl2009 greenland1999">(<a href="references.html#ref-pearl2009" role="doc-biblioref">Pearl 2009</a>; <a href="references.html#ref-greenland1999" role="doc-biblioref">Greenland et al. 1999</a>)</span>. From the graph we can read which associations are causal and which are spurious, and — crucially — which variables to adjust for to recover the effect of interest. Three building blocks govern everything (<a href="#fig-dag-triad" class="quarto-xref">Figure&nbsp;<span>4.2</span></a>).</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>- Querying repositories for available source packages ... Done!
+The following package(s) will be installed:
+- patchwork [1.3.2]
+These packages will be installed into "~/r/ufma/projetos/stats-book-2/renv/library/macos/R-4.6/aarch64-apple-darwin23".
+
+# Downloading packages -------------------------------------------------------
+[?25l
+  (0/1) Downloading: patchwork                                                  
+                                                                                
+[32m✔[0m patchwork 1.3.2                          [3.4 MB in 2.9s]
+
+                                                                                
+Successfully downloaded 1 package in 3 seconds.
+
+# Installing packages --------------------------------------------------------
+
+                                                                                
+[32m✔[0m patchwork 1.3.2                          [installed binary]
+Successfully installed 1 package in 76 milliseconds.
+[?25h</code></pre>
+</div>
+<div class="cell-output-display">
+<div id="fig-dag-triad" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-dag-triad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="04-causality_files/figure-html/fig-dag-triad-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dag-triad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.2: The three elementary causal structures. Confounder Z is a common cause of X and Y (adjust for it). Mediator M lies on the causal path (do not adjust if you want the total effect). Collider C is a common effect of X and Y (adjusting for it <em>introduces</em> bias).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>A <strong>confounder</strong> is a common cause of exposure and outcome (the <span class="math inline">\(Z\)</span> in the left panel). It opens a non-causal “backdoor” path <span class="math inline">\(X \leftarrow Z \rightarrow Y\)</span>. Adjusting for <span class="math inline">\(Z\)</span> closes the path and de-biases the estimate.</li>
+<li>A <strong>mediator</strong> lies on the causal path from exposure to outcome (<span class="math inline">\(X \rightarrow M \rightarrow Y\)</span>). Adjusting for it removes part of the very effect you want, so you leave it alone when targeting the <em>total</em> effect (and model it deliberately when decomposing direct and indirect effects).</li>
+<li>A <strong>collider</strong> is a common effect of two variables (<span class="math inline">\(X \rightarrow C \leftarrow Y\)</span>). The path through a collider is <em>closed</em> by default; conditioning on it (by adjustment, stratification, or selection) <em>opens</em> it and <strong>creates</strong> a spurious association. This is the single most counter-intuitive idea in the framework, and it explains many puzzling “paradoxes” in the literature.</li>
+</ul>
+<p>The formal rule that ties this together is the <strong>backdoor criterion</strong>: a set of covariates suffices to identify the effect of <span class="math inline">\(X\)</span> on <span class="math inline">\(Y\)</span> if it blocks every backdoor path and contains no descendants of <span class="math inline">\(X\)</span>. Choosing that set is a modelling decision, not a statistical one — which is why the next chapter is devoted to using DAGs for covariate selection in practice.</p>
+</section>
+<section id="how-the-four-models-fit-together" class="level2" data-number="4.6">
+<h2 data-number="4.6" class="anchored" data-anchor-id="how-the-four-models-fit-together"><span class="header-section-number">4.6</span> How the four models fit together</h2>
+<p><a href="#fig-causality-timeline" class="quarto-xref">Figure&nbsp;<span>4.3</span></a> places the frameworks in historical order, but the more important point is conceptual: they answer different questions and are strongest in combination.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-causality-timeline" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-causality-timeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="04-causality_files/figure-html/fig-causality-timeline-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-causality-timeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.3: Four complementary frameworks for reasoning about cause, in historical order. They answer different questions — when to be persuaded, how causes combine, what an effect means, and what to adjust for.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>A useful way to hold the four together:</p>
+<ul>
+<li><strong>Hill</strong> — <em>epistemic</em>: when should a body of evidence persuade us that a relationship is causal?</li>
+<li><strong>Rothman’s pies</strong> — <em>mechanistic</em>: how do component causes combine into complete mechanisms, and what does that imply for prevention and interaction?</li>
+<li><strong>Potential outcomes</strong> — <em>definitional</em>: what do we precisely mean by “the effect of an exposure,” and under what conditions can we estimate it?</li>
+<li><strong>DAGs</strong> — <em>operational</em>: given an explicit causal model, which variables must we adjust for, and which must we leave alone?</li>
+</ul>
+<p>The rest of this book lives mostly in the last two. We use DAGs to choose adjustment sets and potential outcomes to define the estimands, then fit models — generalized linear models and, for longitudinal data, generalized estimating equations — to estimate them.</p>
+</section>
+<section id="a-caution-for-longitudinal-data" class="level2" data-number="4.7">
+<h2 data-number="4.7" class="anchored" data-anchor-id="a-caution-for-longitudinal-data"><span class="header-section-number">4.7</span> A caution for longitudinal data</h2>
+<p>Everything above was framed for a single exposure measured once. Repeated-measures data introduce a genuinely harder problem: a <strong>time-varying exposure</strong> together with a <strong>time-varying confounder that is itself affected by earlier exposure</strong>. In that situation, the confounder is simultaneously something you must adjust for (to block confounding) <em>and</em> a mediator/collider you must not adjust for (because conditioning on it biases the estimate). Standard adjustment — including ordinary regression and the GEE models we develop later — cannot resolve this tension.</p>
+<p>The solution is a family of methods known as <strong>g-methods</strong> (marginal structural models with inverse-probability weighting, and the g-formula), built directly on the potential-outcomes framework. They are beyond the scope of this book, but every reader working with longitudinal exposures should know they exist and recognise when the standard tools are not enough. We return to this warning when we reach repeated-measures modelling.</p>
+</section>
+<section id="key-terms" class="level2" data-number="4.8">
+<h2 data-number="4.8" class="anchored" data-anchor-id="key-terms"><span class="header-section-number">4.8</span> Key terms</h2>
+<dl>
+<dt>Counterfactual</dt>
+<dd>
+What would have happened to the same unit under a different exposure.
+</dd>
+<dt>Sufficient cause</dt>
+<dd>
+A complete causal mechanism; a minimal set of component causes that inevitably produces the outcome.
+</dd>
+<dt>Necessary cause</dt>
+<dd>
+A component cause present in every sufficient cause.
+</dd>
+<dt>Average causal effect</dt>
+<dd>
+The population contrast <span class="math inline">\(E[Y^{a=1}] - E[Y^{a=0}]\)</span>.
+</dd>
+<dt>Exchangeability</dt>
+<dd>
+The condition that potential outcomes are independent of the exposure actually received (no unmeasured confounding).
+</dd>
+<dt>Confounder / Mediator / Collider</dt>
+<dd>
+A common cause / an intermediate on the causal path / a common effect of two variables.
+</dd>
+</dl>
+</section>
+<section id="exercises" class="level2" data-number="4.9">
+<h2 data-number="4.9" class="anchored" data-anchor-id="exercises"><span class="header-section-number">4.9</span> Exercises</h2>
+<ol type="1">
+<li>For the smoking–lung-cancer example, go through Hill’s nine viewpoints and classify each as supporting, neutral, or not applicable. Which single viewpoint is closest to necessary?</li>
+<li>Draw a set of causal pies for a disease with two sufficient causes that share one component. Mark the necessary cause (if any) and explain how the “strength” of a component would change if its complement became rarer.</li>
+<li>Using <a href="#tbl-potential-outcomes" class="quarto-xref">Table&nbsp;<span>4.2</span></a>, explain in your own words why randomization makes the associational contrast equal to the average causal effect.</li>
+<li>Give an example, from birth-cohort research, where conditioning on a variable would open a collider path and bias the estimate.</li>
+</ol>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-gordis2020" class="csl-entry" role="listitem">
+Celentano, David D., and Moyses Szklo. 2020. <em>Gordis Epidemiology</em>. 6th ed. Elsevier.
+</div>
+<div id="ref-greenland1999" class="csl-entry" role="listitem">
+Greenland, Sander, Judea Pearl, and James M. Robins. 1999. <span>“Causal Diagrams for Epidemiologic Research.”</span> <em>Epidemiology</em> 10 (1): 37–48. <a href="https://doi.org/10.1097/00001648-199901000-00008">https://doi.org/10.1097/00001648-199901000-00008</a>.
+</div>
+<div id="ref-hernan2020" class="csl-entry" role="listitem">
+Hernán, Miguel A., and James M. Robins. 2020. <em>Causal Inference: What If</em>. Chapman &amp; Hall/CRC.
+</div>
+<div id="ref-hill1965" class="csl-entry" role="listitem">
+Hill, Austin Bradford. 1965. <span>“The Environment and Disease: Association or Causation?”</span> <em>Proceedings of the Royal Society of Medicine</em> 58 (5): 295–300. <a href="https://doi.org/10.1177/003591576505800503">https://doi.org/10.1177/003591576505800503</a>.
+</div>
+<div id="ref-pearl2009" class="csl-entry" role="listitem">
+Pearl, Judea. 2009. <em>Causality: Models, Reasoning, and Inference</em>. 2nd ed. Cambridge University Press.
+</div>
+<div id="ref-rothman1976" class="csl-entry" role="listitem">
+Rothman, Kenneth J. 1976. <span>“Causes.”</span> <em>American Journal of Epidemiology</em> 104 (6): 587–92. <a href="https://doi.org/10.1093/oxfordjournals.aje.a112335">https://doi.org/10.1093/oxfordjournals.aje.a112335</a>.
+</div>
+<div id="ref-rubin1974" class="csl-entry" role="listitem">
+Rubin, Donald B. 1974. <span>“Estimating Causal Effects of Treatments in Randomized and Nonrandomized Studies.”</span> <em>Journal of Educational Psychology</em> 66 (5): 688–701. <a href="https://doi.org/10.1037/h0037350">https://doi.org/10.1037/h0037350</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./03-inference.html" class="pagination-link" aria-label="Inferential Statistics">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Inferential Statistics</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./05-dags-covariate-selection.html" class="pagination-link" aria-label="Causal Inference and Directed Acyclic Graphs">
+        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Causal Inference and Directed Acyclic Graphs</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

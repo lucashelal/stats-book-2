@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>11&nbsp; Practical Prerequisites for Fitting GEE – Epidemiology and Statistical Methods for Observational Studies: Repeated Measure Analysis</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./12-gee-applied.html" rel="next">
+<link href="./10-correlation-structures.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./10-correlation-structures.html">Part V — The GEE Model</a></li><li class="breadcrumb-item"><a href="./11-gee.html"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Practical Prerequisites for Fitting GEE</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Epidemiology and Statistical Methods for Observational Studies: Repeated Measure Analysis</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part I — Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-epidemiology.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction to Epidemiology</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-probability-descriptive.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction to Statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Inferential Statistics</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part II — Causality and Causal Inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-causality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Causality and Causal Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-dags-covariate-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Causal Inference and Directed Acyclic Graphs</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part III — Study Designs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-designs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Epidemiological Designs I: Cross-Sectional and Cohort Studies</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part IV — From Linear Models to GLMs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-linear-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Linear Models and the Violation of Independence</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-glm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Generalized Linear Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-glmm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Generalized Linear Mixed Models</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part V — The GEE Model</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-correlation-structures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Working Correlation Matrices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-gee.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Practical Prerequisites for Fitting GEE</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-gee-applied.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Applying GEE to Birth Cohort Studies</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-workflow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">GEE in R: Operational Manual</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part VI — Practice and Case Studies</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-professional-practices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Professional Practices in R Projects: A Training Environment</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-case-studies.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Case Study: End-to-End Analysis of a Four-Wave Birth Cohort</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part VII — Closing Thoughts</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-closing-thoughts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Closing Thoughts</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#practical-prerequisites-for-fitting-gee" id="toc-practical-prerequisites-for-fitting-gee" class="nav-link active" data-scroll-target="#practical-prerequisites-for-fitting-gee"><span class="header-section-number">12</span> Practical Prerequisites for Fitting GEE</a>
+  <ul class="collapse">
+  <li><a href="#from-theory-to-practice" id="toc-from-theory-to-practice" class="nav-link" data-scroll-target="#from-theory-to-practice"><span class="header-section-number">12.1</span> From theory to practice</a></li>
+  <li><a href="#the-datasets-a-clean-case-and-a-messy-case" id="toc-the-datasets-a-clean-case-and-a-messy-case" class="nav-link" data-scroll-target="#the-datasets-a-clean-case-and-a-messy-case"><span class="header-section-number">12.2</span> The datasets: a clean case and a messy case</a>
+  <ul class="collapse">
+  <li><a href="#the-clean-version" id="toc-the-clean-version" class="nav-link" data-scroll-target="#the-clean-version"><span class="header-section-number">12.2.1</span> The clean version</a></li>
+  <li><a href="#the-messy-version" id="toc-the-messy-version" class="nav-link" data-scroll-target="#the-messy-version"><span class="header-section-number">12.2.2</span> The messy version</a></li>
+  </ul></li>
+  <li><a href="#assumption-1-correctly-specified-mean-model" id="toc-assumption-1-correctly-specified-mean-model" class="nav-link" data-scroll-target="#assumption-1-correctly-specified-mean-model"><span class="header-section-number">12.3</span> Assumption 1: correctly specified mean model</a>
+  <ul class="collapse">
+  <li><a href="#in-practice-exploratory-plots-of-the-outcome-vs.-covariates" id="toc-in-practice-exploratory-plots-of-the-outcome-vs.-covariates" class="nav-link" data-scroll-target="#in-practice-exploratory-plots-of-the-outcome-vs.-covariates"><span class="header-section-number">12.3.1</span> In practice: exploratory plots of the outcome vs.&nbsp;covariates</a></li>
+  <li><a href="#the-messy-version-1" id="toc-the-messy-version-1" class="nav-link" data-scroll-target="#the-messy-version-1"><span class="header-section-number">12.3.2</span> The messy version</a></li>
+  </ul></li>
+  <li><a href="#assumption-2-data-structure-long-format-and-cluster-identifier" id="toc-assumption-2-data-structure-long-format-and-cluster-identifier" class="nav-link" data-scroll-target="#assumption-2-data-structure-long-format-and-cluster-identifier"><span class="header-section-number">12.4</span> Assumption 2: data structure — long format and cluster identifier</a>
+  <ul class="collapse">
+  <li><a href="#in-practice-verifying-the-long-format-structure" id="toc-in-practice-verifying-the-long-format-structure" class="nav-link" data-scroll-target="#in-practice-verifying-the-long-format-structure"><span class="header-section-number">12.4.1</span> In practice: verifying the long-format structure</a></li>
+  <li><a href="#the-messy-version-2" id="toc-the-messy-version-2" class="nav-link" data-scroll-target="#the-messy-version-2"><span class="header-section-number">12.4.2</span> The messy version</a></li>
+  </ul></li>
+  <li><a href="#assumption-3-appropriate-family-and-link-function" id="toc-assumption-3-appropriate-family-and-link-function" class="nav-link" data-scroll-target="#assumption-3-appropriate-family-and-link-function"><span class="header-section-number">12.5</span> Assumption 3: appropriate family and link function</a>
+  <ul class="collapse">
+  <li><a href="#in-practice-describing-the-outcome-distribution" id="toc-in-practice-describing-the-outcome-distribution" class="nav-link" data-scroll-target="#in-practice-describing-the-outcome-distribution"><span class="header-section-number">12.5.1</span> In practice: describing the outcome distribution</a></li>
+  </ul></li>
+  <li><a href="#assumption-4-independence-between-clusters" id="toc-assumption-4-independence-between-clusters" class="nav-link" data-scroll-target="#assumption-4-independence-between-clusters"><span class="header-section-number">12.6</span> Assumption 4: independence between clusters</a>
+  <ul class="collapse">
+  <li><a href="#in-practice-identifying-the-cluster-level" id="toc-in-practice-identifying-the-cluster-level" class="nav-link" data-scroll-target="#in-practice-identifying-the-cluster-level"><span class="header-section-number">12.6.1</span> In practice: identifying the cluster level</a></li>
+  </ul></li>
+  <li><a href="#assumption-5-cluster-balance-and-cluster-size" id="toc-assumption-5-cluster-balance-and-cluster-size" class="nav-link" data-scroll-target="#assumption-5-cluster-balance-and-cluster-size"><span class="header-section-number">12.7</span> Assumption 5: cluster balance and cluster size</a>
+  <ul class="collapse">
+  <li><a href="#in-practice-cluster-size-distribution" id="toc-in-practice-cluster-size-distribution" class="nav-link" data-scroll-target="#in-practice-cluster-size-distribution"><span class="header-section-number">12.7.1</span> In practice: cluster size distribution</a></li>
+  </ul></li>
+  <li><a href="#assumption-6-missing-data-at-least-mcar" id="toc-assumption-6-missing-data-at-least-mcar" class="nav-link" data-scroll-target="#assumption-6-missing-data-at-least-mcar"><span class="header-section-number">12.8</span> Assumption 6: missing data at least MCAR</a>
+  <ul class="collapse">
+  <li><a href="#in-practice-visualizing-the-missing-data-pattern" id="toc-in-practice-visualizing-the-missing-data-pattern" class="nav-link" data-scroll-target="#in-practice-visualizing-the-missing-data-pattern"><span class="header-section-number">12.8.1</span> In practice: visualizing the missing data pattern</a></li>
+  <li><a href="#a-first-check-for-mcar-comparing-missing-and-observed" id="toc-a-first-check-for-mcar-comparing-missing-and-observed" class="nav-link" data-scroll-target="#a-first-check-for-mcar-comparing-missing-and-observed"><span class="header-section-number">12.8.2</span> A first check for MCAR: comparing missing and observed</a></li>
+  </ul></li>
+  <li><a href="#assumption-7-adequate-sample-size" id="toc-assumption-7-adequate-sample-size" class="nav-link" data-scroll-target="#assumption-7-adequate-sample-size"><span class="header-section-number">12.9</span> Assumption 7: adequate sample size</a>
+  <ul class="collapse">
+  <li><a href="#in-practice-reporting-cluster-count" id="toc-in-practice-reporting-cluster-count" class="nav-link" data-scroll-target="#in-practice-reporting-cluster-count"><span class="header-section-number">12.9.1</span> In practice: reporting cluster count</a></li>
+  </ul></li>
+  <li><a href="#a-checklist-before-fitting" id="toc-a-checklist-before-fitting" class="nav-link" data-scroll-target="#a-checklist-before-fitting"><span class="header-section-number">12.10</span> A checklist before fitting</a></li>
+  <li><a href="#fitting-the-first-gee" id="toc-fitting-the-first-gee" class="nav-link" data-scroll-target="#fitting-the-first-gee"><span class="header-section-number">12.11</span> Fitting the first GEE</a>
+  <ul class="collapse">
+  <li><a href="#the-five-arguments-dissected" id="toc-the-five-arguments-dissected" class="nav-link" data-scroll-target="#the-five-arguments-dissected"><span class="header-section-number">12.11.1</span> The five arguments, dissected</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#missing-data-in-gee" id="toc-missing-data-in-gee" class="nav-link" data-scroll-target="#missing-data-in-gee"><span class="header-section-number">13</span> Missing Data in GEE</a>
+  <ul class="collapse">
+  <li><a href="#terminology-and-definitions" id="toc-terminology-and-definitions" class="nav-link" data-scroll-target="#terminology-and-definitions"><span class="header-section-number">13.1</span> Terminology and definitions</a>
+  <ul class="collapse">
+  <li><a href="#mcar-missing-completely-at-random" id="toc-mcar-missing-completely-at-random" class="nav-link" data-scroll-target="#mcar-missing-completely-at-random"><span class="header-section-number">13.1.1</span> MCAR — Missing completely at random</a></li>
+  <li><a href="#mar-missing-at-random" id="toc-mar-missing-at-random" class="nav-link" data-scroll-target="#mar-missing-at-random"><span class="header-section-number">13.1.2</span> MAR — Missing at random</a></li>
+  <li><a href="#mnar-missing-not-at-random" id="toc-mnar-missing-not-at-random" class="nav-link" data-scroll-target="#mnar-missing-not-at-random"><span class="header-section-number">13.1.3</span> MNAR — Missing not at random</a></li>
+  </ul></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">13.2</span> Exercises</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./10-correlation-structures.html">Part V — The GEE Model</a></li><li class="breadcrumb-item"><a href="./11-gee.html"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Practical Prerequisites for Fitting GEE</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Practical Prerequisites for Fitting GEE</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="practical-prerequisites-for-fitting-gee" class="level1" data-number="12">
+<h1 data-number="12"><span class="header-section-number">12</span> Practical Prerequisites for Fitting GEE</h1>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of this chapter, you will be able to:</p>
+<ul>
+<li>State the formal assumptions underlying the GEE framework and connect each to a practical verification.</li>
+<li>Structure a longitudinal or clustered dataset in the long format expected by GEE software.</li>
+<li>Choose an appropriate family and link function for continuous, binary, and count outcomes.</li>
+<li>Assess cluster size, cluster balance, and the pattern of missing data before fitting a model.</li>
+<li>Recognize violations of the independence-between-clusters assumption and the missing-completely-at-random assumption.</li>
+<li>Apply a checklist of preliminary verifications to a new dataset.</li>
+<li>Fit a first GEE model with <code>geepack::geeglm()</code> and interpret its argument structure.</li>
+</ul>
+</div>
+</div>
+<p>The previous chapters have prepared the conceptual ground for GEE: the random component and link function of a GLM (Chapter 8), the extension to clustered data via GLMMs (Chapter 9), and the working correlation matrix that GEE uses to model within-cluster dependence (Chapter 10). This chapter is where the theory meets the keyboard. Before we fit a single GEE model, we work through the formal assumptions the estimator rests on, translate each into a practical verification, and apply the resulting checklist to two datasets — one well-behaved by construction, and one deliberately problematic.</p>
+<p>The pedagogical strategy is direct: for each assumption we (1) state it formally, (2) explain what it implies for the estimator, (3) show how to check it in R, (4) apply the check to the clean dataset from the previous chapter, and (5) apply it again to a perturbed version of the same dataset that violates the assumption on purpose. By the end of the chapter, the reader has seen every check performed twice — once on healthy data and once on unhealthy data — and knows how to distinguish the two patterns in their own work.</p>
+<section id="from-theory-to-practice" class="level2" data-number="12.1">
+<h2 data-number="12.1" class="anchored" data-anchor-id="from-theory-to-practice"><span class="header-section-number">12.1</span> From theory to practice</h2>
+<p>The Generalized Estimating Equations estimator, introduced by Liang and Zeger in 1986, targets the <strong>marginal mean</strong> of the outcome. Its consistency depends on a small number of assumptions that are, in principle, weaker than those of maximum likelihood estimation. In particular, GEE does <em>not</em> require:</p>
+<ul>
+<li>The full likelihood of the outcome to be correctly specified.</li>
+<li>The within-cluster correlation structure to be correctly specified (this is the whole point of the sandwich variance).</li>
+<li>Random effects to follow any specific distribution.</li>
+</ul>
+<p>But GEE <em>does</em> require:</p>
+<ul>
+<li>The <strong>mean model</strong> to be correctly specified — the relationship between the covariates and the expected outcome must be right.</li>
+<li>The observations from <strong>different clusters</strong> to be independent of each other.</li>
+<li>The missing data mechanism to satisfy at least <strong>missing completely at random (MCAR)</strong> — a strong assumption that later chapters will revisit and relax.</li>
+<li>A <strong>sample size large enough</strong> for the sandwich variance estimator to be approximately valid — the sandwich is asymptotic, and small samples require corrections.</li>
+</ul>
+<p>These four assumptions define the boundary of applicability. Each translates directly into a practical check that we can perform on any candidate dataset before fitting a GEE.</p>
+</section>
+<section id="the-datasets-a-clean-case-and-a-messy-case" class="level2" data-number="12.2">
+<h2 data-number="12.2" class="anchored" data-anchor-id="the-datasets-a-clean-case-and-a-messy-case"><span class="header-section-number">12.2</span> The datasets: a clean case and a messy case</h2>
+<p>We use two versions of the blood pressure follow-up study introduced in the previous chapter.</p>
+<section id="the-clean-version" class="level3" data-number="12.2.1">
+<h3 data-number="12.2.1" class="anchored" data-anchor-id="the-clean-version"><span class="header-section-number">12.2.1</span> The clean version</h3>
+<p>The clean version is exactly the dataset simulated in Chapter 10: 500 hypertensive patients measured monthly for eight months, with an AR(1) within-patient correlation and a mean structure that includes a time trend and an age effect. If you have just finished Chapter 10, <code>df_bp</code> is still in your session. If not, the following chunk reproduces it.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pacman<span class="sc">::</span><span class="fu">p_load</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  tidyverse,      <span class="co"># dplyr, ggplot2, tibble, tidyr</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  MASS,           <span class="co"># mvrnorm() for the simulation</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  naniar,         <span class="co"># missing data visualization</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  geepack,        <span class="co"># geeglm() for GEE fitting</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  gtsummary,      <span class="co"># publication-ready tables</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  broom,          <span class="co"># tidy() for model output</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  patchwork       <span class="co"># combining plots</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">20260718</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Reproduce df_bp from Chapter 10</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>n_patients <span class="ot">&lt;-</span> <span class="dv">500</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>n_visits   <span class="ot">&lt;-</span> <span class="dv">8</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>age <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">runif</span>(n_patients, <span class="at">min =</span> <span class="dv">45</span>, <span class="at">max =</span> <span class="dv">80</span>))</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>rho <span class="ot">&lt;-</span> <span class="fl">0.65</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>Sigma <span class="ot">&lt;-</span> <span class="fu">outer</span>(<span class="dv">1</span><span class="sc">:</span>n_visits, <span class="dv">1</span><span class="sc">:</span>n_visits, <span class="cf">function</span>(i, j) rho<span class="sc">^</span><span class="fu">abs</span>(i <span class="sc">-</span> j)) <span class="sc">*</span> <span class="dv">12</span><span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>mean_matrix <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(age, <span class="cf">function</span>(a) {</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  <span class="dv">150</span> <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="dv">1</span><span class="sc">:</span>n_visits <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">+</span> <span class="fl">0.3</span> <span class="sc">*</span> (a <span class="sc">-</span> <span class="dv">45</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>errors <span class="ot">&lt;-</span> MASS<span class="sc">::</span><span class="fu">mvrnorm</span>(<span class="at">n =</span> n_patients, <span class="at">mu =</span> <span class="fu">rep</span>(<span class="dv">0</span>, n_visits), <span class="at">Sigma =</span> Sigma)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>sbp_matrix <span class="ot">&lt;-</span> mean_matrix <span class="sc">+</span> errors</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>df_bp <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">id    =</span> <span class="fu">rep</span>(<span class="fu">seq_len</span>(n_patients), <span class="at">each =</span> n_visits),</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="at">visit =</span> <span class="fu">rep</span>(<span class="fu">seq_len</span>(n_visits), <span class="at">times =</span> n_patients),</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  <span class="at">age   =</span> <span class="fu">rep</span>(age, <span class="at">each =</span> n_visits),</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>  <span class="at">sbp   =</span> <span class="fu">as.vector</span>(<span class="fu">t</span>(sbp_matrix))</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="the-messy-version" class="level3" data-number="12.2.2">
+<h3 data-number="12.2.2" class="anchored" data-anchor-id="the-messy-version"><span class="header-section-number">12.2.2</span> The messy version</h3>
+<p>The messy version deliberately violates several assumptions. It has:</p>
+<ul>
+<li><strong>Unbalanced clusters</strong>: some patients have all 8 visits, others have as few as 2.</li>
+<li><strong>Non-random missingness</strong>: patients with higher blood pressure at earlier visits are more likely to drop out.</li>
+<li><strong>A rare cluster</strong> with 200 measurements (data entry error simulating repeated measures on a single patient over multiple years).</li>
+<li><strong>A miscoded binary outcome</strong> that we will introduce later to demonstrate family/link checks.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Start from the clean dataset</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>df_bp_messy <span class="ot">&lt;-</span> df_bp</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Introduce non-random dropout: patients with high early SBP more likely to drop out</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>sbp_early <span class="ot">&lt;-</span> df_bp_messy <span class="sc">|&gt;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(visit <span class="sc">&lt;=</span> <span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">group_by</span>(id) <span class="sc">|&gt;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(<span class="at">early_sbp =</span> <span class="fu">mean</span>(sbp), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Dropout probability increases with early SBP</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>dropout_probs <span class="ot">&lt;-</span> <span class="fu">plogis</span>(<span class="fu">scale</span>(sbp_early<span class="sc">$</span>early_sbp)[, <span class="dv">1</span>] <span class="sc">*</span> <span class="fl">1.5</span> <span class="sc">-</span> <span class="fl">0.5</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>dropouts <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_patients, <span class="at">size =</span> <span class="dv">1</span>, <span class="at">prob =</span> dropout_probs) <span class="sc">==</span> <span class="dv">1</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Assign a dropout visit for each dropout patient (uniformly between visits 3 and 7)</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>dropout_visits <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(dropouts,</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>                          <span class="fu">sample</span>(<span class="dv">3</span><span class="sc">:</span><span class="dv">7</span>, n_patients, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>                          n_visits <span class="sc">+</span> <span class="dv">1</span>)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>df_bp_messy <span class="ot">&lt;-</span> df_bp_messy <span class="sc">|&gt;</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">dropout_at =</span> dropout_visits[id]) <span class="sc">|&gt;</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(visit <span class="sc">&lt;</span> dropout_at) <span class="sc">|&gt;</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(<span class="sc">-</span>dropout_at)</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Introduce a data-entry error: patient with id = 1 has 200 rows (repeated)</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>extra_rows <span class="ot">&lt;-</span> df_bp_messy <span class="sc">|&gt;</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(id <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">slice</span>(<span class="fu">rep</span>(<span class="dv">1</span>, <span class="dv">192</span>))</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>df_bp_messy <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(df_bp_messy, extra_rows)</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Introduce sporadic missing values in sbp (about 3% of remaining rows)</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>n_miss <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fl">0.03</span> <span class="sc">*</span> <span class="fu">nrow</span>(df_bp_messy))</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>miss_idx <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(df_bp_messy)), n_miss)</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>df_bp_messy<span class="sc">$</span>sbp[miss_idx] <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>df_bp_messy <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 3,426
+Columns: 4
+$ id    &lt;int&gt; 1, 1, 1, 1, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 5, 5, 5, 5, 6, 6…
+$ visit &lt;int&gt; 1, 2, 3, 4, 1, 2, 1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 1, 2, 3, 4, 1, 2…
+$ age   &lt;dbl&gt; 50, 50, 50, 50, 71, 71, 79, 79, 79, 79, 79, 79, 79, 79, 65, 65, …
+$ sbp   &lt;dbl&gt; 159.8415, 155.9202, 154.0229, 149.8465, 147.8403, 141.0652, 139.…</code></pre>
+</div>
+</div>
+<p>The two datasets share the same underlying variables and structure — the difference is entirely in the data quality issues introduced in <code>df_bp_messy</code>. Every check we perform will be run against both, and the difference between “healthy pattern” and “problematic pattern” will be visible in each output.</p>
+</section>
+</section>
+<section id="assumption-1-correctly-specified-mean-model" class="level2" data-number="12.3">
+<h2 data-number="12.3" class="anchored" data-anchor-id="assumption-1-correctly-specified-mean-model"><span class="header-section-number">12.3</span> Assumption 1: correctly specified mean model</h2>
+<p>The most fundamental assumption of GEE is that the <strong>marginal mean of the outcome is a known function of the covariates</strong>:</p>
+<p><span class="math display">\[
+E[Y_{ij} \mid \mathbf{x}_{ij}] = g^{-1}(\mathbf{x}_{ij}^\top \boldsymbol\beta).
+\]</span></p>
+<p>The estimating equations recover the true <span class="math inline">\(\boldsymbol\beta\)</span> only if this functional form is correct. Misspecification of the mean — for example, omitting an important covariate, using a linear form when the true relationship is quadratic, or using the wrong link function — produces inconsistent estimates. The sandwich variance does not rescue you from this: the sandwich corrects standard errors given the assumed mean, not the assumed mean itself.</p>
+<section id="in-practice-exploratory-plots-of-the-outcome-vs.-covariates" class="level3" data-number="12.3.1">
+<h3 data-number="12.3.1" class="anchored" data-anchor-id="in-practice-exploratory-plots-of-the-outcome-vs.-covariates"><span class="header-section-number">12.3.1</span> In practice: exploratory plots of the outcome vs.&nbsp;covariates</h3>
+<p>Before fitting a GEE, plot the outcome against each candidate covariate to check the functional form. In longitudinal data, this includes plotting the outcome against time to see whether a linear time trend is plausible or whether a spline or polynomial is needed.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>p_visit <span class="ot">&lt;-</span> df_bp <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">ggplot</span>(ggplot2<span class="sc">::</span><span class="fu">aes</span>(<span class="at">x =</span> visit, <span class="at">y =</span> sbp)) <span class="sc">+</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">geom_jitter</span>(<span class="at">alpha =</span> <span class="fl">0.15</span>, <span class="at">width =</span> <span class="fl">0.2</span>, <span class="at">color =</span> <span class="st">"steelblue"</span>) <span class="sc">+</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"loess"</span>, <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Visit (month)"</span>, <span class="at">y =</span> <span class="st">"Systolic BP (mmHg)"</span>) <span class="sc">+</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">11</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>p_age <span class="ot">&lt;-</span> df_bp <span class="sc">|&gt;</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">ggplot</span>(ggplot2<span class="sc">::</span><span class="fu">aes</span>(<span class="at">x =</span> age, <span class="at">y =</span> sbp)) <span class="sc">+</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.15</span>, <span class="at">color =</span> <span class="st">"steelblue"</span>) <span class="sc">+</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"loess"</span>, <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Age (years)"</span>, <span class="at">y =</span> <span class="st">"Systolic BP (mmHg)"</span>) <span class="sc">+</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">11</span>)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>p_visit <span class="sc">+</span> p_age</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="11-gee_files/figure-html/mean-check-clean-1.png" class="img-fluid figure-img" width="960"></p>
+<figcaption>Outcome by visit and age in the clean dataset. Trends look approximately linear.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Both loess curves are essentially straight lines, which supports using linear terms for <code>visit</code> and <code>age</code> in the mean model. If either plot showed pronounced curvature, we would need to add polynomial or spline terms before fitting.</p>
+</section>
+<section id="the-messy-version-1" class="level3" data-number="12.3.2">
+<h3 data-number="12.3.2" class="anchored" data-anchor-id="the-messy-version-1"><span class="header-section-number">12.3.2</span> The messy version</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>p_visit_m <span class="ot">&lt;-</span> df_bp_messy <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">ggplot</span>(ggplot2<span class="sc">::</span><span class="fu">aes</span>(<span class="at">x =</span> visit, <span class="at">y =</span> sbp)) <span class="sc">+</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">geom_jitter</span>(<span class="at">alpha =</span> <span class="fl">0.15</span>, <span class="at">width =</span> <span class="fl">0.2</span>, <span class="at">color =</span> <span class="st">"tomato"</span>) <span class="sc">+</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"loess"</span>, <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Visit (month)"</span>, <span class="at">y =</span> <span class="st">"Systolic BP (mmHg)"</span>) <span class="sc">+</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">11</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>p_age_m <span class="ot">&lt;-</span> df_bp_messy <span class="sc">|&gt;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">ggplot</span>(ggplot2<span class="sc">::</span><span class="fu">aes</span>(<span class="at">x =</span> age, <span class="at">y =</span> sbp)) <span class="sc">+</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.15</span>, <span class="at">color =</span> <span class="st">"tomato"</span>) <span class="sc">+</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"loess"</span>, <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Age (years)"</span>, <span class="at">y =</span> <span class="st">"Systolic BP (mmHg)"</span>) <span class="sc">+</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">11</span>)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>p_visit_m <span class="sc">+</span> p_age_m</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="11-gee_files/figure-html/mean-check-messy-1.png" class="img-fluid figure-img" width="960"></p>
+<figcaption>The same plots on the messy dataset. Systematic dropout at higher SBP produces an artificial downward trend.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The time trend in the messy dataset looks steeper than in the clean one, but this is an artifact of the informative dropout: patients with higher SBP leave the study, so the surviving sample at later visits is disproportionately composed of patients with lower baseline SBP. The functional form of the trend is not what we should worry about here — the entire trend estimate is biased because of the missing data mechanism. We will return to this in the missing data section.</p>
+</section>
+</section>
+<section id="assumption-2-data-structure-long-format-and-cluster-identifier" class="level2" data-number="12.4">
+<h2 data-number="12.4" class="anchored" data-anchor-id="assumption-2-data-structure-long-format-and-cluster-identifier"><span class="header-section-number">12.4</span> Assumption 2: data structure — long format and cluster identifier</h2>
+<p>GEE software expects the data in <strong>long format</strong>: one row per observation, with a variable identifying the cluster to which each row belongs. This is not, strictly speaking, an assumption of the estimator — it is a requirement of the software. But getting the data structure wrong is one of the most common causes of failed GEE analyses, and it comes before all the substantive assumptions.</p>
+<section id="in-practice-verifying-the-long-format-structure" class="level3" data-number="12.4.1">
+<h3 data-number="12.4.1" class="anchored" data-anchor-id="in-practice-verifying-the-long-format-structure"><span class="header-section-number">12.4.1</span> In practice: verifying the long-format structure</h3>
+<p>The clean dataset has one row per patient-visit combination, with <code>id</code> identifying the patient:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>df_bp <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_rows          =</span> dplyr<span class="sc">::</span><span class="fu">n</span>(),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_patients      =</span> dplyr<span class="sc">::</span><span class="fu">n_distinct</span>(id),</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_visits_unique =</span> dplyr<span class="sc">::</span><span class="fu">n_distinct</span>(visit),</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">rows_per_patient =</span> dplyr<span class="sc">::</span><span class="fu">n</span>() <span class="sc">/</span> dplyr<span class="sc">::</span><span class="fu">n_distinct</span>(id)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 4
+  n_rows n_patients n_visits_unique rows_per_patient
+   &lt;int&gt;      &lt;int&gt;           &lt;int&gt;            &lt;dbl&gt;
+1   4000        500               8                8</code></pre>
+</div>
+</div>
+<p>Every patient has exactly 8 rows, one per visit. The data are in long format, and <code>id</code> is a valid cluster identifier.</p>
+</section>
+<section id="the-messy-version-2" class="level3" data-number="12.4.2">
+<h3 data-number="12.4.2" class="anchored" data-anchor-id="the-messy-version-2"><span class="header-section-number">12.4.2</span> The messy version</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>df_bp_messy <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_rows          =</span> dplyr<span class="sc">::</span><span class="fu">n</span>(),</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_patients      =</span> dplyr<span class="sc">::</span><span class="fu">n_distinct</span>(id),</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_visits_unique =</span> dplyr<span class="sc">::</span><span class="fu">n_distinct</span>(visit),</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">max_rows_per_patient =</span> <span class="fu">max</span>(<span class="fu">table</span>(id)),</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">min_rows_per_patient =</span> <span class="fu">min</span>(<span class="fu">table</span>(id))</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 5
+  n_rows n_patients n_visits_unique max_rows_per_patient min_rows_per_patient
+   &lt;int&gt;      &lt;int&gt;           &lt;int&gt;                &lt;int&gt;                &lt;int&gt;
+1   3426        500               8                  196                    2</code></pre>
+</div>
+</div>
+<p>The messy dataset has one patient with 200 rows — clearly a data entry error, since the study has only 8 visits. This kind of anomaly must be identified and resolved before fitting GEE. In this case, we would go back to the source data, verify that patient 1 was indeed measured only 8 times, and remove the duplicated rows.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>df_bp_messy <span class="ot">&lt;-</span> df_bp_messy <span class="sc">|&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">group_by</span>(id, visit) <span class="sc">|&gt;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">ungroup</span>()</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Verify the fix</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>df_bp_messy <span class="sc">|&gt;</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">max_rows_per_patient =</span> <span class="fu">max</span>(<span class="fu">table</span>(id))</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 1
+  max_rows_per_patient
+                 &lt;int&gt;
+1                    8</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="assumption-3-appropriate-family-and-link-function" class="level2" data-number="12.5">
+<h2 data-number="12.5" class="anchored" data-anchor-id="assumption-3-appropriate-family-and-link-function"><span class="header-section-number">12.5</span> Assumption 3: appropriate family and link function</h2>
+<p>The mean model is not just <span class="math inline">\(E[Y] = f(\mathbf{x})\)</span>; it is <span class="math inline">\(g(E[Y]) = \mathbf{x}^\top \boldsymbol\beta\)</span> for a link function <span class="math inline">\(g\)</span> tied to the distribution family of <span class="math inline">\(Y\)</span>. The choice of family determines the mean-variance relationship that GEE uses to construct the estimating equations, and the choice of link determines the interpretation of the coefficients.</p>
+<p>For continuous outcomes approximately Gaussian, use <code>family = gaussian</code> with the identity link. For binary or proportion outcomes, use <code>family = binomial</code> with the logit link (for odds ratios) or the log link (for prevalence ratios). For count outcomes, use <code>family = poisson</code> with the log link (for incidence rate ratios). These are the same choices as in a GLM, and the previous chapters have covered them in depth.</p>
+<p>The one difference in GEE is that the mean-variance relationship <span class="math inline">\(\operatorname{Var}(Y) = \phi \, V(\mu)\)</span> enters into the estimating equations through the variance function <span class="math inline">\(V(\mu)\)</span>. If the true mean-variance relationship departs from the assumed one — for example, count data with substantial overdispersion fit with Poisson — the coefficient estimates remain consistent, but the efficiency degrades. In practice, for overdispersed counts, the analyst can either specify <code>family = poisson</code> and rely on the sandwich to correct the standard errors, or use <code>family = quasipoisson</code>, which relaxes the assumption <span class="math inline">\(\phi = 1\)</span>.</p>
+<section id="in-practice-describing-the-outcome-distribution" class="level3" data-number="12.5.1">
+<h3 data-number="12.5.1" class="anchored" data-anchor-id="in-practice-describing-the-outcome-distribution"><span class="header-section-number">12.5.1</span> In practice: describing the outcome distribution</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>df_bp <span class="sc">|&gt;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_sbp   =</span> <span class="fu">mean</span>(sbp),</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_sbp     =</span> <span class="fu">sd</span>(sbp),</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">median_sbp =</span> <span class="fu">median</span>(sbp),</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">iqr_sbp    =</span> <span class="fu">IQR</span>(sbp),</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">min_sbp    =</span> <span class="fu">min</span>(sbp),</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">max_sbp    =</span> <span class="fu">max</span>(sbp)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 6
+  mean_sbp sd_sbp median_sbp iqr_sbp min_sbp max_sbp
+     &lt;dbl&gt;  &lt;dbl&gt;      &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt;
+1     148.   13.1       149.    18.1    99.6    191.</code></pre>
+</div>
+</div>
+<p>SBP is continuous, roughly symmetric around 145 mmHg, and covers a plausible physiological range. <code>family = gaussian</code> with identity link is appropriate.</p>
+</section>
+</section>
+<section id="assumption-4-independence-between-clusters" class="level2" data-number="12.6">
+<h2 data-number="12.6" class="anchored" data-anchor-id="assumption-4-independence-between-clusters"><span class="header-section-number">12.6</span> Assumption 4: independence between clusters</h2>
+<p>The single non-negotiable structural assumption of GEE is that <strong>observations from different clusters are independent of each other</strong>. Within-cluster correlation is modeled through the working correlation matrix. Between-cluster correlation is not modeled at all — it is assumed to be zero.</p>
+<p>When this assumption fails, GEE is not the right tool. Common situations where it fails:</p>
+<ul>
+<li><strong>Nested clustering</strong>: patients within households within neighborhoods. GEE with a patient-level cluster identifier misses the household- and neighborhood-level correlation.</li>
+<li><strong>Overlapping clusters</strong>: participants who belong to multiple households, or students who move between schools during the follow-up.</li>
+<li><strong>Contamination between clusters</strong>: in cluster-randomized trials, if participants from control and intervention clusters interact (share a common environment, communicate about the intervention), the independence assumption breaks down.</li>
+</ul>
+<p>In these cases, the analyst should consider <strong>multilevel GEE</strong> (with hierarchical cluster identifiers), <strong>GLMMs with multiple random effects</strong>, or <strong>cluster-robust modifications</strong> that accommodate the specific dependence structure.</p>
+<section id="in-practice-identifying-the-cluster-level" class="level3" data-number="12.6.1">
+<h3 data-number="12.6.1" class="anchored" data-anchor-id="in-practice-identifying-the-cluster-level"><span class="header-section-number">12.6.1</span> In practice: identifying the cluster level</h3>
+<p>Before fitting, the analyst must be explicit about which variable identifies the “independence unit”. In our blood pressure study, <code>id</code> (the patient) is the correct cluster identifier: measurements within a patient are correlated, measurements from different patients are not. If the data had also included household or neighborhood identifiers, the analyst would need to decide whether to use the patient (and lose the higher-level clustering), the household (and lose within-household within-patient correlation), or a more elaborate multilevel model.</p>
+<p>There is no formal statistical test for whether the between-cluster independence assumption holds — it is a design-based judgment informed by the study protocol and the sampling scheme. What the analyst can do is:</p>
+<ol type="1">
+<li>Verify that clusters were sampled independently.</li>
+<li>Verify that no participant appears in multiple clusters.</li>
+<li>Verify that the study protocol does not induce dependence between clusters (shared interviewers, shared clinic, shared exposure).</li>
+</ol>
+</section>
+</section>
+<section id="assumption-5-cluster-balance-and-cluster-size" class="level2" data-number="12.7">
+<h2 data-number="12.7" class="anchored" data-anchor-id="assumption-5-cluster-balance-and-cluster-size"><span class="header-section-number">12.7</span> Assumption 5: cluster balance and cluster size</h2>
+<p>GEE does not require balanced clusters — clusters of different sizes are allowed, and the estimator remains consistent. But <strong>cluster balance has efficiency implications</strong>, and **cluster size distributions have practical implications for the working correlation.</p>
+<p>Highly unbalanced clusters give more weight to the larger clusters in the estimation of the working correlation, which can bias the working correlation toward the pattern of those larger clusters. If the underlying true correlation structure differs between small and large clusters (for example, because dropout is informative), the estimated working correlation may be misleading. This does not affect the consistency of the point estimates, but it can affect efficiency.</p>
+<p>Some working correlation structures — notably <strong>unstructured</strong> — become unstable when clusters are small. If most clusters have only 2 or 3 measurements, unstructured cannot reliably estimate the <span class="math inline">\(T(T-1)/2\)</span> correlation parameters.</p>
+<section id="in-practice-cluster-size-distribution" class="level3" data-number="12.7.1">
+<h3 data-number="12.7.1" class="anchored" data-anchor-id="in-practice-cluster-size-distribution"><span class="header-section-number">12.7.1</span> In practice: cluster size distribution</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>p_size_clean <span class="ot">&lt;-</span> df_bp <span class="sc">|&gt;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">count</span>(id) <span class="sc">|&gt;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">ggplot</span>(ggplot2<span class="sc">::</span><span class="fu">aes</span>(<span class="at">x =</span> n)) <span class="sc">+</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">geom_bar</span>(<span class="at">fill =</span> <span class="st">"steelblue"</span>) <span class="sc">+</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">labs</span>(</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Clean dataset"</span>,</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Number of visits per patient"</span>, <span class="at">y =</span> <span class="st">"Patients"</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">11</span>)</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>p_size_messy <span class="ot">&lt;-</span> df_bp_messy <span class="sc">|&gt;</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">count</span>(id) <span class="sc">|&gt;</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">ggplot</span>(ggplot2<span class="sc">::</span><span class="fu">aes</span>(<span class="at">x =</span> n)) <span class="sc">+</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">geom_bar</span>(<span class="at">fill =</span> <span class="st">"tomato"</span>) <span class="sc">+</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">labs</span>(</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Messy dataset (after fixing the duplicate)"</span>,</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Number of visits per patient"</span>, <span class="at">y =</span> <span class="st">"Patients"</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">11</span>)</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>p_size_clean <span class="sc">+</span> p_size_messy</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="11-gee_files/figure-html/cluster-size-clean-1.png" class="img-fluid figure-img" width="960"></p>
+<figcaption>Distribution of cluster sizes in the clean and messy datasets.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The clean dataset is perfectly balanced: every patient has 8 visits. The messy dataset shows the effect of informative dropout: cluster sizes range from 2 to 8, with a considerable share of patients having fewer than the full 8 visits. This does not disqualify GEE, but it does mean that:</p>
+<ol type="1">
+<li>The average patient contributes fewer measurements to the estimation, reducing effective sample size.</li>
+<li>The working correlation is now estimated from clusters of varying size, and the AR(1) structure (which requires evenly-spaced measurements) may be less accurate.</li>
+<li>Later chapters will show that this cluster-size heterogeneity interacts with the missing data mechanism — a topic we cannot address by looking at cluster sizes alone.</li>
+</ol>
+</section>
+</section>
+<section id="assumption-6-missing-data-at-least-mcar" class="level2" data-number="12.8">
+<h2 data-number="12.8" class="anchored" data-anchor-id="assumption-6-missing-data-at-least-mcar"><span class="header-section-number">12.8</span> Assumption 6: missing data at least MCAR</h2>
+<p>The default GEE estimator assumes that missing observations are <strong>missing completely at random (MCAR)</strong> — the probability of missing does not depend on either the observed or the unobserved values of the outcome. This is a strong assumption. Under MCAR, GEE remains consistent for the marginal mean parameters.</p>
+<p>Weaker assumptions require extensions of the estimator:</p>
+<ul>
+<li><strong>Missing at random (MAR)</strong>: missingness depends on observed variables but not on the unobserved outcome. GEE with <strong>inverse probability weighting (IPW)</strong> can accommodate MAR; this is covered in a later chapter.</li>
+<li><strong>Missing not at random (MNAR)</strong>: missingness depends on the unobserved outcome itself. This is the hardest case and requires shared-parameter models, pattern-mixture models, or sensitivity analyses.</li>
+</ul>
+<p>Informative dropout — as in our messy dataset, where patients with higher SBP drop out more often — is typically MAR or MNAR, not MCAR. Fitting standard GEE to such data yields biased estimates of the time trend.</p>
+<section id="in-practice-visualizing-the-missing-data-pattern" class="level3" data-number="12.8.1">
+<h3 data-number="12.8.1" class="anchored" data-anchor-id="in-practice-visualizing-the-missing-data-pattern"><span class="header-section-number">12.8.1</span> In practice: visualizing the missing data pattern</h3>
+<p>The <code>naniar</code> package provides quick summaries and visualizations of missingness patterns.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>naniar<span class="sc">::</span><span class="fu">miss_var_summary</span>(df_bp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 3
+  variable n_miss pct_miss
+  &lt;chr&gt;     &lt;int&gt;    &lt;num&gt;
+1 id            0        0
+2 visit         0        0
+3 age           0        0
+4 sbp           0        0</code></pre>
+</div>
+</div>
+<p>No missing values in the clean dataset. The messy version is different:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>naniar<span class="sc">::</span><span class="fu">miss_var_summary</span>(df_bp_messy)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 3
+  variable n_miss pct_miss
+  &lt;chr&gt;     &lt;int&gt;    &lt;num&gt;
+1 sbp          97     3.00
+2 id            0     0   
+3 visit         0     0   
+4 age           0     0   </code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>df_bp_messy <span class="sc">|&gt;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">missing_sbp =</span> <span class="fu">is.na</span>(sbp)) <span class="sc">|&gt;</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">group_by</span>(visit) <span class="sc">|&gt;</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(<span class="at">pct_missing =</span> <span class="fu">mean</span>(missing_sbp) <span class="sc">*</span> <span class="dv">100</span>) <span class="sc">|&gt;</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">ggplot</span>(ggplot2<span class="sc">::</span><span class="fu">aes</span>(<span class="at">x =</span> visit, <span class="at">y =</span> pct_missing)) <span class="sc">+</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">"tomato"</span>) <span class="sc">+</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">labs</span>(</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Visit (month)"</span>,</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Percentage of observations with missing SBP"</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">11</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="11-gee_files/figure-html/missing-messy-plot-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Missing data pattern in the messy dataset. Missingness in <code>sbp</code> is present at every visit, and cluster completeness varies substantially.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="a-first-check-for-mcar-comparing-missing-and-observed" class="level3" data-number="12.8.2">
+<h3 data-number="12.8.2" class="anchored" data-anchor-id="a-first-check-for-mcar-comparing-missing-and-observed"><span class="header-section-number">12.8.2</span> A first check for MCAR: comparing missing and observed</h3>
+<p>An informal check for MCAR is to compare the baseline characteristics of observations that are later missing with those that remain observed. If they differ, MCAR is unlikely to hold.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># For each patient, compare early SBP between dropouts and completers</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>df_bp_messy <span class="sc">|&gt;</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(visit <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">left_join</span>(</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    df_bp_messy <span class="sc">|&gt;</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>      dplyr<span class="sc">::</span><span class="fu">group_by</span>(id) <span class="sc">|&gt;</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>      dplyr<span class="sc">::</span><span class="fu">summarise</span>(<span class="at">n_visits =</span> dplyr<span class="sc">::</span><span class="fu">n</span>(), <span class="at">.groups =</span> <span class="st">"drop"</span>),</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"id"</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">completer =</span> <span class="fu">ifelse</span>(n_visits <span class="sc">&gt;=</span> <span class="dv">7</span>, <span class="st">"Completer"</span>, <span class="st">"Dropout"</span>)</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">group_by</span>(completer) <span class="sc">|&gt;</span></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(</span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_baseline_sbp =</span> <span class="fu">mean</span>(sbp, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> dplyr<span class="sc">::</span><span class="fu">n</span>(),</span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 3
+  completer mean_baseline_sbp     n
+  &lt;chr&gt;                 &lt;dbl&gt; &lt;int&gt;
+1 Completer              152.   306
+2 Dropout                163.   194</code></pre>
+</div>
+</div>
+<p>The mean baseline SBP is systematically higher among dropouts than among completers. This is direct evidence that the dropout mechanism depends on observed early SBP — the data are MAR at best, not MCAR. Standard GEE on this dataset will produce biased estimates of the time trend. In a real analysis, the appropriate next step would be to consider IPW-GEE or a joint model for the outcome and the dropout process. For the purposes of this chapter, we will proceed with standard GEE on the clean dataset only.</p>
+</section>
+</section>
+<section id="assumption-7-adequate-sample-size" class="level2" data-number="12.9">
+<h2 data-number="12.9" class="anchored" data-anchor-id="assumption-7-adequate-sample-size"><span class="header-section-number">12.9</span> Assumption 7: adequate sample size</h2>
+<p>The sandwich variance estimator is <strong>asymptotically valid</strong> — it converges to the true variance as the number of clusters tends to infinity. In finite samples, it can be <strong>biased downward</strong> (producing anti-conservative confidence intervals), especially when the number of clusters is small.</p>
+<p>Rules of thumb from the applied literature:</p>
+<ul>
+<li><strong>≥50 clusters</strong>: sandwich variance is generally reliable.</li>
+<li><strong>20 to 50 clusters</strong>: sandwich variance is usable but may benefit from small-sample corrections (Mancl and DeRouen 2001, Kauermann and Carroll 2001).</li>
+<li><strong>&lt;20 clusters</strong>: standard sandwich is not recommended. Consider bias-corrected variants, permutation-based inference, or Bayesian alternatives.</li>
+</ul>
+<p>Our clean dataset has 500 clusters — well within the asymptotic regime. The messy dataset also has 500 clusters after fixing the duplicate, though some have very few observations. Cluster count matters more than total observation count, because the sandwich sums over clusters.</p>
+<section id="in-practice-reporting-cluster-count" class="level3" data-number="12.9.1">
+<h3 data-number="12.9.1" class="anchored" data-anchor-id="in-practice-reporting-cluster-count"><span class="header-section-number">12.9.1</span> In practice: reporting cluster count</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>cluster_summary <span class="ot">&lt;-</span> <span class="cf">function</span>(df, label) {</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">dataset    =</span> label,</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_clusters =</span> dplyr<span class="sc">::</span><span class="fu">n_distinct</span>(df<span class="sc">$</span>id),</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_rows     =</span> <span class="fu">nrow</span>(df),</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_cluster_size =</span> <span class="fu">round</span>(<span class="fu">nrow</span>(df) <span class="sc">/</span> dplyr<span class="sc">::</span><span class="fu">n_distinct</span>(df<span class="sc">$</span>id), <span class="dv">2</span>)</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cluster_summary</span>(df_bp, <span class="st">"Clean"</span>),</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cluster_summary</span>(df_bp_messy, <span class="st">"Messy"</span>)</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 4
+  dataset n_clusters n_rows mean_cluster_size
+  &lt;chr&gt;        &lt;int&gt;  &lt;int&gt;             &lt;dbl&gt;
+1 Clean          500   4000              8   
+2 Messy          500   3234              6.47</code></pre>
+</div>
+</div>
+<p>Both datasets have 500 clusters, but the messy dataset has fewer rows overall due to dropout. In a manuscript, the analyst should report the number of clusters and the median cluster size explicitly, as these are the effective sample sizes for GEE inference.</p>
+</section>
+</section>
+<section id="a-checklist-before-fitting" class="level2" data-number="12.10">
+<h2 data-number="12.10" class="anchored" data-anchor-id="a-checklist-before-fitting"><span class="header-section-number">12.10</span> A checklist before fitting</h2>
+<p>Consolidating the checks above into a single sequence:</p>
+<ol type="1">
+<li><strong>Verify the data are in long format</strong> and identify the cluster ID variable.</li>
+<li><strong>Check cluster balance</strong> and cluster size distribution. Investigate anomalies (single clusters with unusually many rows) as potential data entry errors.</li>
+<li><strong>Plot the outcome against each covariate</strong> to check the functional form of the mean model.</li>
+<li><strong>Choose the family and link function</strong> based on the outcome type and the interpretation you want for the coefficients.</li>
+<li><strong>Assess between-cluster independence</strong> based on the study design.</li>
+<li><strong>Visualize the missing data pattern</strong>. Compare characteristics of observations with and without follow-up to informally check MCAR. If MCAR is doubtful, plan for IPW or alternative methods.</li>
+<li><strong>Verify the number of clusters</strong> is large enough for the standard sandwich variance to be reliable, or select a small-sample correction.</li>
+<li><strong>Choose a working correlation structure</strong> based on the design (see Chapter 10 for the decision guide).</li>
+</ol>
+<p>This checklist is what separates a routine GEE analysis from a flawed one. The next section demonstrates the fit itself, using the clean dataset only (because the messy dataset requires IPW, which is outside the scope of this chapter).</p>
+</section>
+<section id="fitting-the-first-gee" class="level2" data-number="12.11">
+<h2 data-number="12.11" class="anchored" data-anchor-id="fitting-the-first-gee"><span class="header-section-number">12.11</span> Fitting the first GEE</h2>
+<p>With all checks passed on the clean dataset, we fit the GEE. The call to <code>geepack::geeglm()</code> mirrors the call to <code>glm()</code>, with two additional arguments specific to clustered data:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>fit_bp <span class="ot">&lt;-</span> geepack<span class="sc">::</span><span class="fu">geeglm</span>(</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">formula =</span> sbp <span class="sc">~</span> visit <span class="sc">+</span> age,</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">id      =</span> id,</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data    =</span> df_bp,</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">family  =</span> gaussian,</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">corstr  =</span> <span class="st">"ar1"</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_bp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+geepack::geeglm(formula = sbp ~ visit + age, family = gaussian, 
+    data = df_bp, id = id, corstr = "ar1")
+
+ Coefficients:
+             Estimate   Std.err    Wald Pr(&gt;|W|)    
+(Intercept) 136.79941   2.14533 4066.11   &lt;2e-16 ***
+visit        -2.04995   0.10390  389.25   &lt;2e-16 ***
+age           0.32474   0.03287   97.62   &lt;2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Correlation structure = ar1 
+Estimated Scale Parameters:
+
+            Estimate Std.err
+(Intercept)      142   4.526
+  Link = identity 
+
+Estimated Correlation Parameters:
+      Estimate Std.err
+alpha   0.6354 0.01793
+Number of clusters:   500  Maximum cluster size: 8 </code></pre>
+</div>
+</div>
+<p>The output has three parts:</p>
+<ul>
+<li><strong>Coefficients</strong>: the point estimates and their sandwich-based standard errors, z-statistics, and p-values. These have the same interpretation as GLM coefficients — the mean model is on the linear predictor scale, and the identity link means the coefficients here are on the original SBP scale (mmHg per unit of predictor).</li>
+<li><strong>Estimated correlation parameters</strong>: for AR(1), this is a single parameter <span class="math inline">\(\hat\alpha\)</span> that estimates the correlation between consecutive visits. Compare it to the value we used in the simulation (0.65) — the estimate should be close.</li>
+<li><strong>Number of clusters and maximum cluster size</strong>: reported explicitly, so the analyst can verify these against the study protocol.</li>
+</ul>
+<section id="the-five-arguments-dissected" class="level3" data-number="12.11.1">
+<h3 data-number="12.11.1" class="anchored" data-anchor-id="the-five-arguments-dissected"><span class="header-section-number">12.11.1</span> The five arguments, dissected</h3>
+<ul>
+<li><strong><code>formula</code></strong>: the mean model on the scale of the linear predictor. Same syntax as <code>glm()</code>.</li>
+<li><strong><code>id</code></strong>: the cluster identifier. Rows sharing the same <code>id</code> are treated as one cluster with within-cluster correlation given by <code>corstr</code>.</li>
+<li><strong><code>data</code></strong>: the data frame in long format.</li>
+<li><strong><code>family</code></strong>: the exponential-family distribution used to construct the estimating equations. Includes <code>gaussian</code>, <code>binomial</code>, <code>poisson</code>, and their quasi-variants.</li>
+<li><strong><code>corstr</code></strong>: the working correlation structure. Options are <code>"independence"</code>, <code>"exchangeable"</code>, <code>"ar1"</code>, <code>"unstructured"</code>, <code>"userdefined"</code>, and <code>"fixed"</code>.</li>
+</ul>
+<p>The output of <code>geeglm()</code> is compatible with <code>broom::tidy()</code> and <code>gtsummary::tbl_regression()</code>, which produce clean summaries suitable for manuscripts:</p>
+<div class="cell" data-tbl-cap="Fixed-effect coefficients from the GEE model of systolic blood pressure.">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>fit_bp <span class="sc">|&gt;</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  gtsummary<span class="sc">::</span><span class="fu">tbl_regression</span>(</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">label =</span> <span class="fu">list</span>(</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>      visit <span class="sc">~</span> <span class="st">"Visit (per additional month)"</span>,</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>      age   <span class="sc">~</span> <span class="st">"Age (per additional year)"</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="qqwzyysmrj" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#qqwzyysmrj table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#qqwzyysmrj thead, #qqwzyysmrj tbody, #qqwzyysmrj tfoot, #qqwzyysmrj tr, #qqwzyysmrj td, #qqwzyysmrj th {
+  border-style: none;
+}
+
+#qqwzyysmrj p {
+  margin: 0;
+  padding: 0;
+}
+
+#qqwzyysmrj .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#qqwzyysmrj .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#qqwzyysmrj .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#qqwzyysmrj .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#qqwzyysmrj .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#qqwzyysmrj .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#qqwzyysmrj .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#qqwzyysmrj .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#qqwzyysmrj .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#qqwzyysmrj .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#qqwzyysmrj .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#qqwzyysmrj .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#qqwzyysmrj .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#qqwzyysmrj .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#qqwzyysmrj .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#qqwzyysmrj .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#qqwzyysmrj .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#qqwzyysmrj .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#qqwzyysmrj .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#qqwzyysmrj .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#qqwzyysmrj .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#qqwzyysmrj .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#qqwzyysmrj .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#qqwzyysmrj .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#qqwzyysmrj .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#qqwzyysmrj .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#qqwzyysmrj .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#qqwzyysmrj .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#qqwzyysmrj .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#qqwzyysmrj .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#qqwzyysmrj .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#qqwzyysmrj .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#qqwzyysmrj .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#qqwzyysmrj .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#qqwzyysmrj .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#qqwzyysmrj .gt_left {
+  text-align: left;
+}
+
+#qqwzyysmrj .gt_center {
+  text-align: center;
+}
+
+#qqwzyysmrj .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#qqwzyysmrj .gt_font_normal {
+  font-weight: normal;
+}
+
+#qqwzyysmrj .gt_font_bold {
+  font-weight: bold;
+}
+
+#qqwzyysmrj .gt_font_italic {
+  font-style: italic;
+}
+
+#qqwzyysmrj .gt_super {
+  font-size: 65%;
+}
+
+#qqwzyysmrj .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#qqwzyysmrj .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#qqwzyysmrj .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#qqwzyysmrj .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#qqwzyysmrj .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#qqwzyysmrj .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#qqwzyysmrj .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#qqwzyysmrj .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#qqwzyysmrj div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<caption>Fixed-effect coefficients from the GEE model of systolic blood pressure.</caption>
+<thead>
+<tr class="gt_col_headings header">
+<th id="label" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col"><strong>Characteristic</strong></th>
+<th id="estimate" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>Beta</strong></th>
+<th id="conf.low" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>95% CI</strong></th>
+<th id="p.value" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>p-value</strong></th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Visit (per additional month)</td>
+<td class="gt_row gt_center" headers="estimate">-2.0</td>
+<td class="gt_row gt_center" headers="conf.low">-2.3, -1.8</td>
+<td class="gt_row gt_center" headers="p.value">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">Age (per additional year)</td>
+<td class="gt_row gt_center" headers="estimate">0.32</td>
+<td class="gt_row gt_center" headers="conf.low">0.26, 0.39</td>
+<td class="gt_row gt_center" headers="p.value">&lt;0.001</td>
+</tr>
+</tbody><tfoot>
+<tr class="gt_sourcenotes odd">
+<td colspan="4" class="gt_sourcenote">Abbreviation: CI = Confidence Interval</td>
+</tr>
+</tfoot>
+
+</table>
+
+</div>
+</div>
+</div>
+<p>The visit effect of <span class="math inline">\(-2\)</span> mmHg per month recovers the true simulated effect, and the age effect of <span class="math inline">\(0.3\)</span> mmHg per year recovers the true simulated slope. The sandwich standard errors are honest — they reflect the effective number of independent clusters (500 patients) rather than the total number of observations (4,000 rows).</p>
+</section>
+</section>
+</section>
+<section id="missing-data-in-gee" class="level1" data-number="13">
+<h1 data-number="13"><span class="header-section-number">13</span> Missing Data in GEE</h1>
+<p>Every longitudinal study loses data. Some observations are missing because a subject skipped a question; some because a subject missed a visit; some because a subject left the study permanently. Standard GEE handles missing data with <code>na.action = na.omit</code>, silently dropping any row with any missing value on the variables used in the model. This is valid inference <em>if and only if</em> the missing data are <strong>missing completely at random</strong> — a strong assumption that most real cohorts violate.</p>
+<p>This chapter explains the missing data mechanisms, shows how to diagnose them, demonstrates the bias that arises when GEE is applied naively to non-MCAR data, and presents two principled approaches to correct for it: multiple imputation and inverse probability weighting. We use the four-wave birth cohort from Chapter 12 as the running dataset, extended with three realistic patterns of missingness.</p>
+<section id="terminology-and-definitions" class="level2" data-number="13.1">
+<h2 data-number="13.1" class="anchored" data-anchor-id="terminology-and-definitions"><span class="header-section-number">13.1</span> Terminology and definitions</h2>
+<p>Missing data mechanisms are traditionally classified into three types, following Rubin (1976). The distinctions matter because they determine which estimators are valid and which are biased.</p>
+<section id="mcar-missing-completely-at-random" class="level3" data-number="13.1.1">
+<h3 data-number="13.1.1" class="anchored" data-anchor-id="mcar-missing-completely-at-random"><span class="header-section-number">13.1.1</span> MCAR — Missing completely at random</h3>
+<p><strong>Definition</strong>: the probability that an observation is missing does not depend on either the observed data or the missing data. Missingness is a purely random process, unrelated to anything measured or unmeasured.</p>
+<p><strong>Formal statement</strong>: for observation <span class="math inline">\(y_{ij}\)</span> with missingness indicator <span class="math inline">\(r_{ij}\)</span> (1 = observed, 0 = missing), <span class="math display">\[
+\Pr(r_{ij} = 0 \mid \mathbf{y}_{i,\text{obs}}, \mathbf{y}_{i,\text{mis}}, \mathbf{x}_i) = \Pr(r_{ij} = 0).
+\]</span></p>
+<p><strong>Concrete example in a birth cohort</strong>: a data-entry technician randomly misses transcribing values from paper questionnaires because the office fax machine fails on random days. The probability of missing a value has nothing to do with what the value was or who the participant is.</p>
+<p><strong>Implications for estimation</strong>:</p>
+<ul>
+<li><strong>Standard GEE with <code>na.omit</code> is unbiased</strong>. The complete-case sample is a random subset of the full sample, so estimates from the observed cases generalize to the full population.</li>
+<li><strong>Efficiency is lost</strong> — the sample is smaller than it could have been — but there is no bias.</li>
+<li><strong>No corrective methods are strictly needed</strong>, though MI or IPW can be used to recover some efficiency.</li>
+</ul>
+<p><strong>How rare MCAR is in practice</strong>: rare. Almost every empirical study has missingness that depends on something. MCAR is the exception, not the default.</p>
+</section>
+<section id="mar-missing-at-random" class="level3" data-number="13.1.2">
+<h3 data-number="13.1.2" class="anchored" data-anchor-id="mar-missing-at-random"><span class="header-section-number">13.1.2</span> MAR — Missing at random</h3>
+<p><strong>Definition</strong>: the probability that an observation is missing depends on the observed data but not on the missing data itself. Once you condition on observed variables, missingness is random.</p>
+<p><strong>Formal statement</strong>: <span class="math display">\[
+\Pr(r_{ij} = 0 \mid \mathbf{y}_{i,\text{obs}}, \mathbf{y}_{i,\text{mis}}, \mathbf{x}_i) = \Pr(r_{ij} = 0 \mid \mathbf{y}_{i,\text{obs}}, \mathbf{x}_i).
+\]</span></p>
+</section>
+<section id="mnar-missing-not-at-random" class="level3" data-number="13.1.3">
+<h3 data-number="13.1.3" class="anchored" data-anchor-id="mnar-missing-not-at-random"><span class="header-section-number">13.1.3</span> MNAR — Missing not at random</h3>
+<p><strong>Definition</strong>: the probability that an observation is missing depends on the missing data itself, even after conditioning on the observed data. This is the most challenging scenario because standard methods can be biased.</p>
+<p><strong>Formal statement</strong>: <span class="math display">\[
+\Pr(r_{ij} = 0 \mid \mathbf{y}_{i,\text{obs}}, \mathbf{y}_{i,\text{mis}}, \mathbf{x}_i) \neq \Pr(r_{ij} = 0 \mid \mathbf{y}_{i,\text{obs}}, \mathbf{x}_i).
+\]</span></p>
+<p><strong>Concrete example in a birth cohort</strong>: participants with higher BMI are less likely to attend follow-up visits, even after accounting for observed covariates like age and sex.</p>
+<p><strong>Implications for estimation</strong>:</p>
+<ul>
+<li><strong>Standard GEE with <code>na.omit</code> is biased</strong>. The complete-case sample is no longer representative of the full population.</li>
+<li><strong>Corrective methods are required</strong> — multiple imputation (MI) or inverse probability weighting (IPW) can help, but assumptions must be carefully considered.</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Distinguish between MCAR, MAR, and MNAR missing data mechanisms, and state what each implies for the validity of standard estimators.</li>
+<li>Recognize item missingness, unit missingness (dropout), and their distinct implications for GEE analysis.</li>
+<li>Diagnose missingness patterns visually and quantitatively with <code>naniar</code>, <code>visdat</code>, and <code>mice::md.pattern</code>.</li>
+<li>Understand why standard GEE assumes MCAR and produces biased estimates under MAR.</li>
+<li>Fit GEE with multiple imputation (MI) using <code>mice</code>, and with inverse probability weighting (IPW) using <code>wgeesel</code>.</li>
+<li>Compare naive GEE, MI-GEE, and IPW-GEE on a dataset with known missingness mechanism.</li>
+<li>Choose an appropriate approach for a given analysis and report it correctly in a manuscript.</li>
+</ul>
+</div>
+</div>
+</section>
+</section>
+<section id="exercises" class="level2" data-number="13.2">
+<h2 data-number="13.2" class="anchored" data-anchor-id="exercises"><span class="header-section-number">13.2</span> Exercises</h2>
+<ol type="1">
+<li><p>Fit the same GEE model to <code>df_bp</code> using each of the four working correlation structures (<code>"independence"</code>, <code>"exchangeable"</code>, <code>"ar1"</code>, <code>"unstructured"</code>). How much do the point estimates change? How much do the standard errors change? Which structure gives the smallest standard errors, and why?</p></li>
+<li><p>Modify the simulation of <code>df_bp_messy</code> to make the dropout MCAR rather than MAR (dropout probability constant across patients). Refit GEE on the modified dataset and compare the coefficient estimates with those from the clean dataset. Are they closer to the truth than the MAR case?</p></li>
+<li><p>Extend the messy dataset simulation by adding a second layer of clustering: patients within clinics, with 10 clinics of 50 patients each. Show that a GEE clustered at the patient level ignores the between-patient within-clinic correlation. What symptoms of this misspecification could you detect by comparing the model-based and sandwich standard errors?</p></li>
+<li><p>Perform the pre-fit checklist on a dataset from your own field. Which of the seven assumptions are easiest to verify? Which are hardest? Which would you flag as most likely to be violated?</p></li>
+<li><p>Read the documentation for <code>geepack::geeglm()</code> and identify at least three arguments not discussed in this chapter. For each, describe a situation in your work where it would be useful.</p></li>
+</ol>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Status
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Chapter draft for v1.0.</p>
+</div>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./10-correlation-structures.html" class="pagination-link" aria-label="Working Correlation Matrices">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Working Correlation Matrices</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./12-gee-applied.html" class="pagination-link" aria-label="Applying GEE to Birth Cohort Studies">
+        <span class="nav-page-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Applying GEE to Birth Cohort Studies</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

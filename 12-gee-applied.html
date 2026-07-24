@@ -1,0 +1,3377 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>12&nbsp; Applying GEE to Birth Cohort Studies – Epidemiology and Statistical Methods for Observational Studies: Repeated Measure Analysis</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./13-workflow.html" rel="next">
+<link href="./11-gee.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./10-correlation-structures.html">Part V — The GEE Model</a></li><li class="breadcrumb-item"><a href="./12-gee-applied.html"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Applying GEE to Birth Cohort Studies</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Epidemiology and Statistical Methods for Observational Studies: Repeated Measure Analysis</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part I — Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-epidemiology.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction to Epidemiology</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-probability-descriptive.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction to Statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Inferential Statistics</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part II — Causality and Causal Inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-causality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Causality and Causal Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-dags-covariate-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Causal Inference and Directed Acyclic Graphs</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part III — Study Designs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-designs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Epidemiological Designs I: Cross-Sectional and Cohort Studies</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part IV — From Linear Models to GLMs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-linear-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Linear Models and the Violation of Independence</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-glm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Generalized Linear Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-glmm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Generalized Linear Mixed Models</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part V — The GEE Model</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-correlation-structures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Working Correlation Matrices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-gee.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Practical Prerequisites for Fitting GEE</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-gee-applied.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Applying GEE to Birth Cohort Studies</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-workflow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">GEE in R: Operational Manual</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part VI — Practice and Case Studies</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-professional-practices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Professional Practices in R Projects: A Training Environment</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-case-studies.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Case Study: End-to-End Analysis of a Four-Wave Birth Cohort</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part VII — Closing Thoughts</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-closing-thoughts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Closing Thoughts</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#applying-gee-to-birth-cohort-studies" id="toc-applying-gee-to-birth-cohort-studies" class="nav-link active" data-scroll-target="#applying-gee-to-birth-cohort-studies"><span class="header-section-number">13</span> Applying GEE to Birth Cohort Studies</a>
+  <ul class="collapse">
+  <li><a href="#the-birth-cohort-as-a-longitudinal-design" id="toc-the-birth-cohort-as-a-longitudinal-design" class="nav-link" data-scroll-target="#the-birth-cohort-as-a-longitudinal-design"><span class="header-section-number">13.1</span> The birth cohort as a longitudinal design</a></li>
+  <li><a href="#choosing-the-cluster" id="toc-choosing-the-cluster" class="nav-link" data-scroll-target="#choosing-the-cluster"><span class="header-section-number">13.2</span> Choosing the cluster</a></li>
+  <li><a href="#time-invariant-vs.-time-varying-variables" id="toc-time-invariant-vs.-time-varying-variables" class="nav-link" data-scroll-target="#time-invariant-vs.-time-varying-variables"><span class="header-section-number">13.3</span> Time-invariant vs.&nbsp;time-varying variables</a></li>
+  <li><a href="#simulating-a-four-wave-birth-cohort-dataset" id="toc-simulating-a-four-wave-birth-cohort-dataset" class="nav-link" data-scroll-target="#simulating-a-four-wave-birth-cohort-dataset"><span class="header-section-number">13.4</span> Simulating a four-wave birth cohort dataset</a>
+  <ul class="collapse">
+  <li><a href="#baseline-covariates" id="toc-baseline-covariates" class="nav-link" data-scroll-target="#baseline-covariates"><span class="header-section-number">13.4.1</span> Baseline covariates</a></li>
+  <li><a href="#follow-up-waves" id="toc-follow-up-waves" class="nav-link" data-scroll-target="#follow-up-waves"><span class="header-section-number">13.4.2</span> Follow-up waves</a></li>
+  <li><a href="#introducing-attrition-and-the-retrospective-wave-2-component" id="toc-introducing-attrition-and-the-retrospective-wave-2-component" class="nav-link" data-scroll-target="#introducing-attrition-and-the-retrospective-wave-2-component"><span class="header-section-number">13.4.3</span> Introducing attrition and the retrospective wave 2 component</a></li>
+  <li><a href="#sample-sizes-across-waves" id="toc-sample-sizes-across-waves" class="nav-link" data-scroll-target="#sample-sizes-across-waves"><span class="header-section-number">13.4.4</span> Sample sizes across waves</a></li>
+  </ul></li>
+  <li><a href="#application-1-bmi-z-score-across-three-follow-up-waves" id="toc-application-1-bmi-z-score-across-three-follow-up-waves" class="nav-link" data-scroll-target="#application-1-bmi-z-score-across-three-follow-up-waves"><span class="header-section-number">13.5</span> Application 1: BMI z-score across three follow-up waves</a>
+  <ul class="collapse">
+  <li><a href="#the-mean-model" id="toc-the-mean-model" class="nav-link" data-scroll-target="#the-mean-model"><span class="header-section-number">13.5.1</span> The mean model</a></li>
+  <li><a href="#choosing-the-working-correlation" id="toc-choosing-the-working-correlation" class="nav-link" data-scroll-target="#choosing-the-working-correlation"><span class="header-section-number">13.5.2</span> Choosing the working correlation</a></li>
+  <li><a href="#interpretation" id="toc-interpretation" class="nav-link" data-scroll-target="#interpretation"><span class="header-section-number">13.5.3</span> Interpretation</a></li>
+  </ul></li>
+  <li><a href="#comparison-with-alternative-analytical-strategies" id="toc-comparison-with-alternative-analytical-strategies" class="nav-link" data-scroll-target="#comparison-with-alternative-analytical-strategies"><span class="header-section-number">13.6</span> Comparison with alternative analytical strategies</a>
+  <ul class="collapse">
+  <li><a href="#approach-1-separate-wave-by-wave-linear-regressions" id="toc-approach-1-separate-wave-by-wave-linear-regressions" class="nav-link" data-scroll-target="#approach-1-separate-wave-by-wave-linear-regressions"><span class="header-section-number">13.6.1</span> Approach 1: separate wave-by-wave linear regressions</a></li>
+  <li><a href="#approach-2-change-score-analysis-on-wide-format" id="toc-approach-2-change-score-analysis-on-wide-format" class="nav-link" data-scroll-target="#approach-2-change-score-analysis-on-wide-format"><span class="header-section-number">13.6.2</span> Approach 2: change-score analysis on wide format</a></li>
+  <li><a href="#approach-3-pooled-linear-regression-ignoring-clustering" id="toc-approach-3-pooled-linear-regression-ignoring-clustering" class="nav-link" data-scroll-target="#approach-3-pooled-linear-regression-ignoring-clustering"><span class="header-section-number">13.6.3</span> Approach 3: pooled linear regression ignoring clustering</a></li>
+  <li><a href="#side-by-side-comparison" id="toc-side-by-side-comparison" class="nav-link" data-scroll-target="#side-by-side-comparison"><span class="header-section-number">13.6.4</span> Side-by-side comparison</a></li>
+  </ul></li>
+  <li><a href="#application-2-overweight-across-three-follow-up-waves" id="toc-application-2-overweight-across-three-follow-up-waves" class="nav-link" data-scroll-target="#application-2-overweight-across-three-follow-up-waves"><span class="header-section-number">13.7</span> Application 2: overweight across three follow-up waves</a>
+  <ul class="collapse">
+  <li><a href="#gee-with-logit-link" id="toc-gee-with-logit-link" class="nav-link" data-scroll-target="#gee-with-logit-link"><span class="header-section-number">13.7.1</span> GEE with logit link</a></li>
+  <li><a href="#gee-with-log-link-prevalence-ratios" id="toc-gee-with-log-link-prevalence-ratios" class="nav-link" data-scroll-target="#gee-with-log-link-prevalence-ratios"><span class="header-section-number">13.7.2</span> GEE with log link (prevalence ratios)</a></li>
+  <li><a href="#comparison-with-alternative-strategies-for-the-binary-outcome" id="toc-comparison-with-alternative-strategies-for-the-binary-outcome" class="nav-link" data-scroll-target="#comparison-with-alternative-strategies-for-the-binary-outcome"><span class="header-section-number">13.7.3</span> Comparison with alternative strategies for the binary outcome</a></li>
+  </ul></li>
+  <li><a href="#handling-attrition-and-the-retrospective-wave-2-component" id="toc-handling-attrition-and-the-retrospective-wave-2-component" class="nav-link" data-scroll-target="#handling-attrition-and-the-retrospective-wave-2-component"><span class="header-section-number">13.8</span> Handling attrition and the retrospective wave 2 component</a>
+  <ul class="collapse">
+  <li><a href="#the-retrospective-wave-2-subgroup" id="toc-the-retrospective-wave-2-subgroup" class="nav-link" data-scroll-target="#the-retrospective-wave-2-subgroup"><span class="header-section-number">13.8.1</span> The retrospective wave 2 subgroup</a></li>
+  <li><a href="#general-attrition-and-the-mar-assumption" id="toc-general-attrition-and-the-mar-assumption" class="nav-link" data-scroll-target="#general-attrition-and-the-mar-assumption"><span class="header-section-number">13.8.2</span> General attrition and the MAR assumption</a></li>
+  </ul></li>
+  <li><a href="#reporting-gee-in-a-birth-cohort-manuscript" id="toc-reporting-gee-in-a-birth-cohort-manuscript" class="nav-link" data-scroll-target="#reporting-gee-in-a-birth-cohort-manuscript"><span class="header-section-number">13.9</span> Reporting GEE in a birth cohort manuscript</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">13.10</span> Exercises</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./10-correlation-structures.html">Part V — The GEE Model</a></li><li class="breadcrumb-item"><a href="./12-gee-applied.html"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Applying GEE to Birth Cohort Studies</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Applying GEE to Birth Cohort Studies</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="applying-gee-to-birth-cohort-studies" class="level1" data-number="13">
+<h1 data-number="13"><span class="header-section-number">13</span> Applying GEE to Birth Cohort Studies</h1>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of this chapter, you will be able to:</p>
+<ul>
+<li>Recognize the birth cohort as a paradigmatic setting for GEE analysis.</li>
+<li>Distinguish time-invariant perinatal exposures from time-varying covariates and model each appropriately.</li>
+<li>Fit GEE models for continuous and binary outcomes across multiple follow-up waves.</li>
+<li>Compare GEE results with the alternative analytical strategies commonly used in birth cohort papers — separate wave-by-wave regressions, wide-format change scores, and pooled analyses that ignore clustering — and articulate the specific gains from GEE.</li>
+<li>Handle attrition and the retrospective component of a follow-up wave through appropriate stratification and sensitivity analyses.</li>
+<li>Report a GEE analysis of a birth cohort in a manuscript, meeting STROBE standards.</li>
+</ul>
+</div>
+</div>
+<p>Birth cohorts are the archetypal setting for GEE. They combine three features that GEE was designed to handle: a fixed set of individuals followed over time, a strong within-person correlation that persists across decades, and a range of outcomes — continuous, binary, count — that require different link functions but share the same analytical infrastructure. This chapter takes a simulated four-wave birth cohort and walks through two full GEE analyses on it — one for a continuous outcome, one for a binary outcome — comparing each with the alternative analytical strategies that appear routinely in the birth cohort literature and showing what GEE adds.</p>
+<section id="the-birth-cohort-as-a-longitudinal-design" class="level2" data-number="13.1">
+<h2 data-number="13.1" class="anchored" data-anchor-id="the-birth-cohort-as-a-longitudinal-design"><span class="header-section-number">13.1</span> The birth cohort as a longitudinal design</h2>
+<p>A birth cohort recruits a fixed set of individuals at (or near) birth and follows them at intervals across the life course. The temporal skeleton varies between cohorts but typically includes some combination of:</p>
+<ul>
+<li>A <strong>perinatal baseline</strong> capturing pregnancy, delivery, and neonatal characteristics.</li>
+<li>One or more <strong>childhood follow-ups</strong>, usually between ages 5 and 12.</li>
+<li>One or more <strong>adolescent follow-ups</strong>, around ages 15 to 20.</li>
+<li>One or more <strong>adult follow-ups</strong>, from the third decade onward.</li>
+</ul>
+<p>Between waves, exposures accumulate and outcomes emerge. The analytical question is almost always some version of: <em>how do early-life factors — measured at baseline — shape health outcomes measured later, and how do these effects evolve over time?</em> This is not a single-outcome question. It is a family of questions, indexed by the wave at which the outcome is measured. GEE fits this structure naturally.</p>
+<p>Three features of birth cohorts make GEE especially well-suited:</p>
+<ul>
+<li><strong>The number of waves is small</strong> (typically 3 to 6). This is the regime where working correlation structures are estimable and comparable, and where the choice between exchangeable, AR(1), and unstructured has real consequences.</li>
+<li><strong>The gaps between waves are large and irregular</strong> (years to decades). This breaks the AR(1) assumption of geometric decay with equal spacing, and often makes exchangeable or unstructured more appropriate.</li>
+<li><strong>Attrition and the retrospective component of some waves</strong> create a missing data problem that is rarely MCAR and that requires explicit sensitivity analyses. Standard GEE has known limitations here, which we address in the second half of the chapter.</li>
+</ul>
+</section>
+<section id="choosing-the-cluster" class="level2" data-number="13.2">
+<h2 data-number="13.2" class="anchored" data-anchor-id="choosing-the-cluster"><span class="header-section-number">13.2</span> Choosing the cluster</h2>
+<p>The natural clustering unit in a birth cohort is the <strong>child</strong> — one row per child-wave, with the child ID serving as the cluster identifier in the GEE call. Within-child measurements across waves are correlated; measurements from different children are treated as independent.</p>
+<p>Two exceptions where a different cluster is appropriate:</p>
+<ul>
+<li>When the outcome is a <strong>maternal characteristic</strong> (maternal BMI, maternal blood pressure across pregnancies), the mother is the cluster.</li>
+<li>When the study includes <strong>siblings</strong> or <strong>household-nested designs</strong>, the mother or household becomes a higher-level cluster, and either a multilevel GEE or a GLMM is preferable.</li>
+</ul>
+<p>In this chapter we consider a design without siblings and with all outcomes measured on the child, so the child ID is the cluster. The mother’s characteristics (age at birth, education, income at baseline) are covariates that are constant within a child but vary between children.</p>
+</section>
+<section id="time-invariant-vs.-time-varying-variables" class="level2" data-number="13.3">
+<h2 data-number="13.3" class="anchored" data-anchor-id="time-invariant-vs.-time-varying-variables"><span class="header-section-number">13.3</span> Time-invariant vs.&nbsp;time-varying variables</h2>
+<p>A birth cohort’s variables fall into two categories:</p>
+<p><strong>Time-invariant</strong> variables are fixed at birth and enter the model as constants. Perinatal exposures like birth weight, gestational age, mode of delivery, and maternal characteristics at delivery all belong here. Their effects can vary over time (a birth weight effect on BMI at age 7 need not equal the effect on BMI at age 30), and this is modeled by including interactions with wave.</p>
+<p><strong>Time-varying</strong> variables update at each wave. Current family income, current maternal education (if she continues studying), and current household composition are examples. These enter the model as one value per wave for each child. In birth cohorts, time-varying covariates are relatively few because most exposures of interest are measured at baseline.</p>
+<p>The distinction matters for how the coefficients are interpreted. A birth weight coefficient in a GEE with four waves represents the <em>marginal effect</em> of birth weight on the outcome, averaged over the population and over the follow-up period. A current income coefficient represents the marginal effect of a change in current income at any given wave. When an exposure is time-invariant, its coefficient describes a lifelong effect; when it is time-varying, its coefficient describes a contemporaneous effect.</p>
+</section>
+<section id="simulating-a-four-wave-birth-cohort-dataset" class="level2" data-number="13.4">
+<h2 data-number="13.4" class="anchored" data-anchor-id="simulating-a-four-wave-birth-cohort-dataset"><span class="header-section-number">13.4</span> Simulating a four-wave birth cohort dataset</h2>
+<p>We simulate a cohort of 2,000 children measured at four waves: perinatal baseline (Wave 0), childhood at ~7 years (Wave 1), adolescence at ~18 years (Wave 2), and young adulthood at ~30 years (Wave 3). The variable names are generic and do not correspond to any real cohort.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pacman<span class="sc">::</span><span class="fu">p_load</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  tidyverse,       <span class="co"># dplyr, ggplot2, tibble, tidyr</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  MASS,            <span class="co"># mvrnorm() for correlated errors</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  geepack,         <span class="co"># geeglm() for GEE</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  gtsummary,       <span class="co"># publication-ready tables</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  broom,           <span class="co"># tidy() for model output</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  patchwork,       <span class="co"># combining plots</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  sandwich,        <span class="co"># cluster-robust SEs for the naïve comparisons</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  lmtest           <span class="co"># coeftest() with robust SE</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">20260718</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="baseline-covariates" class="level3" data-number="13.4.1">
+<h3 data-number="13.4.1" class="anchored" data-anchor-id="baseline-covariates"><span class="header-section-number">13.4.1</span> Baseline covariates</h3>
+<p>Each child has a set of perinatal and maternal characteristics measured at Wave 0. Distributions are calibrated to values plausible for a low- to middle-income setting.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>n_children <span class="ot">&lt;-</span> <span class="dv">2000</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>df_baseline <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">child_id                =</span> <span class="fu">seq_len</span>(n_children),</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">sex                     =</span> <span class="fu">factor</span>(<span class="fu">rbinom</span>(n_children, <span class="dv">1</span>, <span class="fl">0.51</span>),</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>                                   <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Male"</span>, <span class="st">"Female"</span>)),</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">birth_weight_kg         =</span> <span class="fu">pmax</span>(<span class="fu">rnorm</span>(n_children, <span class="at">mean =</span> <span class="fl">3.15</span>, <span class="at">sd =</span> <span class="fl">0.55</span>), <span class="fl">1.0</span>),</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">gestational_age_weeks   =</span> <span class="fu">pmin</span>(<span class="fu">pmax</span>(<span class="fu">round</span>(<span class="fu">rnorm</span>(n_children, <span class="dv">39</span>, <span class="dv">2</span>)), <span class="dv">27</span>), <span class="dv">42</span>),</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">mode_of_delivery        =</span> <span class="fu">factor</span>(<span class="fu">rbinom</span>(n_children, <span class="dv">1</span>, <span class="fl">0.35</span>),</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>                                   <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Vaginal"</span>, <span class="st">"Cesarean"</span>)),</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">maternal_age_baseline   =</span> <span class="fu">round</span>(<span class="fu">rnorm</span>(n_children, <span class="dv">26</span>, <span class="dv">6</span>)),</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">maternal_edu_baseline   =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">"Low"</span>, <span class="st">"Medium"</span>, <span class="st">"High"</span>),</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>                                          n_children, <span class="at">replace =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>                                          <span class="at">prob =</span> <span class="fu">c</span>(<span class="fl">0.35</span>, <span class="fl">0.50</span>, <span class="fl">0.15</span>)),</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>                                   <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Low"</span>, <span class="st">"Medium"</span>, <span class="st">"High"</span>)),</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">family_income_baseline  =</span> <span class="fu">pmax</span>(<span class="fu">rlnorm</span>(n_children, <span class="at">meanlog =</span> <span class="fl">0.7</span>, <span class="at">sdlog =</span> <span class="fl">0.7</span>), <span class="fl">0.3</span>)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">low_birth_weight =</span> <span class="fu">as.integer</span>(birth_weight_kg <span class="sc">&lt;</span> <span class="fl">2.5</span>),</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">preterm          =</span> <span class="fu">as.integer</span>(gestational_age_weeks <span class="sc">&lt;</span> <span class="dv">37</span>)</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>df_baseline <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 2,000
+Columns: 10
+$ child_id               &lt;int&gt; 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, …
+$ sex                    &lt;fct&gt; Female, Male, Male, Male, Female, Male, Male, F…
+$ birth_weight_kg        &lt;dbl&gt; 3.535527, 3.456120, 3.160400, 3.177821, 3.62921…
+$ gestational_age_weeks  &lt;dbl&gt; 35, 40, 40, 41, 38, 38, 39, 37, 39, 37, 39, 37,…
+$ mode_of_delivery       &lt;fct&gt; Vaginal, Vaginal, Vaginal, Vaginal, Cesarean, V…
+$ maternal_age_baseline  &lt;dbl&gt; 22, 22, 28, 24, 29, 24, 22, 28, 29, 31, 25, 36,…
+$ maternal_edu_baseline  &lt;fct&gt; Low, Medium, Medium, Medium, Medium, Low, Mediu…
+$ family_income_baseline &lt;dbl&gt; 3.6522213, 1.0986756, 0.8770572, 1.2488557, 2.3…
+$ low_birth_weight       &lt;int&gt; 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0,…
+$ preterm                &lt;int&gt; 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,…</code></pre>
+</div>
+</div>
+</section>
+<section id="follow-up-waves" class="level3" data-number="13.4.2">
+<h3 data-number="13.4.2" class="anchored" data-anchor-id="follow-up-waves"><span class="header-section-number">13.4.2</span> Follow-up waves</h3>
+<p>Waves 1, 2, and 3 contain the time-varying variables: current family income, BMI z-score, and its dichotomization into overweight. We generate the outcome with an underlying data-generating process that includes (i) an effect of baseline family income on BMI z-score that accumulates over time, (ii) an effect of low birth weight that is largest in childhood and attenuates by adulthood, (iii) a general secular tendency for BMI z-score to increase with age, and (iv) a child-level random intercept that induces within-child correlation across waves.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">20260718</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Wave-specific child-level intercepts (induce within-child correlation)</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>u_i <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n_children, <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="fl">0.40</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Wave-specific time shocks (mean of overweight increases from childhood to adulthood)</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>wave_shift <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"1"</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">"2"</span> <span class="ot">=</span> <span class="fl">0.25</span>, <span class="st">"3"</span> <span class="ot">=</span> <span class="fl">0.50</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>df_followup <span class="ot">&lt;-</span> tidyr<span class="sc">::</span><span class="fu">expand_grid</span>(</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">child_id =</span> <span class="fu">seq_len</span>(n_children),</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">wave     =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">left_join</span>(df_baseline, <span class="at">by =</span> <span class="st">"child_id"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Time-varying: current family income shifts with wave and baseline income</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">family_income_current =</span> <span class="fu">pmax</span>(</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>      family_income_baseline <span class="sc">*</span> <span class="fu">exp</span>(<span class="fl">0.1</span> <span class="sc">*</span> (wave <span class="sc">-</span> <span class="dv">1</span>)) <span class="sc">*</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>        <span class="fu">exp</span>(<span class="fu">rnorm</span>(dplyr<span class="sc">::</span><span class="fu">n</span>(), <span class="dv">0</span>, <span class="fl">0.15</span>)),</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>      <span class="fl">0.3</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="co"># BMI z-score: linear combination of baseline exposures + wave + random intercept</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">bmi_z =</span> <span class="fl">0.15</span> <span class="sc">*</span> (wave <span class="sc">-</span> <span class="dv">2</span>) <span class="sc">+</span>                                        <span class="co"># secular increase</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>            (<span class="sc">-</span><span class="fl">0.10</span>) <span class="sc">*</span> (family_income_baseline <span class="sc">-</span> <span class="dv">2</span>) <span class="sc">+</span>                   <span class="co"># low income -&gt; higher BMI</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>            (<span class="sc">-</span><span class="fl">0.05</span>) <span class="sc">*</span> (family_income_current <span class="sc">-</span> <span class="dv">2</span>) <span class="sc">+</span>                    <span class="co"># small contemporaneous effect</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>            <span class="fl">0.25</span> <span class="sc">*</span> low_birth_weight <span class="sc">*</span> (wave <span class="sc">&lt;=</span> <span class="dv">2</span>) <span class="sc">+</span>                    <span class="co"># LBW effect early</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>            <span class="fl">0.10</span> <span class="sc">*</span> (mode_of_delivery <span class="sc">==</span> <span class="st">"Cesarean"</span>) <span class="sc">+</span>                  <span class="co"># cesarean effect</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>            <span class="fu">ifelse</span>(maternal_edu_baseline <span class="sc">==</span> <span class="st">"Low"</span>, <span class="fl">0.15</span>,</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">ifelse</span>(maternal_edu_baseline <span class="sc">==</span> <span class="st">"Medium"</span>, <span class="fl">0.05</span>, <span class="dv">0</span>)) <span class="sc">+</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>            wave_shift[<span class="fu">as.character</span>(wave)] <span class="sc">+</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>            u_i[child_id] <span class="sc">+</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>            <span class="fu">rnorm</span>(dplyr<span class="sc">::</span><span class="fu">n</span>(), <span class="dv">0</span>, <span class="fl">0.75</span>),</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Overweight: dichotomized at +1 SD</span></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">overweight =</span> <span class="fu">as.integer</span>(bmi_z <span class="sc">&gt;=</span> <span class="fl">1.0</span>),</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Systolic BP: only measured in adolescence and adulthood</span></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">sbp_mmhg =</span> <span class="fu">ifelse</span>(wave <span class="sc">&gt;=</span> <span class="dv">2</span>,</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>                      <span class="dv">110</span> <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> (wave <span class="sc">-</span> <span class="dv">2</span>) <span class="sc">+</span>                            <span class="co"># rises with age</span></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>                        <span class="fl">2.5</span> <span class="sc">*</span> (bmi_z) <span class="sc">+</span>                                 <span class="co"># BMI effect</span></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>                        <span class="fl">0.8</span> <span class="sc">*</span> (mode_of_delivery <span class="sc">==</span> <span class="st">"Cesarean"</span>) <span class="sc">+</span></span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>                        <span class="fu">rnorm</span>(dplyr<span class="sc">::</span><span class="fu">n</span>(), <span class="dv">0</span>, <span class="dv">8</span>),</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>                      <span class="cn">NA</span>)</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(child_id, wave, family_income_current, bmi_z, overweight, sbp_mmhg)</span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>df_followup <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 6,000
+Columns: 6
+$ child_id              &lt;int&gt; 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, …
+$ wave                  &lt;dbl&gt; 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, …
+$ family_income_current &lt;dbl&gt; 4.2230133, 4.6675354, 6.4462812, 1.2908699, 1.15…
+$ bmi_z                 &lt;dbl&gt; -4.177328e-01, -1.051400e+00, -1.780535e-01, 7.1…
+$ overweight            &lt;int&gt; 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, …
+$ sbp_mmhg              &lt;dbl&gt; NA, 101.2943, 107.7730, NA, 109.1459, 112.5100, …</code></pre>
+</div>
+</div>
+</section>
+<section id="introducing-attrition-and-the-retrospective-wave-2-component" class="level3" data-number="13.4.3">
+<h3 data-number="13.4.3" class="anchored" data-anchor-id="introducing-attrition-and-the-retrospective-wave-2-component"><span class="header-section-number">13.4.3</span> Introducing attrition and the retrospective wave 2 component</h3>
+<p>Real birth cohorts do not deliver all children at every wave. We simulate two features: differential attrition across waves, and a retrospective component at Wave 2 in which some participants who were lost to follow-up are recovered through record linkage.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Attrition probability increases with low baseline income and low maternal education</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>attrition_prob <span class="ot">&lt;-</span> <span class="fu">with</span>(df_baseline,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plogis</span>(<span class="sc">-</span><span class="fl">1.5</span> <span class="sc">+</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>         (<span class="sc">-</span><span class="fl">0.5</span>) <span class="sc">*</span> (family_income_baseline <span class="sc">-</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>         <span class="fl">0.4</span> <span class="sc">*</span> (maternal_edu_baseline <span class="sc">==</span> <span class="st">"Low"</span>) <span class="sc">+</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>         (<span class="sc">-</span><span class="fl">0.3</span>) <span class="sc">*</span> (maternal_edu_baseline <span class="sc">==</span> <span class="st">"High"</span>))</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Independent draws for each wave</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>lost_wave1 <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_children, <span class="dv">1</span>, attrition_prob <span class="sc">*</span> <span class="fl">0.5</span>) <span class="sc">==</span> <span class="dv">1</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>lost_wave2 <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_children, <span class="dv">1</span>, attrition_prob)       <span class="sc">==</span> <span class="dv">1</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>lost_wave3 <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_children, <span class="dv">1</span>, attrition_prob <span class="sc">*</span> <span class="fl">1.2</span>) <span class="sc">==</span> <span class="dv">1</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Retrospective recovery at Wave 2: 30% of those lost at Wave 2 are recovered</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>recovered_wave2 <span class="ot">&lt;-</span> lost_wave2 <span class="sc">&amp;</span> (<span class="fu">rbinom</span>(n_children, <span class="dv">1</span>, <span class="fl">0.30</span>) <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Wave 2 source indicator: "native" if not lost, "retrospective" if recovered</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>df_followup <span class="ot">&lt;-</span> df_followup <span class="sc">|&gt;</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">lost =</span> dplyr<span class="sc">::</span><span class="fu">case_when</span>(</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>      wave <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> lost_wave1[child_id] <span class="sc">~</span> <span class="cn">TRUE</span>,</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>      wave <span class="sc">==</span> <span class="dv">2</span> <span class="sc">&amp;</span> lost_wave2[child_id] <span class="sc">&amp;</span> <span class="sc">!</span>recovered_wave2[child_id] <span class="sc">~</span> <span class="cn">TRUE</span>,</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>      wave <span class="sc">==</span> <span class="dv">3</span> <span class="sc">&amp;</span> lost_wave3[child_id] <span class="sc">~</span> <span class="cn">TRUE</span>,</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="cn">FALSE</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">wave2_source =</span> dplyr<span class="sc">::</span><span class="fu">case_when</span>(</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>      wave <span class="sc">!=</span> <span class="dv">2</span> <span class="sc">~</span> <span class="cn">NA_character_</span>,</span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>      recovered_wave2[child_id] <span class="sc">~</span> <span class="st">"Retrospective"</span>,</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">"Native"</span></span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(<span class="sc">!</span>lost) <span class="sc">|&gt;</span></span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(<span class="sc">-</span>lost)</span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a><span class="co"># Merge with baseline for the analytic dataset</span></span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>df_cohort <span class="ot">&lt;-</span> df_followup <span class="sc">|&gt;</span></span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">left_join</span>(df_baseline, <span class="at">by =</span> <span class="st">"child_id"</span>)</span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>df_cohort <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 5,046
+Columns: 16
+$ child_id               &lt;int&gt; 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8,…
+$ wave                   &lt;dbl&gt; 1, 2, 3, 1, 3, 1, 3, 2, 3, 1, 2, 2, 3, 2, 3, 1,…
+$ family_income_current  &lt;dbl&gt; 4.2230133, 4.6675354, 6.4462812, 1.2908699, 1.3…
+$ bmi_z                  &lt;dbl&gt; -0.41773280, -1.05140027, -0.17805349, 0.713091…
+$ overweight             &lt;int&gt; 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 0,…
+$ sbp_mmhg               &lt;dbl&gt; NA, 101.2943, 107.7730, NA, 112.5100, NA, 109.6…
+$ wave2_source           &lt;chr&gt; NA, "Native", NA, NA, NA, NA, NA, "Native", NA,…
+$ sex                    &lt;fct&gt; Female, Female, Female, Male, Male, Male, Male,…
+$ birth_weight_kg        &lt;dbl&gt; 3.535527, 3.535527, 3.535527, 3.456120, 3.45612…
+$ gestational_age_weeks  &lt;dbl&gt; 35, 35, 35, 40, 40, 40, 40, 41, 41, 38, 38, 38,…
+$ mode_of_delivery       &lt;fct&gt; Vaginal, Vaginal, Vaginal, Vaginal, Vaginal, Va…
+$ maternal_age_baseline  &lt;dbl&gt; 22, 22, 22, 22, 22, 28, 28, 24, 24, 29, 29, 24,…
+$ maternal_edu_baseline  &lt;fct&gt; Low, Low, Low, Medium, Medium, Medium, Medium, …
+$ family_income_baseline &lt;dbl&gt; 3.6522213, 3.6522213, 3.6522213, 1.0986756, 1.0…
+$ low_birth_weight       &lt;int&gt; 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0,…
+$ preterm                &lt;int&gt; 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,…</code></pre>
+</div>
+</div>
+</section>
+<section id="sample-sizes-across-waves" class="level3" data-number="13.4.4">
+<h3 data-number="13.4.4" class="anchored" data-anchor-id="sample-sizes-across-waves"><span class="header-section-number">13.4.4</span> Sample sizes across waves</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>df_cohort <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">group_by</span>(wave) <span class="sc">|&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_children =</span> dplyr<span class="sc">::</span><span class="fu">n_distinct</span>(child_id),</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_with_bmi =</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(bmi_z))</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 3
+   wave n_children n_with_bmi
+  &lt;dbl&gt;      &lt;int&gt;      &lt;int&gt;
+1     1       1799       1799
+2     2       1725       1725
+3     3       1522       1522</code></pre>
+</div>
+</div>
+<p>The three follow-up waves each retain a large majority of the original 2,000 children, with attrition concentrated in Wave 3 as expected.</p>
+</section>
+</section>
+<section id="application-1-bmi-z-score-across-three-follow-up-waves" class="level2" data-number="13.5">
+<h2 data-number="13.5" class="anchored" data-anchor-id="application-1-bmi-z-score-across-three-follow-up-waves"><span class="header-section-number">13.5</span> Application 1: BMI z-score across three follow-up waves</h2>
+<p>The first analysis models BMI z-score across Waves 1, 2, and 3 as a function of baseline perinatal and maternal exposures. This is a canonical birth cohort analysis: the exposures are fixed at birth, the outcome is measured repeatedly, and the question is <em>how much of the variation in BMI over the life course is attributable to early-life factors?</em></p>
+<section id="the-mean-model" class="level3" data-number="13.5.1">
+<h3 data-number="13.5.1" class="anchored" data-anchor-id="the-mean-model"><span class="header-section-number">13.5.1</span> The mean model</h3>
+<p><span class="math display">\[
+E[\text{BMI z}_{ij}] = \beta_0 + \beta_1 \, \text{wave}_{ij} + \beta_2 \, \text{LBW}_{i} + \beta_3 \, \text{cesarean}_{i} + \beta_4 \, \text{mat\_edu}_{i} + \beta_5 \, \text{income}_{i} + \beta_6 \, \text{sex}_{i}
+\]</span></p>
+<p>Wave is included as a categorical predictor because the trajectory is not necessarily linear. Time-invariant exposures (birth weight, mode of delivery, maternal education, baseline family income, sex) enter as constants. All coefficients are marginal effects — averaged over the population and, for time-invariant exposures, over the follow-up window.</p>
+</section>
+<section id="choosing-the-working-correlation" class="level3" data-number="13.5.2">
+<h3 data-number="13.5.2" class="anchored" data-anchor-id="choosing-the-working-correlation"><span class="header-section-number">13.5.2</span> Choosing the working correlation</h3>
+<p>With four waves, unstructured is estimable but has 6 parameters — worth trying, but potentially unstable. AR(1) assumes geometric decay with equal spacing, which is unreasonable for waves separated by 5, 10, and 12 years. Exchangeable assumes constant correlation across all pairs, which is a defensible first approximation for widely-spaced waves.</p>
+<p>We fit two structures and compare.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>gee_bmi_exch <span class="ot">&lt;-</span> geepack<span class="sc">::</span><span class="fu">geeglm</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  bmi_z <span class="sc">~</span> <span class="fu">factor</span>(wave) <span class="sc">+</span> low_birth_weight <span class="sc">+</span> mode_of_delivery <span class="sc">+</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>          maternal_edu_baseline <span class="sc">+</span> family_income_baseline <span class="sc">+</span> sex,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">id      =</span> child_id,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">data    =</span> df_cohort,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">family  =</span> gaussian,</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">corstr  =</span> <span class="st">"exchangeable"</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(gee_bmi_exch)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+geepack::geeglm(formula = bmi_z ~ factor(wave) + low_birth_weight + 
+    mode_of_delivery + maternal_edu_baseline + family_income_baseline + 
+    sex, family = gaussian, data = df_cohort, id = child_id, 
+    corstr = "exchangeable")
+
+ Coefficients:
+                             Estimate   Std.err    Wald Pr(&gt;|W|)    
+(Intercept)                  0.220118  0.036146  37.084 1.13e-09 ***
+factor(wave)2                0.405919  0.025548 252.443  &lt; 2e-16 ***
+factor(wave)3                0.781136  0.026669 857.928  &lt; 2e-16 ***
+low_birth_weight             0.159781  0.042592  14.073 0.000176 ***
+mode_of_deliveryCesarean     0.099462  0.028843  11.891 0.000564 ***
+maternal_edu_baselineMedium -0.075874  0.030332   6.257 0.012369 *  
+maternal_edu_baselineHigh   -0.136424  0.043453   9.857 0.001692 ** 
+family_income_baseline      -0.142687  0.006309 511.546  &lt; 2e-16 ***
+sexFemale                    0.065582  0.027817   5.558 0.018394 *  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Correlation structure = exchangeable 
+Estimated Scale Parameters:
+
+            Estimate Std.err
+(Intercept)   0.7119 0.01453
+  Link = identity 
+
+Estimated Correlation Parameters:
+      Estimate Std.err
+alpha   0.2249 0.01661
+Number of clusters:   1991  Maximum cluster size: 3 </code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>gee_bmi_unstr <span class="ot">&lt;-</span> geepack<span class="sc">::</span><span class="fu">geeglm</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  bmi_z <span class="sc">~</span> <span class="fu">factor</span>(wave) <span class="sc">+</span> low_birth_weight <span class="sc">+</span> mode_of_delivery <span class="sc">+</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>          maternal_edu_baseline <span class="sc">+</span> family_income_baseline <span class="sc">+</span> sex,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">id      =</span> child_id,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">data    =</span> df_cohort,</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">family  =</span> gaussian,</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">corstr  =</span> <span class="st">"unstructured"</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(gee_bmi_unstr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+geepack::geeglm(formula = bmi_z ~ factor(wave) + low_birth_weight + 
+    mode_of_delivery + maternal_edu_baseline + family_income_baseline + 
+    sex, family = gaussian, data = df_cohort, id = child_id, 
+    corstr = "unstructured")
+
+ Coefficients:
+                            Estimate  Std.err   Wald Pr(&gt;|W|)    
+(Intercept)                  0.22007  0.03615  37.07  1.1e-09 ***
+factor(wave)2                0.40639  0.02556 252.89  &lt; 2e-16 ***
+factor(wave)3                0.77899  0.02659 858.30  &lt; 2e-16 ***
+low_birth_weight             0.16255  0.04262  14.55  0.00014 ***
+mode_of_deliveryCesarean     0.09965  0.02882  11.95  0.00055 ***
+maternal_edu_baselineMedium -0.07576  0.03033   6.24  0.01249 *  
+maternal_edu_baselineHigh   -0.13760  0.04354   9.99  0.00157 ** 
+family_income_baseline      -0.14257  0.00631 510.36  &lt; 2e-16 ***
+sexFemale                    0.06532  0.02782   5.51  0.01886 *  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Correlation structure = unstructured 
+Estimated Scale Parameters:
+
+            Estimate Std.err
+(Intercept)    0.712  0.0145
+  Link = identity 
+
+Estimated Correlation Parameters:
+          Estimate Std.err
+alpha.1:2    0.187  0.0214
+alpha.1:3    0.232  0.0276
+alpha.2:3    0.274  0.0272
+Number of clusters:   1991  Maximum cluster size: 3 </code></pre>
+</div>
+</div>
+<p>The estimated coefficients from the two structures are essentially identical, as expected from the robustness of GEE. The unstructured version reveals the actual correlation pattern (the three off-diagonal parameters), which we can compare with the exchangeable assumption. If the three unstructured correlations are all similar in magnitude, exchangeable is a reasonable simplification. If they differ substantially, unstructured is preferable.</p>
+</section>
+<section id="interpretation" class="level3" data-number="13.5.3">
+<h3 data-number="13.5.3" class="anchored" data-anchor-id="interpretation"><span class="header-section-number">13.5.3</span> Interpretation</h3>
+<div class="cell" data-tbl-cap="GEE estimates for BMI z-score across three follow-up waves (exchangeable working correlation).">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>gee_bmi_exch <span class="sc">|&gt;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  gtsummary<span class="sc">::</span><span class="fu">tbl_regression</span>(</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">label =</span> <span class="fu">list</span>(</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>      <span class="st">`</span><span class="at">factor(wave)</span><span class="st">`</span>         <span class="sc">~</span> <span class="st">"Wave (vs. Wave 1)"</span>,</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>      low_birth_weight       <span class="sc">~</span> <span class="st">"Low birth weight"</span>,</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>      mode_of_delivery       <span class="sc">~</span> <span class="st">"Mode of delivery (vs. vaginal)"</span>,</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>      maternal_edu_baseline  <span class="sc">~</span> <span class="st">"Maternal education (vs. Low)"</span>,</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>      family_income_baseline <span class="sc">~</span> <span class="st">"Baseline family income"</span>,</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>      sex                    <span class="sc">~</span> <span class="st">"Sex (vs. male)"</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="vqzofwmmvn" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#vqzofwmmvn table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#vqzofwmmvn thead, #vqzofwmmvn tbody, #vqzofwmmvn tfoot, #vqzofwmmvn tr, #vqzofwmmvn td, #vqzofwmmvn th {
+  border-style: none;
+}
+
+#vqzofwmmvn p {
+  margin: 0;
+  padding: 0;
+}
+
+#vqzofwmmvn .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#vqzofwmmvn .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#vqzofwmmvn .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#vqzofwmmvn .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#vqzofwmmvn .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#vqzofwmmvn .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#vqzofwmmvn .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#vqzofwmmvn .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#vqzofwmmvn .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#vqzofwmmvn .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#vqzofwmmvn .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#vqzofwmmvn .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#vqzofwmmvn .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#vqzofwmmvn .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#vqzofwmmvn .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#vqzofwmmvn .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#vqzofwmmvn .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#vqzofwmmvn .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#vqzofwmmvn .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#vqzofwmmvn .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#vqzofwmmvn .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#vqzofwmmvn .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#vqzofwmmvn .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#vqzofwmmvn .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#vqzofwmmvn .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#vqzofwmmvn .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#vqzofwmmvn .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#vqzofwmmvn .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#vqzofwmmvn .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#vqzofwmmvn .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#vqzofwmmvn .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#vqzofwmmvn .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#vqzofwmmvn .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#vqzofwmmvn .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#vqzofwmmvn .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#vqzofwmmvn .gt_left {
+  text-align: left;
+}
+
+#vqzofwmmvn .gt_center {
+  text-align: center;
+}
+
+#vqzofwmmvn .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#vqzofwmmvn .gt_font_normal {
+  font-weight: normal;
+}
+
+#vqzofwmmvn .gt_font_bold {
+  font-weight: bold;
+}
+
+#vqzofwmmvn .gt_font_italic {
+  font-style: italic;
+}
+
+#vqzofwmmvn .gt_super {
+  font-size: 65%;
+}
+
+#vqzofwmmvn .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#vqzofwmmvn .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#vqzofwmmvn .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#vqzofwmmvn .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#vqzofwmmvn .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#vqzofwmmvn .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#vqzofwmmvn .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#vqzofwmmvn .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#vqzofwmmvn div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<caption>GEE estimates for BMI z-score across three follow-up waves (exchangeable working correlation).</caption>
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="gt_col_headings header">
+<th id="label" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col"><strong>Characteristic</strong></th>
+<th id="estimate" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>Beta</strong></th>
+<th id="conf.low" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>95% CI</strong></th>
+<th id="p.value" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>p-value</strong></th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Wave (vs. Wave 1)</td>
+<td class="gt_row gt_center" headers="estimate"><br>
+</td>
+<td class="gt_row gt_center" headers="conf.low"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;1</td>
+<td class="gt_row gt_center" headers="estimate">—</td>
+<td class="gt_row gt_center" headers="conf.low">—</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;2</td>
+<td class="gt_row gt_center" headers="estimate">0.41</td>
+<td class="gt_row gt_center" headers="conf.low">0.36, 0.46</td>
+<td class="gt_row gt_center" headers="p.value">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;3</td>
+<td class="gt_row gt_center" headers="estimate">0.78</td>
+<td class="gt_row gt_center" headers="conf.low">0.73, 0.83</td>
+<td class="gt_row gt_center" headers="p.value">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Low birth weight</td>
+<td class="gt_row gt_center" headers="estimate">0.16</td>
+<td class="gt_row gt_center" headers="conf.low">0.08, 0.24</td>
+<td class="gt_row gt_center" headers="p.value">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">Mode of delivery (vs. vaginal)</td>
+<td class="gt_row gt_center" headers="estimate"><br>
+</td>
+<td class="gt_row gt_center" headers="conf.low"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Vaginal</td>
+<td class="gt_row gt_center" headers="estimate">—</td>
+<td class="gt_row gt_center" headers="conf.low">—</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Cesarean</td>
+<td class="gt_row gt_center" headers="estimate">0.10</td>
+<td class="gt_row gt_center" headers="conf.low">0.04, 0.16</td>
+<td class="gt_row gt_center" headers="p.value">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Maternal education (vs. Low)</td>
+<td class="gt_row gt_center" headers="estimate"><br>
+</td>
+<td class="gt_row gt_center" headers="conf.low"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Low</td>
+<td class="gt_row gt_center" headers="estimate">—</td>
+<td class="gt_row gt_center" headers="conf.low">—</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Medium</td>
+<td class="gt_row gt_center" headers="estimate">-0.08</td>
+<td class="gt_row gt_center" headers="conf.low">-0.14, -0.02</td>
+<td class="gt_row gt_center" headers="p.value">0.012</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;High</td>
+<td class="gt_row gt_center" headers="estimate">-0.14</td>
+<td class="gt_row gt_center" headers="conf.low">-0.22, -0.05</td>
+<td class="gt_row gt_center" headers="p.value">0.002</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Baseline family income</td>
+<td class="gt_row gt_center" headers="estimate">-0.14</td>
+<td class="gt_row gt_center" headers="conf.low">-0.16, -0.13</td>
+<td class="gt_row gt_center" headers="p.value">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">Sex (vs. male)</td>
+<td class="gt_row gt_center" headers="estimate"><br>
+</td>
+<td class="gt_row gt_center" headers="conf.low"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Male</td>
+<td class="gt_row gt_center" headers="estimate">—</td>
+<td class="gt_row gt_center" headers="conf.low">—</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Female</td>
+<td class="gt_row gt_center" headers="estimate">0.07</td>
+<td class="gt_row gt_center" headers="conf.low">0.01, 0.12</td>
+<td class="gt_row gt_center" headers="p.value">0.018</td>
+</tr>
+</tbody><tfoot>
+<tr class="gt_sourcenotes odd">
+<td colspan="4" class="gt_sourcenote">Abbreviation: CI = Confidence Interval</td>
+</tr>
+</tfoot>
+
+</table>
+
+</div>
+</div>
+</div>
+<p>The coefficient on <code>low_birth_weight</code> represents the average difference in BMI z-score between children born low birth weight and those not, averaged over the three follow-up waves. The coefficient on <code>family_income_baseline</code> represents the marginal effect of one additional unit of baseline income on BMI z-score across waves. The wave coefficients capture the secular trend.</p>
+</section>
+</section>
+<section id="comparison-with-alternative-analytical-strategies" class="level2" data-number="13.6">
+<h2 data-number="13.6" class="anchored" data-anchor-id="comparison-with-alternative-analytical-strategies"><span class="header-section-number">13.6</span> Comparison with alternative analytical strategies</h2>
+<p>Birth cohort papers often use one of several analytical shortcuts instead of GEE. Each of these approaches has different tradeoffs. We fit three alternatives to the same question and compare.</p>
+<section id="approach-1-separate-wave-by-wave-linear-regressions" class="level3" data-number="13.6.1">
+<h3 data-number="13.6.1" class="anchored" data-anchor-id="approach-1-separate-wave-by-wave-linear-regressions"><span class="header-section-number">13.6.1</span> Approach 1: separate wave-by-wave linear regressions</h3>
+<p>The most common approach in older birth cohort papers is to fit a separate linear regression at each wave, treating each wave as a cross-section. This produces one set of coefficients per wave, and the analyst inspects whether the direction and magnitude of effects change over time.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>wave_by_wave <span class="ot">&lt;-</span> df_cohort <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">group_by</span>(wave) <span class="sc">|&gt;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">group_split</span>() <span class="sc">|&gt;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  purrr<span class="sc">::</span><span class="fu">map_dfr</span>(<span class="cf">function</span>(d) {</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>      bmi_z <span class="sc">~</span> low_birth_weight <span class="sc">+</span> mode_of_delivery <span class="sc">+</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>              maternal_edu_baseline <span class="sc">+</span> family_income_baseline <span class="sc">+</span> sex,</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">data =</span> d</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    broom<span class="sc">::</span><span class="fu">tidy</span>(fit) <span class="sc">|&gt;</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>      dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">wave =</span> <span class="fu">unique</span>(d<span class="sc">$</span>wave))</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  }) <span class="sc">|&gt;</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(wave, term, estimate, std.error, p.value) <span class="sc">|&gt;</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(term <span class="sc">!=</span> <span class="st">"(Intercept)"</span>)</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>wave_by_wave <span class="sc">|&gt;</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(term <span class="sc">==</span> <span class="st">"low_birth_weight"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(dplyr<span class="sc">::</span><span class="fu">across</span>(<span class="fu">where</span>(is.numeric), \(x) <span class="fu">round</span>(x, <span class="dv">3</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 5
+   wave term             estimate std.error p.value
+  &lt;dbl&gt; &lt;chr&gt;               &lt;dbl&gt;     &lt;dbl&gt;   &lt;dbl&gt;
+1     1 low_birth_weight    0.233     0.062   0    
+2     2 low_birth_weight    0.247     0.062   0    
+3     3 low_birth_weight   -0.032     0.067   0.632</code></pre>
+</div>
+</div>
+<p>The wave-by-wave estimates for <code>low_birth_weight</code> differ across waves — an artifact of the data-generating process, where we specified that LBW affects BMI z-score only at Waves 1 and 2. The wave-by-wave approach detects this pattern, but at a cost:</p>
+<ul>
+<li>Each regression uses only the observations from one wave, throwing away 2/3 of the information about time-invariant exposures.</li>
+<li>The standard errors are computed independently at each wave, and the analyst has no principled way to combine them.</li>
+<li>Testing whether the effect changes across waves requires an ad hoc comparison of confidence intervals, which is not a valid statistical test.</li>
+</ul>
+<p><strong>Gain from GEE</strong>: pooling all waves in a single model, with wave interactions when the effect is expected to vary. GEE gives more precise estimates and enables formal tests of effect modification by wave.</p>
+</section>
+<section id="approach-2-change-score-analysis-on-wide-format" class="level3" data-number="13.6.2">
+<h3 data-number="13.6.2" class="anchored" data-anchor-id="approach-2-change-score-analysis-on-wide-format"><span class="header-section-number">13.6.2</span> Approach 2: change-score analysis on wide format</h3>
+<p>A second common strategy is to compute a change score — the difference in the outcome between two waves — and regress it on baseline exposures. This works only for two waves at a time, and it requires the data in wide format.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>df_wide <span class="ot">&lt;-</span> df_cohort <span class="sc">|&gt;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(child_id, wave, bmi_z) <span class="sc">|&gt;</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_wider</span>(<span class="at">names_from =</span> wave, <span class="at">values_from =</span> bmi_z,</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>                     <span class="at">names_prefix =</span> <span class="st">"bmi_z_w"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">left_join</span>(df_baseline, <span class="at">by =</span> <span class="st">"child_id"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">bmi_change_w1_w3 =</span> bmi_z_w3 <span class="sc">-</span> bmi_z_w1)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>fit_change <span class="ot">&lt;-</span> <span class="fu">lm</span>(</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>  bmi_change_w1_w3 <span class="sc">~</span> low_birth_weight <span class="sc">+</span> mode_of_delivery <span class="sc">+</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>                     maternal_edu_baseline <span class="sc">+</span> family_income_baseline <span class="sc">+</span> sex,</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> df_wide</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>broom<span class="sc">::</span><span class="fu">tidy</span>(fit_change) <span class="sc">|&gt;</span></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(dplyr<span class="sc">::</span><span class="fu">across</span>(<span class="fu">where</span>(is.numeric), \(x) <span class="fu">round</span>(x, <span class="dv">3</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 7 × 5
+  term                        estimate std.error statistic p.value
+  &lt;chr&gt;                          &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;   &lt;dbl&gt;
+1 (Intercept)                    0.792     0.072    11.0     0    
+2 low_birth_weight              -0.306     0.088    -3.46    0.001
+3 mode_of_deliveryCesarean       0.006     0.06      0.108   0.914
+4 maternal_edu_baselineMedium    0.064     0.064     0.992   0.321
+5 maternal_edu_baselineHigh      0.091     0.088     1.03    0.302
+6 family_income_baseline        -0.003     0.013    -0.229   0.819
+7 sexFemale                     -0.049     0.057    -0.848   0.397</code></pre>
+</div>
+</div>
+<p>The change-score approach:</p>
+<ul>
+<li>Uses only children with observations at both Wave 1 and Wave 3, discarding those observed at only one of the two.</li>
+<li>Estimates a single scalar summary of the trajectory (Wave 3 minus Wave 1) and loses the information from Wave 2 entirely.</li>
+<li>Assumes the between-wave difference is the correct summary of the exposure effect, when in reality the effect may be present at Wave 2 and reverse by Wave 3.</li>
+</ul>
+<p><strong>Gain from GEE</strong>: retaining all observations, using Wave 2 as intermediate information, and estimating the full trajectory rather than a single change.</p>
+</section>
+<section id="approach-3-pooled-linear-regression-ignoring-clustering" class="level3" data-number="13.6.3">
+<h3 data-number="13.6.3" class="anchored" data-anchor-id="approach-3-pooled-linear-regression-ignoring-clustering"><span class="header-section-number">13.6.3</span> Approach 3: pooled linear regression ignoring clustering</h3>
+<p>The simplest — and worst — approach is to pool all wave-specific observations into a single regression, treating them as independent. This ignores the within-child correlation entirely.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>fit_pooled <span class="ot">&lt;-</span> <span class="fu">lm</span>(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  bmi_z <span class="sc">~</span> <span class="fu">factor</span>(wave) <span class="sc">+</span> low_birth_weight <span class="sc">+</span> mode_of_delivery <span class="sc">+</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>          maternal_edu_baseline <span class="sc">+</span> family_income_baseline <span class="sc">+</span> sex,</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> df_cohort</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>broom<span class="sc">::</span><span class="fu">tidy</span>(fit_pooled) <span class="sc">|&gt;</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(dplyr<span class="sc">::</span><span class="fu">across</span>(<span class="fu">where</span>(is.numeric), \(x) <span class="fu">round</span>(x, <span class="dv">3</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(term <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"low_birth_weight"</span>,</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>                            <span class="st">"maternal_edu_baselineHigh"</span>,</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>                            <span class="st">"family_income_baseline"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 5
+  term                      estimate std.error statistic p.value
+  &lt;chr&gt;                        &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;   &lt;dbl&gt;
+1 low_birth_weight             0.159     0.037      4.34       0
+2 maternal_edu_baselineHigh   -0.138     0.037     -3.71       0
+3 family_income_baseline      -0.143     0.006    -25.5        0</code></pre>
+</div>
+</div>
+<p>The point estimates from the pooled regression are close to those from the GEE, but the standard errors are much smaller. This is the same anti-conservative pattern we saw in Chapter 8: treating 6,000 correlated observations as if they were 6,000 independent observations dramatically overstates the effective sample size.</p>
+<p>We can partially rescue the pooled regression by applying <strong>cluster-robust standard errors</strong> — the same sandwich estimator that GEE uses internally.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>vcov_cluster <span class="ot">&lt;-</span> sandwich<span class="sc">::</span><span class="fu">vcovCL</span>(fit_pooled, <span class="at">cluster =</span> <span class="sc">~</span> child_id, <span class="at">type =</span> <span class="st">"HC1"</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>lmtest<span class="sc">::</span><span class="fu">coeftest</span>(fit_pooled, <span class="at">vcov =</span> vcov_cluster) <span class="sc">|&gt;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  broom<span class="sc">::</span><span class="fu">tidy</span>() <span class="sc">|&gt;</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(dplyr<span class="sc">::</span><span class="fu">across</span>(<span class="fu">where</span>(is.numeric), \(x) <span class="fu">round</span>(x, <span class="dv">3</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(term <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"low_birth_weight"</span>,</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>                            <span class="st">"maternal_edu_baselineHigh"</span>,</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>                            <span class="st">"family_income_baseline"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 5
+  term                      estimate std.error statistic p.value
+  &lt;chr&gt;                        &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;   &lt;dbl&gt;
+1 low_birth_weight             0.159     0.043      3.71   0    
+2 maternal_edu_baselineHigh   -0.138     0.044     -3.16   0.002
+3 family_income_baseline      -0.143     0.006    -22.7    0    </code></pre>
+</div>
+</div>
+<p>With cluster-robust standard errors, the pooled regression standard errors become comparable to those from GEE. This shows something important: <strong>a linear model with cluster-robust standard errors is, in the Gaussian case, essentially the same estimator as GEE with independence working correlation</strong>. GEE with a non-trivial correlation structure (exchangeable, AR(1), unstructured) is what adds efficiency over this baseline.</p>
+<p><strong>Gain from GEE</strong>: efficiency, through the explicit model of the correlation. The gain over cluster-robust pooled regression is small when the correlation is weak, and larger when it is strong.</p>
+</section>
+<section id="side-by-side-comparison" class="level3" data-number="13.6.4">
+<h3 data-number="13.6.4" class="anchored" data-anchor-id="side-by-side-comparison"><span class="header-section-number">13.6.4</span> Side-by-side comparison</h3>
+<div class="cell" data-tbl-cap="Coefficient estimates and standard errors for `low_birth_weight` across five analytical strategies.">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>get_lbw <span class="ot">&lt;-</span> <span class="cf">function</span>(fit, <span class="at">se_type =</span> <span class="st">"model"</span>, <span class="at">se_source =</span> <span class="cn">NULL</span>) {</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (se_type <span class="sc">==</span> <span class="st">"cluster"</span>) {</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    vc <span class="ot">&lt;-</span> sandwich<span class="sc">::</span><span class="fu">vcovCL</span>(fit, <span class="at">cluster =</span> <span class="sc">~</span> child_id, <span class="at">type =</span> <span class="st">"HC1"</span>)</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    r  <span class="ot">&lt;-</span> lmtest<span class="sc">::</span><span class="fu">coeftest</span>(fit, <span class="at">vcov =</span> vc)</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">estimate =</span> r[<span class="st">"low_birth_weight"</span>, <span class="st">"Estimate"</span>],</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">std_error =</span> r[<span class="st">"low_birth_weight"</span>, <span class="st">"Std. Error"</span>]</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>    r <span class="ot">&lt;-</span> broom<span class="sc">::</span><span class="fu">tidy</span>(fit)</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>    tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>      <span class="at">estimate  =</span> r<span class="sc">$</span>estimate[r<span class="sc">$</span>term <span class="sc">==</span> <span class="st">"low_birth_weight"</span>],</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>      <span class="at">std_error =</span> r<span class="sc">$</span>std.error[r<span class="sc">$</span>term <span class="sc">==</span> <span class="st">"low_birth_weight"</span>]</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>tibble<span class="sc">::</span><span class="fu">tribble</span>(</span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>approach,                            <span class="sc">~</span>estimate,                                                          <span class="sc">~</span>std_error,</span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Wave 1 only"</span>,                        wave_by_wave<span class="sc">$</span>estimate[wave_by_wave<span class="sc">$</span>term <span class="sc">==</span> <span class="st">"low_birth_weight"</span> <span class="sc">&amp;</span> wave_by_wave<span class="sc">$</span>wave <span class="sc">==</span> <span class="dv">1</span>],</span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a>                                                                                                             wave_by_wave<span class="sc">$</span>std.error[wave_by_wave<span class="sc">$</span>term <span class="sc">==</span> <span class="st">"low_birth_weight"</span> <span class="sc">&amp;</span> wave_by_wave<span class="sc">$</span>wave <span class="sc">==</span> <span class="dv">1</span>],</span>
+<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Wave 2 only"</span>,                        wave_by_wave<span class="sc">$</span>estimate[wave_by_wave<span class="sc">$</span>term <span class="sc">==</span> <span class="st">"low_birth_weight"</span> <span class="sc">&amp;</span> wave_by_wave<span class="sc">$</span>wave <span class="sc">==</span> <span class="dv">2</span>],</span>
+<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a>                                                                                                             wave_by_wave<span class="sc">$</span>std.error[wave_by_wave<span class="sc">$</span>term <span class="sc">==</span> <span class="st">"low_birth_weight"</span> <span class="sc">&amp;</span> wave_by_wave<span class="sc">$</span>wave <span class="sc">==</span> <span class="dv">2</span>],</span>
+<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Wave 3 only"</span>,                        wave_by_wave<span class="sc">$</span>estimate[wave_by_wave<span class="sc">$</span>term <span class="sc">==</span> <span class="st">"low_birth_weight"</span> <span class="sc">&amp;</span> wave_by_wave<span class="sc">$</span>wave <span class="sc">==</span> <span class="dv">3</span>],</span>
+<span id="cb23-25"><a href="#cb23-25" aria-hidden="true" tabindex="-1"></a>                                                                                                             wave_by_wave<span class="sc">$</span>std.error[wave_by_wave<span class="sc">$</span>term <span class="sc">==</span> <span class="st">"low_birth_weight"</span> <span class="sc">&amp;</span> wave_by_wave<span class="sc">$</span>wave <span class="sc">==</span> <span class="dv">3</span>],</span>
+<span id="cb23-26"><a href="#cb23-26" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Change score (W3 - W1)"</span>,             <span class="fu">coef</span>(fit_change)[<span class="st">"low_birth_weight"</span>],</span>
+<span id="cb23-27"><a href="#cb23-27" aria-hidden="true" tabindex="-1"></a>                                                                                                             <span class="fu">summary</span>(fit_change)<span class="sc">$</span>coefficients[<span class="st">"low_birth_weight"</span>, <span class="st">"Std. Error"</span>],</span>
+<span id="cb23-28"><a href="#cb23-28" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Pooled OLS (naïve SE)"</span>,              <span class="fu">coef</span>(fit_pooled)[<span class="st">"low_birth_weight"</span>],</span>
+<span id="cb23-29"><a href="#cb23-29" aria-hidden="true" tabindex="-1"></a>                                                                                                             <span class="fu">summary</span>(fit_pooled)<span class="sc">$</span>coefficients[<span class="st">"low_birth_weight"</span>, <span class="st">"Std. Error"</span>],</span>
+<span id="cb23-30"><a href="#cb23-30" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Pooled OLS (cluster-robust SE)"</span>,     <span class="fu">coef</span>(fit_pooled)[<span class="st">"low_birth_weight"</span>],</span>
+<span id="cb23-31"><a href="#cb23-31" aria-hidden="true" tabindex="-1"></a>                                                                                                             <span class="fu">sqrt</span>(vcov_cluster[<span class="st">"low_birth_weight"</span>, <span class="st">"low_birth_weight"</span>]),</span>
+<span id="cb23-32"><a href="#cb23-32" aria-hidden="true" tabindex="-1"></a>  <span class="st">"GEE (exchangeable)"</span>,                 <span class="fu">coef</span>(gee_bmi_exch)[<span class="st">"low_birth_weight"</span>],</span>
+<span id="cb23-33"><a href="#cb23-33" aria-hidden="true" tabindex="-1"></a>                                                                                                             <span class="fu">summary</span>(gee_bmi_exch)<span class="sc">$</span>coefficients[<span class="st">"low_birth_weight"</span>, <span class="st">"Std.err"</span>]</span>
+<span id="cb23-34"><a href="#cb23-34" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb23-35"><a href="#cb23-35" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(dplyr<span class="sc">::</span><span class="fu">across</span>(<span class="fu">where</span>(is.numeric), \(x) <span class="fu">round</span>(x, <span class="dv">3</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 7 × 3
+  approach                       estimate std_error
+  &lt;chr&gt;                             &lt;dbl&gt;     &lt;dbl&gt;
+1 Wave 1 only                       0.233     0.062
+2 Wave 2 only                       0.247     0.062
+3 Wave 3 only                      -0.032     0.067
+4 Change score (W3 - W1)           -0.306     0.088
+5 Pooled OLS (naïve SE)             0.159     0.037
+6 Pooled OLS (cluster-robust SE)    0.159     0.043
+7 GEE (exchangeable)                0.16      0.043</code></pre>
+</div>
+</div>
+<p>Reading this table: the point estimate of the LBW effect on BMI z-score is close to 0.25 in Waves 1 and 2 (where we simulated it to have an effect) and close to 0 in Wave 3 (where we simulated it to fade). The wave-by-wave approach detects this pattern but loses efficiency. The change-score approach compresses the whole trajectory into one number and misses the wave-2 peak. Pooled OLS averages across waves and gets a value between the three wave-specific estimates — but with catastrophically underestimated standard errors when clustering is ignored. Cluster-robust SEs correct the pooled OLS. GEE improves on cluster-robust pooled OLS by imposing an explicit correlation structure, gaining efficiency.</p>
+</section>
+</section>
+<section id="application-2-overweight-across-three-follow-up-waves" class="level2" data-number="13.7">
+<h2 data-number="13.7" class="anchored" data-anchor-id="application-2-overweight-across-three-follow-up-waves"><span class="header-section-number">13.7</span> Application 2: overweight across three follow-up waves</h2>
+<p>The second analysis models overweight (BMI z-score ≥ 1) as a binary outcome across the three follow-up waves. Because the outcome is common (~15–30% depending on wave), we consider both odds ratios (logit link) and prevalence ratios (log link) and compare.</p>
+<section id="gee-with-logit-link" class="level3" data-number="13.7.1">
+<h3 data-number="13.7.1" class="anchored" data-anchor-id="gee-with-logit-link"><span class="header-section-number">13.7.1</span> GEE with logit link</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>gee_ow_logit <span class="ot">&lt;-</span> geepack<span class="sc">::</span><span class="fu">geeglm</span>(</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  overweight <span class="sc">~</span> <span class="fu">factor</span>(wave) <span class="sc">+</span> low_birth_weight <span class="sc">+</span> mode_of_delivery <span class="sc">+</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>               maternal_edu_baseline <span class="sc">+</span> family_income_baseline <span class="sc">+</span> sex,</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">id      =</span> child_id,</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">data    =</span> df_cohort,</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">family  =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">"logit"</span>),</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">corstr  =</span> <span class="st">"exchangeable"</span></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>gee_ow_logit <span class="sc">|&gt;</span></span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>  gtsummary<span class="sc">::</span><span class="fu">tbl_regression</span>(</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">exponentiate =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">label =</span> <span class="fu">list</span>(</span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>      <span class="st">`</span><span class="at">factor(wave)</span><span class="st">`</span>         <span class="sc">~</span> <span class="st">"Wave (vs. Wave 1)"</span>,</span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>      low_birth_weight       <span class="sc">~</span> <span class="st">"Low birth weight"</span>,</span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>      mode_of_delivery       <span class="sc">~</span> <span class="st">"Mode of delivery (vs. vaginal)"</span>,</span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a>      maternal_edu_baseline  <span class="sc">~</span> <span class="st">"Maternal education (vs. Low)"</span>,</span>
+<span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a>      family_income_baseline <span class="sc">~</span> <span class="st">"Baseline family income"</span>,</span>
+<span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a>      sex                    <span class="sc">~</span> <span class="st">"Sex (vs. male)"</span></span>
+<span id="cb25-20"><a href="#cb25-20" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb25-21"><a href="#cb25-21" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="rncwfmniyy" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#rncwfmniyy table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#rncwfmniyy thead, #rncwfmniyy tbody, #rncwfmniyy tfoot, #rncwfmniyy tr, #rncwfmniyy td, #rncwfmniyy th {
+  border-style: none;
+}
+
+#rncwfmniyy p {
+  margin: 0;
+  padding: 0;
+}
+
+#rncwfmniyy .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#rncwfmniyy .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#rncwfmniyy .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#rncwfmniyy .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#rncwfmniyy .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#rncwfmniyy .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#rncwfmniyy .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#rncwfmniyy .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#rncwfmniyy .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#rncwfmniyy .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#rncwfmniyy .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#rncwfmniyy .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#rncwfmniyy .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#rncwfmniyy .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#rncwfmniyy .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#rncwfmniyy .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#rncwfmniyy .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#rncwfmniyy .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#rncwfmniyy .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#rncwfmniyy .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#rncwfmniyy .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#rncwfmniyy .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#rncwfmniyy .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#rncwfmniyy .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#rncwfmniyy .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#rncwfmniyy .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#rncwfmniyy .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#rncwfmniyy .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#rncwfmniyy .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#rncwfmniyy .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#rncwfmniyy .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#rncwfmniyy .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#rncwfmniyy .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#rncwfmniyy .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#rncwfmniyy .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#rncwfmniyy .gt_left {
+  text-align: left;
+}
+
+#rncwfmniyy .gt_center {
+  text-align: center;
+}
+
+#rncwfmniyy .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#rncwfmniyy .gt_font_normal {
+  font-weight: normal;
+}
+
+#rncwfmniyy .gt_font_bold {
+  font-weight: bold;
+}
+
+#rncwfmniyy .gt_font_italic {
+  font-style: italic;
+}
+
+#rncwfmniyy .gt_super {
+  font-size: 65%;
+}
+
+#rncwfmniyy .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#rncwfmniyy .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#rncwfmniyy .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#rncwfmniyy .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#rncwfmniyy .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#rncwfmniyy .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#rncwfmniyy .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#rncwfmniyy .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#rncwfmniyy div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="gt_col_headings header">
+<th id="label" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col"><strong>Characteristic</strong></th>
+<th id="estimate" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>OR</strong></th>
+<th id="conf.low" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>95% CI</strong></th>
+<th id="p.value" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>p-value</strong></th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Wave (vs. Wave 1)</td>
+<td class="gt_row gt_center" headers="estimate"><br>
+</td>
+<td class="gt_row gt_center" headers="conf.low"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;1</td>
+<td class="gt_row gt_center" headers="estimate">—</td>
+<td class="gt_row gt_center" headers="conf.low">—</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;2</td>
+<td class="gt_row gt_center" headers="estimate">2.30</td>
+<td class="gt_row gt_center" headers="conf.low">1.91, 2.76</td>
+<td class="gt_row gt_center" headers="p.value">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;3</td>
+<td class="gt_row gt_center" headers="estimate">4.69</td>
+<td class="gt_row gt_center" headers="conf.low">3.92, 5.61</td>
+<td class="gt_row gt_center" headers="p.value">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Low birth weight</td>
+<td class="gt_row gt_center" headers="estimate">1.23</td>
+<td class="gt_row gt_center" headers="conf.low">0.98, 1.56</td>
+<td class="gt_row gt_center" headers="p.value">0.078</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">Mode of delivery (vs. vaginal)</td>
+<td class="gt_row gt_center" headers="estimate"><br>
+</td>
+<td class="gt_row gt_center" headers="conf.low"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Vaginal</td>
+<td class="gt_row gt_center" headers="estimate">—</td>
+<td class="gt_row gt_center" headers="conf.low">—</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Cesarean</td>
+<td class="gt_row gt_center" headers="estimate">1.15</td>
+<td class="gt_row gt_center" headers="conf.low">0.98, 1.35</td>
+<td class="gt_row gt_center" headers="p.value">0.078</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Maternal education (vs. Low)</td>
+<td class="gt_row gt_center" headers="estimate"><br>
+</td>
+<td class="gt_row gt_center" headers="conf.low"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Low</td>
+<td class="gt_row gt_center" headers="estimate">—</td>
+<td class="gt_row gt_center" headers="conf.low">—</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Medium</td>
+<td class="gt_row gt_center" headers="estimate">0.94</td>
+<td class="gt_row gt_center" headers="conf.low">0.79, 1.11</td>
+<td class="gt_row gt_center" headers="p.value">0.4</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;High</td>
+<td class="gt_row gt_center" headers="estimate">0.84</td>
+<td class="gt_row gt_center" headers="conf.low">0.66, 1.06</td>
+<td class="gt_row gt_center" headers="p.value">0.14</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Baseline family income</td>
+<td class="gt_row gt_center" headers="estimate">0.76</td>
+<td class="gt_row gt_center" headers="conf.low">0.72, 0.80</td>
+<td class="gt_row gt_center" headers="p.value">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">Sex (vs. male)</td>
+<td class="gt_row gt_center" headers="estimate"><br>
+</td>
+<td class="gt_row gt_center" headers="conf.low"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Male</td>
+<td class="gt_row gt_center" headers="estimate">—</td>
+<td class="gt_row gt_center" headers="conf.low">—</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Female</td>
+<td class="gt_row gt_center" headers="estimate">1.12</td>
+<td class="gt_row gt_center" headers="conf.low">0.96, 1.31</td>
+<td class="gt_row gt_center" headers="p.value">0.14</td>
+</tr>
+</tbody><tfoot>
+<tr class="gt_sourcenotes odd">
+<td colspan="4" class="gt_sourcenote">Abbreviations: CI = Confidence Interval, OR = Odds Ratio</td>
+</tr>
+</tfoot>
+
+</table>
+
+</div>
+</div>
+</div>
+<p>The exponentiated coefficients are <strong>marginal odds ratios</strong>: the multiplicative change in the odds of overweight per unit change in the covariate, averaged over the population and over the follow-up window.</p>
+</section>
+<section id="gee-with-log-link-prevalence-ratios" class="level3" data-number="13.7.2">
+<h3 data-number="13.7.2" class="anchored" data-anchor-id="gee-with-log-link-prevalence-ratios"><span class="header-section-number">13.7.2</span> GEE with log link (prevalence ratios)</h3>
+<p>When the outcome is common, the odds ratio overstates the ratio of probabilities. A GEE with log link on a binomial family returns <strong>prevalence ratios</strong> directly.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># When log-binomial fails to converge, Poisson GEE with robust SEs is the standard</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="co"># workaround (Zou 2004). It returns prevalence ratios equivalent asymptotically to</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="co"># log-binomial, and it always converges.</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>gee_ow_pr <span class="ot">&lt;-</span> geepack<span class="sc">::</span><span class="fu">geeglm</span>(</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>  overweight <span class="sc">~</span> <span class="fu">factor</span>(wave) <span class="sc">+</span> low_birth_weight <span class="sc">+</span> mode_of_delivery <span class="sc">+</span></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>               maternal_edu_baseline <span class="sc">+</span> family_income_baseline <span class="sc">+</span> sex,</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">id      =</span> child_id,</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">data    =</span> df_cohort,</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">family  =</span> <span class="fu">poisson</span>(<span class="at">link =</span> <span class="st">"log"</span>),</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">corstr  =</span> <span class="st">"exchangeable"</span></span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>gee_ow_pr <span class="sc">|&gt;</span></span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>  gtsummary<span class="sc">::</span><span class="fu">tbl_regression</span>(</span>
+<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">exponentiate =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">label =</span> <span class="fu">list</span>(</span>
+<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a>      <span class="st">`</span><span class="at">factor(wave)</span><span class="st">`</span>         <span class="sc">~</span> <span class="st">"Wave (vs. Wave 1)"</span>,</span>
+<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a>      low_birth_weight       <span class="sc">~</span> <span class="st">"Low birth weight"</span>,</span>
+<span id="cb26-20"><a href="#cb26-20" aria-hidden="true" tabindex="-1"></a>      mode_of_delivery       <span class="sc">~</span> <span class="st">"Mode of delivery (vs. vaginal)"</span>,</span>
+<span id="cb26-21"><a href="#cb26-21" aria-hidden="true" tabindex="-1"></a>      maternal_edu_baseline  <span class="sc">~</span> <span class="st">"Maternal education (vs. Low)"</span>,</span>
+<span id="cb26-22"><a href="#cb26-22" aria-hidden="true" tabindex="-1"></a>      family_income_baseline <span class="sc">~</span> <span class="st">"Baseline family income"</span>,</span>
+<span id="cb26-23"><a href="#cb26-23" aria-hidden="true" tabindex="-1"></a>      sex                    <span class="sc">~</span> <span class="st">"Sex (vs. male)"</span></span>
+<span id="cb26-24"><a href="#cb26-24" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb26-25"><a href="#cb26-25" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="acpyjvezln" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#acpyjvezln table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#acpyjvezln thead, #acpyjvezln tbody, #acpyjvezln tfoot, #acpyjvezln tr, #acpyjvezln td, #acpyjvezln th {
+  border-style: none;
+}
+
+#acpyjvezln p {
+  margin: 0;
+  padding: 0;
+}
+
+#acpyjvezln .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#acpyjvezln .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#acpyjvezln .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#acpyjvezln .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#acpyjvezln .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#acpyjvezln .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#acpyjvezln .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#acpyjvezln .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#acpyjvezln .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#acpyjvezln .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#acpyjvezln .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#acpyjvezln .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#acpyjvezln .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#acpyjvezln .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#acpyjvezln .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#acpyjvezln .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#acpyjvezln .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#acpyjvezln .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#acpyjvezln .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#acpyjvezln .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#acpyjvezln .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#acpyjvezln .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#acpyjvezln .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#acpyjvezln .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#acpyjvezln .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#acpyjvezln .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#acpyjvezln .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#acpyjvezln .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#acpyjvezln .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#acpyjvezln .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#acpyjvezln .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#acpyjvezln .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#acpyjvezln .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#acpyjvezln .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#acpyjvezln .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#acpyjvezln .gt_left {
+  text-align: left;
+}
+
+#acpyjvezln .gt_center {
+  text-align: center;
+}
+
+#acpyjvezln .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#acpyjvezln .gt_font_normal {
+  font-weight: normal;
+}
+
+#acpyjvezln .gt_font_bold {
+  font-weight: bold;
+}
+
+#acpyjvezln .gt_font_italic {
+  font-style: italic;
+}
+
+#acpyjvezln .gt_super {
+  font-size: 65%;
+}
+
+#acpyjvezln .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#acpyjvezln .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#acpyjvezln .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#acpyjvezln .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#acpyjvezln .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#acpyjvezln .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#acpyjvezln .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#acpyjvezln .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#acpyjvezln div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="gt_col_headings header">
+<th id="label" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col"><strong>Characteristic</strong></th>
+<th id="estimate" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>IRR</strong></th>
+<th id="conf.low" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>95% CI</strong></th>
+<th id="p.value" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>p-value</strong></th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Wave (vs. Wave 1)</td>
+<td class="gt_row gt_center" headers="estimate"><br>
+</td>
+<td class="gt_row gt_center" headers="conf.low"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;1</td>
+<td class="gt_row gt_center" headers="estimate">—</td>
+<td class="gt_row gt_center" headers="conf.low">—</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;2</td>
+<td class="gt_row gt_center" headers="estimate">1.99</td>
+<td class="gt_row gt_center" headers="conf.low">1.71, 2.32</td>
+<td class="gt_row gt_center" headers="p.value">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;3</td>
+<td class="gt_row gt_center" headers="estimate">3.30</td>
+<td class="gt_row gt_center" headers="conf.low">2.85, 3.81</td>
+<td class="gt_row gt_center" headers="p.value">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Low birth weight</td>
+<td class="gt_row gt_center" headers="estimate">1.16</td>
+<td class="gt_row gt_center" headers="conf.low">0.98, 1.36</td>
+<td class="gt_row gt_center" headers="p.value">0.076</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">Mode of delivery (vs. vaginal)</td>
+<td class="gt_row gt_center" headers="estimate"><br>
+</td>
+<td class="gt_row gt_center" headers="conf.low"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Vaginal</td>
+<td class="gt_row gt_center" headers="estimate">—</td>
+<td class="gt_row gt_center" headers="conf.low">—</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Cesarean</td>
+<td class="gt_row gt_center" headers="estimate">1.11</td>
+<td class="gt_row gt_center" headers="conf.low">0.99, 1.24</td>
+<td class="gt_row gt_center" headers="p.value">0.073</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Maternal education (vs. Low)</td>
+<td class="gt_row gt_center" headers="estimate"><br>
+</td>
+<td class="gt_row gt_center" headers="conf.low"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Low</td>
+<td class="gt_row gt_center" headers="estimate">—</td>
+<td class="gt_row gt_center" headers="conf.low">—</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Medium</td>
+<td class="gt_row gt_center" headers="estimate">0.95</td>
+<td class="gt_row gt_center" headers="conf.low">0.84, 1.07</td>
+<td class="gt_row gt_center" headers="p.value">0.4</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;High</td>
+<td class="gt_row gt_center" headers="estimate">0.88</td>
+<td class="gt_row gt_center" headers="conf.low">0.74, 1.04</td>
+<td class="gt_row gt_center" headers="p.value">0.14</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Baseline family income</td>
+<td class="gt_row gt_center" headers="estimate">0.81</td>
+<td class="gt_row gt_center" headers="conf.low">0.77, 0.84</td>
+<td class="gt_row gt_center" headers="p.value">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">Sex (vs. male)</td>
+<td class="gt_row gt_center" headers="estimate"><br>
+</td>
+<td class="gt_row gt_center" headers="conf.low"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Male</td>
+<td class="gt_row gt_center" headers="estimate">—</td>
+<td class="gt_row gt_center" headers="conf.low">—</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Female</td>
+<td class="gt_row gt_center" headers="estimate">1.08</td>
+<td class="gt_row gt_center" headers="conf.low">0.97, 1.21</td>
+<td class="gt_row gt_center" headers="p.value">0.15</td>
+</tr>
+</tbody><tfoot>
+<tr class="gt_sourcenotes odd">
+<td colspan="4" class="gt_sourcenote">Abbreviations: CI = Confidence Interval, IRR = Incidence Rate Ratio</td>
+</tr>
+</tfoot>
+
+</table>
+
+</div>
+</div>
+</div>
+<p>The prevalence ratios are consistently closer to 1 than the odds ratios. For example, the LBW odds ratio might be 1.5 while the LBW prevalence ratio is 1.3. In manuscripts of birth cohorts, prevalence ratios are usually the more interpretable summary because they translate directly to changes in outcome prevalence. Odds ratios are appropriate when the outcome is rare, or in case-control designs, but should not be presented as approximations of prevalence ratios when the outcome is common.</p>
+</section>
+<section id="comparison-with-alternative-strategies-for-the-binary-outcome" class="level3" data-number="13.7.3">
+<h3 data-number="13.7.3" class="anchored" data-anchor-id="comparison-with-alternative-strategies-for-the-binary-outcome"><span class="header-section-number">13.7.3</span> Comparison with alternative strategies for the binary outcome</h3>
+<p>The same comparison applies. A wave-by-wave logistic regression yields wave-specific ORs but loses efficiency and cannot test effect modification. A change-score analysis is undefined for binary outcomes. A pooled logistic regression ignoring clustering yields the same point estimates as GEE but drastically underestimates the standard errors. Adding cluster-robust standard errors to the pooled logistic gets you back to something close to GEE with independence working correlation — again showing that the marginal choice is between GEE with a non-trivial working correlation (efficient) or logistic regression with cluster-robust standard errors (simpler but less efficient).</p>
+<p>A comparison of <strong>incidence rate ratios (IRRs) from Poisson with robust standard errors</strong> — sometimes used in the birth cohort literature to approximate prevalence ratios — is left as an exercise. The Poisson-with-robust-SE approach is asymptotically equivalent to log-binomial GEE with independence working correlation, and offers computational stability when log-binomial fails to converge.</p>
+</section>
+</section>
+<section id="handling-attrition-and-the-retrospective-wave-2-component" class="level2" data-number="13.8">
+<h2 data-number="13.8" class="anchored" data-anchor-id="handling-attrition-and-the-retrospective-wave-2-component"><span class="header-section-number">13.8</span> Handling attrition and the retrospective wave 2 component</h2>
+<p>Attrition in birth cohorts is typically not MCAR. Children lost to follow-up differ systematically in socioeconomic characteristics from those retained, and the pattern of attrition changes across waves. Two considerations follow.</p>
+<section id="the-retrospective-wave-2-subgroup" class="level3" data-number="13.8.1">
+<h3 data-number="13.8.1" class="anchored" data-anchor-id="the-retrospective-wave-2-subgroup"><span class="header-section-number">13.8.1</span> The retrospective wave 2 subgroup</h3>
+<p>In our simulated cohort, some Wave 2 participants were recovered retrospectively — they were lost between Wave 1 and Wave 2 but re-identified through record linkage. This is a common practice in birth cohorts that have grown beyond their original resources. The retrospective subgroup has some characteristics different from the native follow-up subgroup:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>df_cohort <span class="sc">|&gt;</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(wave <span class="sc">==</span> <span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">group_by</span>(wave2_source) <span class="sc">|&gt;</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">n              =</span> dplyr<span class="sc">::</span><span class="fu">n</span>(),</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">prop_low_edu   =</span> <span class="fu">mean</span>(maternal_edu_baseline <span class="sc">==</span> <span class="st">"Low"</span>),</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_income    =</span> <span class="fu">mean</span>(family_income_baseline),</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_bmi_z     =</span> <span class="fu">mean</span>(bmi_z, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">prop_overweight=</span> <span class="fu">mean</span>(overweight, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups        =</span> <span class="st">"drop"</span></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 6
+  wave2_source      n prop_low_edu mean_income mean_bmi_z prop_overweight
+  &lt;chr&gt;         &lt;int&gt;        &lt;dbl&gt;       &lt;dbl&gt;      &lt;dbl&gt;           &lt;dbl&gt;
+1 Native         1606        0.331        2.74      0.263           0.203
+2 Retrospective   119        0.487        1.63      0.450           0.277</code></pre>
+</div>
+</div>
+<p>If the retrospective and native subgroups have systematically different characteristics — for example, retrospective participants are more socioeconomically disadvantaged — including them in the main GEE analysis without adjustment mixes two populations. A sensitivity analysis restricting to native participants only, and reporting how the coefficients change, is standard practice.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>df_cohort_native <span class="ot">&lt;-</span> df_cohort <span class="sc">|&gt;</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(<span class="fu">is.na</span>(wave2_source) <span class="sc">|</span> wave2_source <span class="sc">==</span> <span class="st">"Native"</span>)</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>gee_bmi_native <span class="ot">&lt;-</span> geepack<span class="sc">::</span><span class="fu">geeglm</span>(</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>  bmi_z <span class="sc">~</span> <span class="fu">factor</span>(wave) <span class="sc">+</span> low_birth_weight <span class="sc">+</span> mode_of_delivery <span class="sc">+</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>          maternal_edu_baseline <span class="sc">+</span> family_income_baseline <span class="sc">+</span> sex,</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">id      =</span> child_id,</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">data    =</span> df_cohort_native,</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">family  =</span> gaussian,</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">corstr  =</span> <span class="st">"exchangeable"</span></span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Compare LBW coefficients from the main and the sensitivity analysis</span></span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(</span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>  tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">analysis =</span> <span class="st">"Main (native + retrospective)"</span>,</span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">estimate =</span> <span class="fu">coef</span>(gee_bmi_exch)[<span class="st">"low_birth_weight"</span>],</span>
+<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">se       =</span> <span class="fu">summary</span>(gee_bmi_exch)<span class="sc">$</span>coefficients[<span class="st">"low_birth_weight"</span>, <span class="st">"Std.err"</span>]</span>
+<span id="cb29-19"><a href="#cb29-19" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb29-20"><a href="#cb29-20" aria-hidden="true" tabindex="-1"></a>  tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb29-21"><a href="#cb29-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">analysis =</span> <span class="st">"Sensitivity (native only)"</span>,</span>
+<span id="cb29-22"><a href="#cb29-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">estimate =</span> <span class="fu">coef</span>(gee_bmi_native)[<span class="st">"low_birth_weight"</span>],</span>
+<span id="cb29-23"><a href="#cb29-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">se       =</span> <span class="fu">summary</span>(gee_bmi_native)<span class="sc">$</span>coefficients[<span class="st">"low_birth_weight"</span>, <span class="st">"Std.err"</span>]</span>
+<span id="cb29-24"><a href="#cb29-24" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb29-25"><a href="#cb29-25" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb29-26"><a href="#cb29-26" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(dplyr<span class="sc">::</span><span class="fu">across</span>(<span class="fu">where</span>(is.numeric), \(x) <span class="fu">round</span>(x, <span class="dv">3</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 3
+  analysis                      estimate    se
+  &lt;chr&gt;                            &lt;dbl&gt; &lt;dbl&gt;
+1 Main (native + retrospective)    0.16  0.043
+2 Sensitivity (native only)        0.161 0.043</code></pre>
+</div>
+</div>
+<p>If the two estimates agree, the inclusion of the retrospective subgroup does not distort the main finding. If they differ, the manuscript must address the discrepancy — either by justifying the inclusion, by reporting only the native subset, or by using inverse probability weighting for the recovery mechanism.</p>
+</section>
+<section id="general-attrition-and-the-mar-assumption" class="level3" data-number="13.8.2">
+<h3 data-number="13.8.2" class="anchored" data-anchor-id="general-attrition-and-the-mar-assumption"><span class="header-section-number">13.8.2</span> General attrition and the MAR assumption</h3>
+<p>More broadly, attrition in birth cohorts is typically MAR: it depends on observed baseline characteristics but not on the unobserved outcome. Under MAR, standard GEE is not consistent for the population-averaged effects, and inverse probability weighting is required. This is treated in the next chapter.</p>
+</section>
+</section>
+<section id="reporting-gee-in-a-birth-cohort-manuscript" class="level2" data-number="13.9">
+<h2 data-number="13.9" class="anchored" data-anchor-id="reporting-gee-in-a-birth-cohort-manuscript"><span class="header-section-number">13.9</span> Reporting GEE in a birth cohort manuscript</h2>
+<p>A GEE analysis in a manuscript should include the following elements. The list below maps to the STROBE checklist for cohort studies, with GEE-specific additions.</p>
+<ul>
+<li><strong>Study design</strong>: birth cohort with n waves at ages x, y, z, ….</li>
+<li><strong>Analytical sample</strong>: the subset of participants included, the reasons for exclusion, and the treatment of the retrospective subgroup if applicable.</li>
+<li><strong>Model specification</strong>: the outcome, the covariates, the family and link function, the working correlation structure, and the choice of cluster.</li>
+<li><strong>Justification of the working correlation</strong>: why exchangeable, or AR(1), or unstructured — grounded in the design (spacing between waves, expected pattern of within-child correlation).</li>
+<li><strong>Software and version</strong>: <code>geepack</code> version, R version.</li>
+<li><strong>Sensitivity analyses</strong>: alternative working correlations, restriction to native follow-up subgroups, exclusion of extreme observations.</li>
+<li><strong>Interpretation</strong>: coefficients as marginal effects, exponentiated when appropriate (OR, PR, IRR), with 95% CI from the sandwich variance.</li>
+<li><strong>Limitations</strong>: the MCAR assumption, potential residual confounding, and the specific vulnerabilities of the cohort (attrition, retrospective components, changes in measurement protocols across waves).</li>
+</ul>
+<p>A well-reported GEE analysis lets a reader reproduce the model call, understand the design decisions, and assess the credibility of the findings. This is what separates a routine longitudinal analysis from one that stands up to methodological scrutiny.</p>
+</section>
+<section id="exercises" class="level2" data-number="13.10">
+<h2 data-number="13.10" class="anchored" data-anchor-id="exercises"><span class="header-section-number">13.10</span> Exercises</h2>
+<ol type="1">
+<li><p>Refit the BMI z-score model using AR(1) working correlation instead of exchangeable. Do the coefficient estimates change? Do the standard errors change? Which correlation structure is more defensible given that the waves are spaced 5, 10, and 12 years apart?</p></li>
+<li><p>Fit a Poisson GEE with robust standard errors for the <code>overweight</code> outcome, and compare the IRRs with the prevalence ratios from the log-binomial GEE. Under what conditions are the two approaches asymptotically equivalent, and why is Poisson-with-robust-SE sometimes preferred?</p></li>
+<li><p>Extend the analysis to include an interaction between <code>low_birth_weight</code> and <code>factor(wave)</code>. Interpret the resulting coefficients: what does the LBW × Wave 2 coefficient mean substantively? How would you present this in a manuscript?</p></li>
+<li><p>Perform the sensitivity analysis in the section on the retrospective wave 2 component using the <code>overweight</code> outcome instead of <code>bmi_z</code>. Do the conclusions from the main and native-only analyses agree for both the odds ratio and the prevalence ratio scales?</p></li>
+<li><p>Simulate a fifth wave at age 45 with additional attrition. Refit the BMI z-score model with the extended cohort. Which working correlation is most appropriate now, and why? How does the estimated LBW effect at Wave 5 compare with earlier waves?</p></li>
+</ol>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Status
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Chapter draft for v1.0.</p>
+</div>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./11-gee.html" class="pagination-link" aria-label="Practical Prerequisites for Fitting GEE">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Practical Prerequisites for Fitting GEE</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./13-workflow.html" class="pagination-link" aria-label="GEE in R: Operational Manual">
+        <span class="nav-page-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">GEE in R: Operational Manual</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

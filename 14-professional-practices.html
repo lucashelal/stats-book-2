@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>14&nbsp; Professional Practices in R Projects: A Training Environment – Epidemiology and Statistical Methods for Observational Studies: Repeated Measure Analysis</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./15-case-studies.html" rel="next">
+<link href="./13-workflow.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./14-professional-practices.html">Part VI — Practice and Case Studies</a></li><li class="breadcrumb-item"><a href="./14-professional-practices.html"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Professional Practices in R Projects: A Training Environment</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Epidemiology and Statistical Methods for Observational Studies: Repeated Measure Analysis</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part I — Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-epidemiology.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction to Epidemiology</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-probability-descriptive.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction to Statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Inferential Statistics</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part II — Causality and Causal Inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-causality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Causality and Causal Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-dags-covariate-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Causal Inference and Directed Acyclic Graphs</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part III — Study Designs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-designs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Epidemiological Designs I: Cross-Sectional and Cohort Studies</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part IV — From Linear Models to GLMs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-linear-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Linear Models and the Violation of Independence</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-glm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Generalized Linear Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-glmm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Generalized Linear Mixed Models</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part V — The GEE Model</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-correlation-structures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Working Correlation Matrices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-gee.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Practical Prerequisites for Fitting GEE</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-gee-applied.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Applying GEE to Birth Cohort Studies</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-workflow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">GEE in R: Operational Manual</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part VI — Practice and Case Studies</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-professional-practices.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Professional Practices in R Projects: A Training Environment</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-case-studies.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Case Study: End-to-End Analysis of a Four-Wave Birth Cohort</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part VII — Closing Thoughts</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-closing-thoughts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Closing Thoughts</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#professional-practices-in-r-projects-a-training-environment" id="toc-professional-practices-in-r-projects-a-training-environment" class="nav-link active" data-scroll-target="#professional-practices-in-r-projects-a-training-environment"><span class="header-section-number">15</span> Professional Practices in R Projects: A Training Environment</a>
+  <ul class="collapse">
+  <li><a href="#setting-up-your-working-environment" id="toc-setting-up-your-working-environment" class="nav-link" data-scroll-target="#setting-up-your-working-environment"><span class="header-section-number">15.1</span> Setting up your working environment</a>
+  <ul class="collapse">
+  <li><a href="#installing-r-and-rstudio" id="toc-installing-r-and-rstudio" class="nav-link" data-scroll-target="#installing-r-and-rstudio"><span class="header-section-number">15.1.1</span> Installing R and RStudio</a></li>
+  <li><a href="#creating-a-project-with-here" id="toc-creating-a-project-with-here" class="nav-link" data-scroll-target="#creating-a-project-with-here"><span class="header-section-number">15.1.2</span> Creating a project with here()</a></li>
+  <li><a href="#the-folder-structure-convention" id="toc-the-folder-structure-convention" class="nav-link" data-scroll-target="#the-folder-structure-convention"><span class="header-section-number">15.1.3</span> The folder structure convention</a></li>
+  <li><a href="#initializing-renv" id="toc-initializing-renv" class="nav-link" data-scroll-target="#initializing-renv"><span class="header-section-number">15.1.4</span> Initializing renv</a></li>
+  </ul></li>
+  <li><a href="#version-control-and-github" id="toc-version-control-and-github" class="nav-link" data-scroll-target="#version-control-and-github"><span class="header-section-number">15.2</span> Version control and GitHub</a>
+  <ul class="collapse">
+  <li><a href="#creating-a-github-account" id="toc-creating-a-github-account" class="nav-link" data-scroll-target="#creating-a-github-account"><span class="header-section-number">15.2.1</span> Creating a GitHub account</a></li>
+  <li><a href="#installing-git-locally" id="toc-installing-git-locally" class="nav-link" data-scroll-target="#installing-git-locally"><span class="header-section-number">15.2.2</span> Installing Git locally</a></li>
+  <li><a href="#configuring-git" id="toc-configuring-git" class="nav-link" data-scroll-target="#configuring-git"><span class="header-section-number">15.2.3</span> Configuring Git</a></li>
+  <li><a href="#creating-an-ssh-key-for-github-authentication" id="toc-creating-an-ssh-key-for-github-authentication" class="nav-link" data-scroll-target="#creating-an-ssh-key-for-github-authentication"><span class="header-section-number">15.2.4</span> Creating an SSH key for GitHub authentication</a></li>
+  <li><a href="#adding-the-ssh-key-to-github" id="toc-adding-the-ssh-key-to-github" class="nav-link" data-scroll-target="#adding-the-ssh-key-to-github"><span class="header-section-number">15.2.5</span> Adding the SSH key to GitHub</a></li>
+  <li><a href="#creating-your-first-repository" id="toc-creating-your-first-repository" class="nav-link" data-scroll-target="#creating-your-first-repository"><span class="header-section-number">15.2.6</span> Creating your first repository</a></li>
+  <li><a href="#readme.md-conventions" id="toc-readme.md-conventions" class="nav-link" data-scroll-target="#readme.md-conventions"><span class="header-section-number">15.2.7</span> README.md conventions</a></li>
+  <li><a href="#commit-messages" id="toc-commit-messages" class="nav-link" data-scroll-target="#commit-messages"><span class="header-section-number">15.2.8</span> Commit messages</a></li>
+  </ul></li>
+  <li><a href="#the-.gitignore-file" id="toc-the-.gitignore-file" class="nav-link" data-scroll-target="#the-.gitignore-file"><span class="header-section-number">15.3</span> The .gitignore file</a></li>
+  <li><a href="#data-anonymization" id="toc-data-anonymization" class="nav-link" data-scroll-target="#data-anonymization"><span class="header-section-number">15.4</span> Data anonymization</a>
+  <ul class="collapse">
+  <li><a href="#the-anonymization-pipeline" id="toc-the-anonymization-pipeline" class="nav-link" data-scroll-target="#the-anonymization-pipeline"><span class="header-section-number">15.4.1</span> The anonymization pipeline</a></li>
+  <li><a href="#the-training-dataset" id="toc-the-training-dataset" class="nav-link" data-scroll-target="#the-training-dataset"><span class="header-section-number">15.4.2</span> The training dataset</a></li>
+  <li><a href="#removing-direct-identifiers" id="toc-removing-direct-identifiers" class="nav-link" data-scroll-target="#removing-direct-identifiers"><span class="header-section-number">15.4.3</span> Removing direct identifiers</a></li>
+  <li><a href="#hashing-an-identifier" id="toc-hashing-an-identifier" class="nav-link" data-scroll-target="#hashing-an-identifier"><span class="header-section-number">15.4.4</span> Hashing an identifier</a></li>
+  <li><a href="#saving-the-anonymized-file-separately" id="toc-saving-the-anonymized-file-separately" class="nav-link" data-scroll-target="#saving-the-anonymized-file-separately"><span class="header-section-number">15.4.5</span> Saving the anonymized file separately</a></li>
+  </ul></li>
+  <li><a href="#data-integrity-checksums" id="toc-data-integrity-checksums" class="nav-link" data-scroll-target="#data-integrity-checksums"><span class="header-section-number">15.5</span> Data integrity: checksums</a>
+  <ul class="collapse">
+  <li><a href="#generating-a-sha-256-checksum" id="toc-generating-a-sha-256-checksum" class="nav-link" data-scroll-target="#generating-a-sha-256-checksum"><span class="header-section-number">15.5.1</span> Generating a SHA-256 checksum</a></li>
+  <li><a href="#the-checksum-manifest-file" id="toc-the-checksum-manifest-file" class="nav-link" data-scroll-target="#the-checksum-manifest-file"><span class="header-section-number">15.5.2</span> The checksum manifest file</a></li>
+  </ul></li>
+  <li><a href="#documentation-and-coding-conventions" id="toc-documentation-and-coding-conventions" class="nav-link" data-scroll-target="#documentation-and-coding-conventions"><span class="header-section-number">15.6</span> Documentation and coding conventions</a>
+  <ul class="collapse">
+  <li><a href="#script-header-conventions" id="toc-script-header-conventions" class="nav-link" data-scroll-target="#script-header-conventions"><span class="header-section-number">15.6.1</span> Script header conventions</a></li>
+  <li><a href="#inline-comments" id="toc-inline-comments" class="nav-link" data-scroll-target="#inline-comments"><span class="header-section-number">15.6.2</span> Inline comments</a></li>
+  <li><a href="#naming-conventions" id="toc-naming-conventions" class="nav-link" data-scroll-target="#naming-conventions"><span class="header-section-number">15.6.3</span> Naming conventions</a></li>
+  <li><a href="#one-script-one-purpose" id="toc-one-script-one-purpose" class="nav-link" data-scroll-target="#one-script-one-purpose"><span class="header-section-number">15.6.4</span> One script, one purpose</a></li>
+  </ul></li>
+  <li><a href="#modular-script-organization" id="toc-modular-script-organization" class="nav-link" data-scroll-target="#modular-script-organization"><span class="header-section-number">15.7</span> Modular script organization</a>
+  <ul class="collapse">
+  <li><a href="#numbered-scripts-and-execution-order" id="toc-numbered-scripts-and-execution-order" class="nav-link" data-scroll-target="#numbered-scripts-and-execution-order"><span class="header-section-number">15.7.1</span> Numbered scripts and execution order</a></li>
+  <li><a href="#shared-utilities-and-constants" id="toc-shared-utilities-and-constants" class="nav-link" data-scroll-target="#shared-utilities-and-constants"><span class="header-section-number">15.7.2</span> Shared utilities and constants</a></li>
+  <li><a href="#the-master-script" id="toc-the-master-script" class="nav-link" data-scroll-target="#the-master-script"><span class="header-section-number">15.7.3</span> The master script</a></li>
+  </ul></li>
+  <li><a href="#reproducible-reporting-with-quarto" id="toc-reproducible-reporting-with-quarto" class="nav-link" data-scroll-target="#reproducible-reporting-with-quarto"><span class="header-section-number">15.8</span> Reproducible reporting with Quarto</a>
+  <ul class="collapse">
+  <li><a href="#a-minimal-quarto-document" id="toc-a-minimal-quarto-document" class="nav-link" data-scroll-target="#a-minimal-quarto-document"><span class="header-section-number">15.8.1</span> A minimal Quarto document</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#session-information" id="toc-session-information" class="nav-link" data-scroll-target="#session-information"><span class="header-section-number">16</span> Session information</a>
+  <ul class="collapse">
+  <li><a href="#parameterized-reports" id="toc-parameterized-reports" class="nav-link" data-scroll-target="#parameterized-reports"><span class="header-section-number">16.0.1</span> Parameterized reports</a></li>
+  <li><a href="#challenges" id="toc-challenges" class="nav-link" data-scroll-target="#challenges"><span class="header-section-number">16.1</span> Challenges</a>
+  <ul class="collapse">
+  <li><a href="#challenge-1-initialize-the-project-structure" id="toc-challenge-1-initialize-the-project-structure" class="nav-link" data-scroll-target="#challenge-1-initialize-the-project-structure"><span class="header-section-number">16.1.1</span> Challenge 1: initialize the project structure</a></li>
+  <li><a href="#challenge-2-reshape-wide-to-long" id="toc-challenge-2-reshape-wide-to-long" class="nav-link" data-scroll-target="#challenge-2-reshape-wide-to-long"><span class="header-section-number">16.1.2</span> Challenge 2: reshape wide to long</a></li>
+  <li><a href="#challenge-3-anonymize-the-sensitive-columns" id="toc-challenge-3-anonymize-the-sensitive-columns" class="nav-link" data-scroll-target="#challenge-3-anonymize-the-sensitive-columns"><span class="header-section-number">16.1.3</span> Challenge 3: anonymize the sensitive columns</a></li>
+  <li><a href="#challenge-4-generate-checksums-for-the-raw-and-anonymized-files" id="toc-challenge-4-generate-checksums-for-the-raw-and-anonymized-files" class="nav-link" data-scroll-target="#challenge-4-generate-checksums-for-the-raw-and-anonymized-files"><span class="header-section-number">16.1.4</span> Challenge 4: generate checksums for the raw and anonymized files</a></li>
+  <li><a href="#challenge-5-write-a-script-with-a-professional-header" id="toc-challenge-5-write-a-script-with-a-professional-header" class="nav-link" data-scroll-target="#challenge-5-write-a-script-with-a-professional-header"><span class="header-section-number">16.1.5</span> Challenge 5: write a script with a professional header</a></li>
+  <li><a href="#challenge-6-create-a-quarto-report" id="toc-challenge-6-create-a-quarto-report" class="nav-link" data-scroll-target="#challenge-6-create-a-quarto-report"><span class="header-section-number">16.1.6</span> Challenge 6: create a Quarto report</a></li>
+  <li><a href="#challenge-7-initialize-git-and-make-your-first-three-commits" id="toc-challenge-7-initialize-git-and-make-your-first-three-commits" class="nav-link" data-scroll-target="#challenge-7-initialize-git-and-make-your-first-three-commits"><span class="header-section-number">16.1.7</span> Challenge 7: initialize git and make your first three commits</a></li>
+  <li><a href="#challenge-8-push-to-github" id="toc-challenge-8-push-to-github" class="nav-link" data-scroll-target="#challenge-8-push-to-github"><span class="header-section-number">16.1.8</span> Challenge 8: push to GitHub</a></li>
+  <li><a href="#challenge-9-verify-anonymization-before-pushing" id="toc-challenge-9-verify-anonymization-before-pushing" class="nav-link" data-scroll-target="#challenge-9-verify-anonymization-before-pushing"><span class="header-section-number">16.1.9</span> Challenge 9: verify anonymization before pushing</a></li>
+  <li><a href="#challenge-10-complete-run_all-and-verify-reproducibility" id="toc-challenge-10-complete-run_all-and-verify-reproducibility" class="nav-link" data-scroll-target="#challenge-10-complete-run_all-and-verify-reproducibility"><span class="header-section-number">16.1.10</span> Challenge 10: complete run_all and verify reproducibility</a></li>
+  </ul></li>
+  <li><a href="#where-to-go-from-here" id="toc-where-to-go-from-here" class="nav-link" data-scroll-target="#where-to-go-from-here"><span class="header-section-number">16.2</span> Where to go from here</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./14-professional-practices.html">Part VI — Practice and Case Studies</a></li><li class="breadcrumb-item"><a href="./14-professional-practices.html"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Professional Practices in R Projects: A Training Environment</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Professional Practices in R Projects: A Training Environment</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="professional-practices-in-r-projects-a-training-environment" class="level1" data-number="15">
+<h1 data-number="15"><span class="header-section-number">15</span> Professional Practices in R Projects: A Training Environment</h1>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of this chapter, you will be able to:</p>
+<ul>
+<li>Set up an R project with a clean folder structure, package management via <code>renv</code>, and platform-independent path handling.</li>
+<li>Create and configure a GitHub account and connect it to your local machine via SSH keys.</li>
+<li>Use <code>.gitignore</code> correctly to keep raw data, credentials, and build artifacts out of version control.</li>
+<li>Anonymize a dataset by removing direct identifiers and hashing quasi-identifiers.</li>
+<li>Generate SHA-256 checksums to verify data integrity across transfers and after anonymization.</li>
+<li>Write scripts that follow professional documentation conventions (headers, comments, modularity).</li>
+<li>Organize a project as a sequence of numbered scripts orchestrated by a master runner.</li>
+<li>Produce reproducible reports with Quarto that embed session information.</li>
+<li>Complete a set of workflow challenges on a small training dataset.</li>
+</ul>
+</div>
+</div>
+<p>This chapter is not about statistical analysis. It is about the professional infrastructure that surrounds analysis — the folder structures, the version control, the documentation, the security of sensitive data, and the practices that separate reproducible research from throwaway scripts. Every analytical technique in this book is only as valuable as the pipeline that generates and preserves its results.</p>
+<p>The chapter covers both <strong>Windows</strong> and <strong>macOS</strong>. Sections that depend on the operating system are split into <code>On Windows</code> and <code>On macOS</code> subsections. Sections that are platform-independent (R code, <code>.gitignore</code> files, script conventions, checksums via R packages) apply to both systems without distinction. Linux users can generally follow the macOS trail with minor variations in package installation commands.</p>
+<p>A small training dataset is provided at the end of this chapter. Every challenge in the last section is applied to it. The challenges are about workflow, not about substantive analysis — they train you to organize a project professionally. Deep analytical challenges come in the next chapter, applied to a full birth cohort dataset.</p>
+<section id="setting-up-your-working-environment" class="level2" data-number="15.1">
+<h2 data-number="15.1" class="anchored" data-anchor-id="setting-up-your-working-environment"><span class="header-section-number">15.1</span> Setting up your working environment</h2>
+<section id="installing-r-and-rstudio" class="level3" data-number="15.1.1">
+<h3 data-number="15.1.1" class="anchored" data-anchor-id="installing-r-and-rstudio"><span class="header-section-number">15.1.1</span> Installing R and RStudio</h3>
+<p>Before anything else, you need R and RStudio Desktop installed.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">On Windows</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">On macOS</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<ol type="1">
+<li>Download R from the CRAN mirror: <a href="https://cran.r-project.org/bin/windows/base/" class="uri">https://cran.r-project.org/bin/windows/base/</a></li>
+<li>Run the installer and accept the defaults. R installs to <code>C:\Program Files\R\R-x.y.z\</code>.</li>
+<li>Download RStudio Desktop from <a href="https://posit.co/download/rstudio-desktop/" class="uri">https://posit.co/download/rstudio-desktop/</a></li>
+<li>Run the installer and accept the defaults.</li>
+<li>Open RStudio. It should detect R automatically.</li>
+</ol>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<ol type="1">
+<li>Download R from the CRAN mirror: <a href="https://cran.r-project.org/bin/macosx/" class="uri">https://cran.r-project.org/bin/macosx/</a>
+<ul>
+<li>Choose the <code>.pkg</code> matching your chip (Apple Silicon for M1/M2/M3/M4, Intel for older Macs).</li>
+</ul></li>
+<li>Run the installer.</li>
+<li>Download RStudio Desktop from <a href="https://posit.co/download/rstudio-desktop/" class="uri">https://posit.co/download/rstudio-desktop/</a>.</li>
+<li>Drag RStudio to your Applications folder.</li>
+<li>Open RStudio. Grant it access to files if prompted.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="creating-a-project-with-here" class="level3" data-number="15.1.2">
+<h3 data-number="15.1.2" class="anchored" data-anchor-id="creating-a-project-with-here"><span class="header-section-number">15.1.2</span> Creating a project with here()</h3>
+<p>An RStudio Project is a folder with a <code>.Rproj</code> file at the root. When you open a project, RStudio sets the working directory to that folder, so all relative paths inside your scripts refer to the project root regardless of where the user is on their filesystem.</p>
+<p>Create a new project through <code>File &gt; New Project &gt; New Directory &gt; New Project</code>. Choose a name and a location. RStudio creates the folder and the <code>.Rproj</code> file.</p>
+<p>Inside your R code, always use the <code>here</code> package to build paths:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Instead of hardcoded paths like this (breaks on other computers):</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># read.csv("C:/Users/name/projects/case_study/data/raw.csv")   # Windows-only</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># read.csv("/Users/name/projects/case_study/data/raw.csv")     # macOS-only</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Use here() which resolves relative to the project root:</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">read.csv</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"data"</span>, <span class="st">"raw.csv"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>This is the single most important habit to develop early: <strong>never hardcode absolute paths</strong>. <code>here::here()</code> works identically on Windows and macOS.</p>
+</section>
+<section id="the-folder-structure-convention" class="level3" data-number="15.1.3">
+<h3 data-number="15.1.3" class="anchored" data-anchor-id="the-folder-structure-convention"><span class="header-section-number">15.1.3</span> The folder structure convention</h3>
+<p>A standard folder structure for an R analysis project:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">your_project/</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> your_project.Rproj      <span class="op">&lt;</span>- created by RStudio</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> README.md               <span class="op">&lt;</span>- explains the project</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> .gitignore              <span class="op">&lt;</span>- excludes files from version control</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> data/</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ex">│</span>   ├── raw/                <span class="op">&lt;</span>- original data, read-only</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="ex">│</span>   └── processed/          <span class="op">&lt;</span>- data after cleaning</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> scripts/</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="ex">│</span>   ├── 00_setup.R          <span class="op">&lt;</span>- packages and constants</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="ex">│</span>   ├── 01_prepare.R</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="ex">│</span>   ├── 02_analyze.R</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="ex">│</span>   └── 99_run_all.R        <span class="op">&lt;</span>- runs all scripts in order</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> output/</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="ex">│</span>   ├── tables/</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="ex">│</span>   ├── figures/</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="ex">│</span>   └── reports/</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> docs/                   <span class="op">&lt;</span>- documentation, methodology notes</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="ex">└──</span> renv/                   <span class="op">&lt;</span>- package snapshot <span class="er">(</span><span class="ex">created</span> by renv<span class="kw">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Create these folders manually or with R:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">dir_create</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"data"</span>, <span class="st">"raw"</span>))</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">dir_create</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"data"</span>, <span class="st">"processed"</span>))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">dir_create</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"scripts"</span>))</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">dir_create</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"output"</span>, <span class="st">"tables"</span>))</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">dir_create</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"output"</span>, <span class="st">"figures"</span>))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">dir_create</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"output"</span>, <span class="st">"reports"</span>))</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">dir_create</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"docs"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>fs::dir_create()</code> handles path separators correctly on both Windows and macOS.</p>
+</section>
+<section id="initializing-renv" class="level3" data-number="15.1.4">
+<h3 data-number="15.1.4" class="anchored" data-anchor-id="initializing-renv"><span class="header-section-number">15.1.4</span> Initializing renv</h3>
+<p><code>renv</code> snapshots the exact versions of every R package your project uses, so that anyone (including your future self) can reconstruct the environment.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Install renv if you don't have it</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"renv"</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Initialize renv in your project</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">init</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>This creates a <code>renv/</code> folder and a <code>renv.lock</code> file at the project root. As you install packages during your work, <code>renv</code> records their versions. When you (or someone else) opens the project on another machine, <code>renv::restore()</code> reinstalls exactly those versions.</p>
+<p>Two key <code>renv</code> commands:</p>
+<ul>
+<li><code>renv::snapshot()</code> — save the current package versions to <code>renv.lock</code>.</li>
+<li><code>renv::restore()</code> — reinstall all packages listed in <code>renv.lock</code>.</li>
+</ul>
+<p>Run <code>renv::snapshot()</code> whenever you finish a coherent piece of work.</p>
+</section>
+</section>
+<section id="version-control-and-github" class="level2" data-number="15.2">
+<h2 data-number="15.2" class="anchored" data-anchor-id="version-control-and-github"><span class="header-section-number">15.2</span> Version control and GitHub</h2>
+<p>Version control lets you save “snapshots” of your project at any point, revert to any earlier snapshot, and share your work with collaborators. GitHub is a hosting service that stores those snapshots online and enables collaboration.</p>
+<section id="creating-a-github-account" class="level3" data-number="15.2.1">
+<h3 data-number="15.2.1" class="anchored" data-anchor-id="creating-a-github-account"><span class="header-section-number">15.2.1</span> Creating a GitHub account</h3>
+<ol type="1">
+<li>Go to <a href="https://github.com" class="uri">https://github.com</a>.</li>
+<li>Click <strong>Sign up</strong>.</li>
+<li>Provide an email address, a username, and a password. The username will appear in the URL of every repository you create (<code>github.com/yourusername/repo_name</code>), so choose something professional.</li>
+<li>Verify your email address.</li>
+<li>Choose the free plan for now.</li>
+</ol>
+</section>
+<section id="installing-git-locally" class="level3" data-number="15.2.2">
+<h3 data-number="15.2.2" class="anchored" data-anchor-id="installing-git-locally"><span class="header-section-number">15.2.2</span> Installing Git locally</h3>
+<p>Git is the software that runs on your machine. GitHub is the service that stores repositories in the cloud. You need both.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">On Windows</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">On macOS</a></li></ul>
+<div class="tab-content">
+<div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
+<ol type="1">
+<li>Download Git for Windows from <a href="https://git-scm.com/download/win" class="uri">https://git-scm.com/download/win</a>.</li>
+<li>Run the installer. Accept the defaults on most screens. Two decisions that matter:
+<ul>
+<li>When asked about the default editor, choose whichever you know (nano or VS Code are simplest).</li>
+<li>When asked about “Git Bash Here”, accept it — Git Bash is a Unix-style terminal that will be useful.</li>
+</ul></li>
+<li>After installation, open <strong>Git Bash</strong> (search “Git Bash” in the Start menu). This is your terminal for Git commands.</li>
+</ol>
+</div>
+<div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
+<p>Git is usually available via Xcode Command Line Tools. Open Terminal (from Applications &gt; Utilities) and run:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> <span class="at">--version</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>If Git is not installed, macOS will prompt you to install the Command Line Tools. Accept.</p>
+<p>Alternatively, install via Homebrew (recommended for keeping Git up to date):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">brew</span> install git</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>If you do not have Homebrew, install it from <a href="https://brew.sh" class="uri">https://brew.sh</a>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="configuring-git" class="level3" data-number="15.2.3">
+<h3 data-number="15.2.3" class="anchored" data-anchor-id="configuring-git"><span class="header-section-number">15.2.3</span> Configuring Git</h3>
+<p>After installation, tell Git your name and email — these appear in every commit you make. Two ways to do this:</p>
+<p><strong>Using R (agnostic to operating system, recommended):</strong></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># usethis makes many git operations easier from within R</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"usethis"</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>usethis<span class="sc">::</span><span class="fu">use_git_config</span>(</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">user.name  =</span> <span class="st">"Your Full Name"</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">user.email =</span> <span class="st">"your.email@example.com"</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>Using the terminal:</strong></p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">On Windows</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">On macOS</a></li></ul>
+<div class="tab-content">
+<div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
+<p>Open Git Bash and type:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> config <span class="at">--global</span> user.name <span class="st">"Your Full Name"</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> config <span class="at">--global</span> user.email <span class="st">"your.email@example.com"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
+<p>Open Terminal and type:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> config <span class="at">--global</span> user.name <span class="st">"Your Full Name"</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> config <span class="at">--global</span> user.email <span class="st">"your.email@example.com"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+<p>The email should match the one you used to register on GitHub, so that your commits are attributed to your GitHub profile.</p>
+</section>
+<section id="creating-an-ssh-key-for-github-authentication" class="level3" data-number="15.2.4">
+<h3 data-number="15.2.4" class="anchored" data-anchor-id="creating-an-ssh-key-for-github-authentication"><span class="header-section-number">15.2.4</span> Creating an SSH key for GitHub authentication</h3>
+<p>GitHub authentication uses SSH keys — a pair of cryptographic files (public and private) that prove your identity without a password.</p>
+<p><strong>Using R (recommended):</strong></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"credentials"</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Generate a new SSH key pair</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>credentials<span class="sc">::</span><span class="fu">ssh_keygen</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>credentials::ssh_keygen()</code> creates the key files in the standard location for your operating system and prints the public key to the console.</p>
+<p><strong>Using the terminal:</strong></p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-4-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-1" role="tab" aria-controls="tabset-4-1" aria-selected="true" href="">On Windows</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-4-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-2" role="tab" aria-controls="tabset-4-2" aria-selected="false" href="">On macOS</a></li></ul>
+<div class="tab-content">
+<div id="tabset-4-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-4-1-tab">
+<p>In Git Bash:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh-keygen</span> <span class="at">-t</span> ed25519 <span class="at">-C</span> <span class="st">"your.email@example.com"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Press Enter to accept the default file location (<code>~/.ssh/id_ed25519</code>). Optionally enter a passphrase.</p>
+<p>Copy the public key to the clipboard:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">clip</span> <span class="op">&lt;</span> ~/.ssh/id_ed25519.pub</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
+<p>In Terminal:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh-keygen</span> <span class="at">-t</span> ed25519 <span class="at">-C</span> <span class="st">"your.email@example.com"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Press Enter to accept the default file location. Optionally enter a passphrase.</p>
+<p>Copy the public key to the clipboard:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pbcopy</span> <span class="op">&lt;</span> ~/.ssh/id_ed25519.pub</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="adding-the-ssh-key-to-github" class="level3" data-number="15.2.5">
+<h3 data-number="15.2.5" class="anchored" data-anchor-id="adding-the-ssh-key-to-github"><span class="header-section-number">15.2.5</span> Adding the SSH key to GitHub</h3>
+<ol type="1">
+<li>Go to <a href="https://github.com/settings/keys" class="uri">https://github.com/settings/keys</a> (or click your avatar, <code>Settings</code>, then <code>SSH and GPG keys</code> in the left menu).</li>
+<li>Click <strong>New SSH key</strong>.</li>
+<li>Give the key a title (e.g., “Personal laptop”).</li>
+<li>Paste the public key from your clipboard into the “Key” box.</li>
+<li>Click <strong>Add SSH key</strong>.</li>
+</ol>
+<p>Test the connection. In your terminal (Git Bash on Windows, Terminal on macOS):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-T</span> git@github.com</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>You should see a message like <code>Hi username! You've successfully authenticated</code>.</p>
+</section>
+<section id="creating-your-first-repository" class="level3" data-number="15.2.6">
+<h3 data-number="15.2.6" class="anchored" data-anchor-id="creating-your-first-repository"><span class="header-section-number">15.2.6</span> Creating your first repository</h3>
+<p>Two paths: create the repository on GitHub first and clone it locally, or create it locally and push to GitHub.</p>
+<p><strong>From R (recommended):</strong></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># If you are inside an existing RStudio project</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>usethis<span class="sc">::</span><span class="fu">use_git</span>()      <span class="co"># initialize git in the project</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>usethis<span class="sc">::</span><span class="fu">use_github</span>()   <span class="co"># create a repo on GitHub and connect it</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>usethis::use_github()</code> requires a GitHub personal access token (PAT) — a separate credential for API access. Follow the prompts to generate one and store it. It only needs to be done once.</p>
+<p><strong>From the terminal:</strong></p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-5-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-1" role="tab" aria-controls="tabset-5-1" aria-selected="true" href="">On Windows (Git Bash)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-2" role="tab" aria-controls="tabset-5-2" aria-selected="false" href="">On macOS (Terminal)</a></li></ul>
+<div class="tab-content">
+<div id="tabset-5-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-5-1-tab">
+<p>Navigate to your project folder:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /c/Users/YourName/projects/case_study</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Initialize git, add all files, commit:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> init</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Initial commit"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Create the repository on GitHub via the web interface. Then link the local repo to the remote:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> remote add origin git@github.com:YourUsername/case_study.git</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> branch <span class="at">-M</span> main</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> push <span class="at">-u</span> origin main</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
+<p>Navigate to your project folder:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/projects/case_study</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Initialize git, add all files, commit:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> init</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Initial commit"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Create the repository on GitHub via the web interface. Then link the local repo to the remote:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> remote add origin git@github.com:YourUsername/case_study.git</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> branch <span class="at">-M</span> main</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> push <span class="at">-u</span> origin main</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="readme.md-conventions" class="level3" data-number="15.2.7">
+<h3 data-number="15.2.7" class="anchored" data-anchor-id="readme.md-conventions"><span class="header-section-number">15.2.7</span> README.md conventions</h3>
+<p>Every repository should have a <code>README.md</code> at the root that explains what the project is. A minimal template:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Project name</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="ex">Brief</span> description of what this project does.</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="co">## Structure</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="ex">-</span> <span class="kw">`</span><span class="ex">data/</span><span class="kw">`</span> — raw and processed data <span class="er">(</span><span class="ex">not</span> tracked<span class="kw">)</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a><span class="ex">-</span> <span class="kw">`</span><span class="ex">scripts/</span><span class="kw">`</span> — analysis scripts, numbered by execution order</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a><span class="ex">-</span> <span class="kw">`</span><span class="ex">output/</span><span class="kw">`</span> — generated tables, figures, and reports</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a><span class="co">## How to reproduce</span></span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a><span class="ex">1.</span> Clone this repository.</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a><span class="ex">2.</span> Open the <span class="kw">`</span><span class="ex">.Rproj</span><span class="kw">`</span> file in RStudio.</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a><span class="ex">3.</span> Run <span class="kw">`</span><span class="fu">renv::restore()</span><span class="kw">`</span> to install package versions.</span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a><span class="ex">4.</span> Source <span class="kw">`</span><span class="ex">scripts/99_run_all.R</span><span class="kw">`</span> to reproduce all outputs.</span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a><span class="co">## Contact</span></span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a><span class="ex">Your</span> Name <span class="op">&lt;</span>your.email@example.com<span class="op">&gt;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="commit-messages" class="level3" data-number="15.2.8">
+<h3 data-number="15.2.8" class="anchored" data-anchor-id="commit-messages"><span class="header-section-number">15.2.8</span> Commit messages</h3>
+<p>A good commit message is short (under 50 characters) in its first line and explains the <em>why</em>, not just the <em>what</em>, in an optional body.</p>
+<p>Good:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="ex">commit:</span> Add attrition analysis for wave 2 dropouts</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="ex">commit:</span> Fix miscoded family income at wave 3</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="ex">commit:</span> Refactor imputation script into modular functions</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Bad:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">commit:</span> update</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="ex">commit:</span> fix bug</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="ex">commit:</span> changes</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Every commit should represent a coherent unit of work. Do not batch unrelated changes into a single commit.</p>
+</section>
+</section>
+<section id="the-.gitignore-file" class="level2" data-number="15.3">
+<h2 data-number="15.3" class="anchored" data-anchor-id="the-.gitignore-file"><span class="header-section-number">15.3</span> The .gitignore file</h2>
+<p><code>.gitignore</code> tells Git which files and folders to ignore. Anything listed here is invisible to Git and cannot be committed.</p>
+<p>The three categories that must always be ignored:</p>
+<ul>
+<li><strong>Data files</strong>: never commit patient data, even anonymized. Ethics and privacy regulations forbid it in most cases.</li>
+<li><strong>Credentials</strong>: passwords, API keys, tokens, <code>.env</code> files.</li>
+<li><strong>Build artifacts</strong>: files generated by your scripts that can be recreated from source (compiled reports, cached objects, R history).</li>
+</ul>
+<p>Create a <code>.gitignore</code> file at the project root with the following content:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># R history and session files</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="ex">.Rhistory</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="ex">.Rapp.history</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="ex">.Rproj.user/</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="ex">.Ruserdata</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="ex">.RData</span></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Data — never commit</span></span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a><span class="ex">data/raw/*</span></span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a><span class="ex">data/processed/*</span></span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a><span class="ex">!data/raw/.gitkeep</span></span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a><span class="ex">!data/processed/.gitkeep</span></span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a><span class="co"># renv library — only lockfile is versioned</span></span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a><span class="ex">renv/library/</span></span>
+<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a><span class="ex">renv/local/</span></span>
+<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a><span class="ex">renv/cellar/</span></span>
+<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a><span class="ex">renv/lock/</span></span>
+<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a><span class="ex">renv/python/</span></span>
+<span id="cb26-20"><a href="#cb26-20" aria-hidden="true" tabindex="-1"></a><span class="ex">renv/staging/</span></span>
+<span id="cb26-21"><a href="#cb26-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-22"><a href="#cb26-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Output — regenerable</span></span>
+<span id="cb26-23"><a href="#cb26-23" aria-hidden="true" tabindex="-1"></a><span class="ex">output/tables/*</span></span>
+<span id="cb26-24"><a href="#cb26-24" aria-hidden="true" tabindex="-1"></a><span class="ex">output/figures/*</span></span>
+<span id="cb26-25"><a href="#cb26-25" aria-hidden="true" tabindex="-1"></a><span class="ex">output/reports/*</span></span>
+<span id="cb26-26"><a href="#cb26-26" aria-hidden="true" tabindex="-1"></a><span class="ex">!output/tables/.gitkeep</span></span>
+<span id="cb26-27"><a href="#cb26-27" aria-hidden="true" tabindex="-1"></a><span class="ex">!output/figures/.gitkeep</span></span>
+<span id="cb26-28"><a href="#cb26-28" aria-hidden="true" tabindex="-1"></a><span class="ex">!output/reports/.gitkeep</span></span>
+<span id="cb26-29"><a href="#cb26-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-30"><a href="#cb26-30" aria-hidden="true" tabindex="-1"></a><span class="co"># Credentials</span></span>
+<span id="cb26-31"><a href="#cb26-31" aria-hidden="true" tabindex="-1"></a><span class="ex">.env</span></span>
+<span id="cb26-32"><a href="#cb26-32" aria-hidden="true" tabindex="-1"></a><span class="ex">.env.local</span></span>
+<span id="cb26-33"><a href="#cb26-33" aria-hidden="true" tabindex="-1"></a><span class="ex">*.pem</span></span>
+<span id="cb26-34"><a href="#cb26-34" aria-hidden="true" tabindex="-1"></a><span class="ex">*.key</span></span>
+<span id="cb26-35"><a href="#cb26-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-36"><a href="#cb26-36" aria-hidden="true" tabindex="-1"></a><span class="co"># System files</span></span>
+<span id="cb26-37"><a href="#cb26-37" aria-hidden="true" tabindex="-1"></a><span class="ex">.DS_Store</span></span>
+<span id="cb26-38"><a href="#cb26-38" aria-hidden="true" tabindex="-1"></a><span class="ex">Thumbs.db</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The <code>!</code> lines re-include specific files (<code>.gitkeep</code> placeholders) that let Git track the folder structure even when the folders are otherwise empty.</p>
+<p><strong>On Windows</strong>, note that <code>.gitignore</code> (starting with a dot) can be tricky to create in File Explorer. Use RStudio’s <code>File &gt; New File &gt; Text File</code>, save as <code>.gitignore</code> (RStudio handles the dot prefix), and paste the contents.</p>
+</section>
+<section id="data-anonymization" class="level2" data-number="15.4">
+<h2 data-number="15.4" class="anchored" data-anchor-id="data-anonymization"><span class="header-section-number">15.4</span> Data anonymization</h2>
+<p>Sensitive datasets contain <strong>direct identifiers</strong> (name, address, date of birth, phone number, national ID) and <strong>quasi-identifiers</strong> (age combined with rare disease, zip code combined with employer, etc.). Both must be removed or transformed before the data leave the secure environment.</p>
+<section id="the-anonymization-pipeline" class="level3" data-number="15.4.1">
+<h3 data-number="15.4.1" class="anchored" data-anchor-id="the-anonymization-pipeline"><span class="header-section-number">15.4.1</span> The anonymization pipeline</h3>
+<p>The three steps are:</p>
+<ol type="1">
+<li><strong>Remove direct identifiers</strong> — drop columns entirely.</li>
+<li><strong>Transform quasi-identifiers</strong> — coarsen them (age → age group, date → year).</li>
+<li><strong>Hash any identifiers you need to preserve for linkage</strong> — replace with a cryptographic hash.</li>
+</ol>
+<p>Here is an example of what the training dataset looks like before and after anonymization.</p>
+</section>
+<section id="the-training-dataset" class="level3" data-number="15.4.2">
+<h3 data-number="15.4.2" class="anchored" data-anchor-id="the-training-dataset"><span class="header-section-number">15.4.2</span> The training dataset</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>pacman<span class="sc">::</span><span class="fu">p_load</span>(</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  tidyverse,</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  digest,     <span class="co"># for hashing and checksums</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  fs,         <span class="co"># cross-platform file operations</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  here        <span class="co"># project-relative paths</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">20260718</span>)</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Simulate a small training dataset</span></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">200</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>df_training_raw <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">subject_id     =</span> <span class="fu">seq_len</span>(n),</span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">full_name      =</span> <span class="fu">paste0</span>(<span class="st">"Subject_"</span>, <span class="fu">sprintf</span>(<span class="st">"%03d"</span>, <span class="fu">seq_len</span>(n)), <span class="st">"_Fictitious"</span>),</span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">street_address =</span> <span class="fu">paste0</span>(<span class="fu">sample</span>(<span class="dv">100</span><span class="sc">:</span><span class="dv">9999</span>, n, <span class="at">replace =</span> <span class="cn">TRUE</span>), <span class="st">" Fictitious Ave"</span>),</span>
+<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">date_of_birth  =</span> <span class="fu">as.Date</span>(<span class="st">"1995-01-01"</span>) <span class="sc">+</span> <span class="fu">sample</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">5000</span>, n, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">sex            =</span> <span class="fu">factor</span>(<span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.5</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Male"</span>, <span class="st">"Female"</span>)),</span>
+<span id="cb27-19"><a href="#cb27-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">age_wave1      =</span> <span class="fu">round</span>(<span class="fu">rnorm</span>(n, <span class="dv">25</span>, <span class="dv">3</span>)),</span>
+<span id="cb27-20"><a href="#cb27-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">income_wave1   =</span> <span class="fu">round</span>(<span class="fu">pmax</span>(<span class="fu">rlnorm</span>(n, <span class="fl">0.7</span>, <span class="fl">0.6</span>), <span class="fl">0.3</span>), <span class="dv">2</span>),</span>
+<span id="cb27-21"><a href="#cb27-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">bmi_wave1      =</span> <span class="fu">round</span>(<span class="fu">rnorm</span>(n, <span class="dv">24</span>, <span class="fl">3.5</span>), <span class="dv">1</span>),</span>
+<span id="cb27-22"><a href="#cb27-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">age_wave2      =</span> <span class="fu">round</span>(<span class="fu">rnorm</span>(n, <span class="dv">27</span>, <span class="dv">3</span>)),</span>
+<span id="cb27-23"><a href="#cb27-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">income_wave2   =</span> <span class="fu">round</span>(<span class="fu">pmax</span>(<span class="fu">rlnorm</span>(n, <span class="fl">0.9</span>, <span class="fl">0.6</span>), <span class="fl">0.3</span>), <span class="dv">2</span>),</span>
+<span id="cb27-24"><a href="#cb27-24" aria-hidden="true" tabindex="-1"></a>  <span class="at">bmi_wave2      =</span> <span class="fu">round</span>(<span class="fu">rnorm</span>(n, <span class="dv">25</span>, <span class="fl">3.8</span>), <span class="dv">1</span>),</span>
+<span id="cb27-25"><a href="#cb27-25" aria-hidden="true" tabindex="-1"></a>  <span class="at">age_wave3      =</span> <span class="fu">round</span>(<span class="fu">rnorm</span>(n, <span class="dv">30</span>, <span class="dv">3</span>)),</span>
+<span id="cb27-26"><a href="#cb27-26" aria-hidden="true" tabindex="-1"></a>  <span class="at">income_wave3   =</span> <span class="fu">round</span>(<span class="fu">pmax</span>(<span class="fu">rlnorm</span>(n, <span class="fl">1.0</span>, <span class="fl">0.6</span>), <span class="fl">0.3</span>), <span class="dv">2</span>),</span>
+<span id="cb27-27"><a href="#cb27-27" aria-hidden="true" tabindex="-1"></a>  <span class="at">bmi_wave3      =</span> <span class="fu">round</span>(<span class="fu">rnorm</span>(n, <span class="dv">26</span>, <span class="fl">4.0</span>), <span class="dv">1</span>)</span>
+<span id="cb27-28"><a href="#cb27-28" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb27-29"><a href="#cb27-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-30"><a href="#cb27-30" aria-hidden="true" tabindex="-1"></a>df_training_raw <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 200
+Columns: 14
+$ subject_id     &lt;int&gt; 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, …
+$ full_name      &lt;chr&gt; "Subject_001_Fictitious", "Subject_002_Fictitious", "Su…
+$ street_address &lt;chr&gt; "332 Fictitious Ave", "5696 Fictitious Ave", "3382 Fict…
+$ date_of_birth  &lt;date&gt; 1997-04-30, 1995-06-29, 2008-01-24, 2004-08-07, 1999-0…
+$ sex            &lt;fct&gt; Female, Male, Female, Male, Female, Female, Female, Mal…
+$ age_wave1      &lt;dbl&gt; 22, 23, 24, 28, 26, 25, 23, 24, 33, 25, 25, 18, 21, 26,…
+$ income_wave1   &lt;dbl&gt; 2.55, 2.70, 1.33, 7.60, 2.74, 2.07, 3.27, 2.40, 1.08, 0…
+$ bmi_wave1      &lt;dbl&gt; 23.1, 18.8, 24.4, 30.5, 23.6, 22.4, 27.9, 26.7, 23.8, 1…
+$ age_wave2      &lt;dbl&gt; 28, 32, 28, 27, 22, 27, 33, 32, 26, 30, 27, 25, 22, 31,…
+$ income_wave2   &lt;dbl&gt; 1.36, 6.90, 2.17, 6.97, 2.72, 4.50, 0.96, 5.59, 2.52, 2…
+$ bmi_wave2      &lt;dbl&gt; 24.8, 26.1, 22.0, 29.5, 28.7, 24.6, 23.6, 30.1, 24.3, 2…
+$ age_wave3      &lt;dbl&gt; 31, 25, 33, 28, 33, 35, 31, 34, 29, 32, 26, 33, 30, 29,…
+$ income_wave3   &lt;dbl&gt; 2.66, 3.53, 7.21, 6.08, 2.40, 2.32, 1.89, 2.35, 6.11, 4…
+$ bmi_wave3      &lt;dbl&gt; 28.5, 21.3, 26.0, 25.2, 25.6, 29.3, 29.1, 23.0, 25.8, 2…</code></pre>
+</div>
+</div>
+<p>The columns <code>full_name</code>, <code>street_address</code>, and <code>date_of_birth</code> are direct identifiers. Even in a purely fictitious dataset, we treat them as if they were real to establish the correct habit.</p>
+</section>
+<section id="removing-direct-identifiers" class="level3" data-number="15.4.3">
+<h3 data-number="15.4.3" class="anchored" data-anchor-id="removing-direct-identifiers"><span class="header-section-number">15.4.3</span> Removing direct identifiers</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>df_training_anon <span class="ot">&lt;-</span> df_training_raw <span class="sc">|&gt;</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(<span class="sc">-</span>full_name, <span class="sc">-</span>street_address, <span class="sc">-</span>date_of_birth)</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>df_training_anon <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 200
+Columns: 11
+$ subject_id   &lt;int&gt; 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17…
+$ sex          &lt;fct&gt; Female, Male, Female, Male, Female, Female, Female, Male,…
+$ age_wave1    &lt;dbl&gt; 22, 23, 24, 28, 26, 25, 23, 24, 33, 25, 25, 18, 21, 26, 2…
+$ income_wave1 &lt;dbl&gt; 2.55, 2.70, 1.33, 7.60, 2.74, 2.07, 3.27, 2.40, 1.08, 0.9…
+$ bmi_wave1    &lt;dbl&gt; 23.1, 18.8, 24.4, 30.5, 23.6, 22.4, 27.9, 26.7, 23.8, 19.…
+$ age_wave2    &lt;dbl&gt; 28, 32, 28, 27, 22, 27, 33, 32, 26, 30, 27, 25, 22, 31, 3…
+$ income_wave2 &lt;dbl&gt; 1.36, 6.90, 2.17, 6.97, 2.72, 4.50, 0.96, 5.59, 2.52, 2.3…
+$ bmi_wave2    &lt;dbl&gt; 24.8, 26.1, 22.0, 29.5, 28.7, 24.6, 23.6, 30.1, 24.3, 23.…
+$ age_wave3    &lt;dbl&gt; 31, 25, 33, 28, 33, 35, 31, 34, 29, 32, 26, 33, 30, 29, 3…
+$ income_wave3 &lt;dbl&gt; 2.66, 3.53, 7.21, 6.08, 2.40, 2.32, 1.89, 2.35, 6.11, 4.1…
+$ bmi_wave3    &lt;dbl&gt; 28.5, 21.3, 26.0, 25.2, 25.6, 29.3, 29.1, 23.0, 25.8, 24.…</code></pre>
+</div>
+</div>
+<p>The name and address columns are gone entirely. The date of birth is also removed because it combined with any other information becomes strongly identifying.</p>
+</section>
+<section id="hashing-an-identifier" class="level3" data-number="15.4.4">
+<h3 data-number="15.4.4" class="anchored" data-anchor-id="hashing-an-identifier"><span class="header-section-number">15.4.4</span> Hashing an identifier</h3>
+<p>Sometimes we need to preserve a unique per-subject identifier for linkage across files without revealing the identity. Hash the identifier with SHA-256:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>df_training_anon <span class="ot">&lt;-</span> df_training_anon <span class="sc">|&gt;</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">subject_id_hashed =</span> purrr<span class="sc">::</span><span class="fu">map_chr</span>(subject_id, <span class="sc">~</span> digest<span class="sc">::</span><span class="fu">digest</span>(.x, <span class="at">algo =</span> <span class="st">"sha256"</span>))</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(subject_id_hashed, dplyr<span class="sc">::</span><span class="fu">everything</span>(), <span class="sc">-</span>subject_id)</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>df_training_anon <span class="sc">|&gt;</span></span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(subject_id_hashed) <span class="sc">|&gt;</span></span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 1
+  subject_id_hashed                                               
+  &lt;chr&gt;                                                           
+1 60235a10c1ff424d15a42cd64b69f57060f65e31f9c8184a75d798aa00574190
+2 a7b8541c0f557ee02a48acd7188a83c1413473c8e1dcce2b895d1ead5a05928e
+3 637af61c30f5c6b15a594fb9dc78d3c6fe8940db63e33ed5f7b099369b80cc46</code></pre>
+</div>
+</div>
+<p>The <code>subject_id_hashed</code> column is a 64-character string that uniquely identifies each subject without revealing the original ID. Two files hashed with the same algorithm from the same source IDs will produce identical hashes, allowing linkage.</p>
+</section>
+<section id="saving-the-anonymized-file-separately" class="level3" data-number="15.4.5">
+<h3 data-number="15.4.5" class="anchored" data-anchor-id="saving-the-anonymized-file-separately"><span class="header-section-number">15.4.5</span> Saving the anonymized file separately</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">dir_create</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"data"</span>, <span class="st">"processed"</span>))</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>readr<span class="sc">::</span><span class="fu">write_csv</span>(df_training_anon, here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"data"</span>, <span class="st">"processed"</span>, <span class="st">"training_anonymized.csv"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Never overwrite the raw file. Keep it in <code>data/raw/</code> (protected by <code>.gitignore</code>), and save the anonymized version in <code>data/processed/</code>.</p>
+</section>
+</section>
+<section id="data-integrity-checksums" class="level2" data-number="15.5">
+<h2 data-number="15.5" class="anchored" data-anchor-id="data-integrity-checksums"><span class="header-section-number">15.5</span> Data integrity: checksums</h2>
+<p>A checksum is a short fingerprint of a file computed by a cryptographic hash function. If a single byte of the file changes, the checksum changes completely. Checksums verify that a file has not been corrupted, altered, or replaced.</p>
+<section id="generating-a-sha-256-checksum" class="level3" data-number="15.5.1">
+<h3 data-number="15.5.1" class="anchored" data-anchor-id="generating-a-sha-256-checksum"><span class="header-section-number">15.5.1</span> Generating a SHA-256 checksum</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Save a temporary file to demonstrate</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>tmp <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="at">fileext =</span> <span class="st">".csv"</span>)</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>readr<span class="sc">::</span><span class="fu">write_csv</span>(df_training_anon, tmp)</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Generate SHA-256 checksum</span></span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>digest<span class="sc">::</span><span class="fu">digest</span>(<span class="at">file =</span> tmp, <span class="at">algo =</span> <span class="st">"sha256"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The output is a 64-character hexadecimal string. It is deterministic — the same file always produces the same checksum.</p>
+</section>
+<section id="the-checksum-manifest-file" class="level3" data-number="15.5.2">
+<h3 data-number="15.5.2" class="anchored" data-anchor-id="the-checksum-manifest-file"><span class="header-section-number">15.5.2</span> The checksum manifest file</h3>
+<p>For a project with multiple data files, maintain a manifest listing each file and its checksum. This lets you (or a collaborator) verify that no file has been altered.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co"># List all files in data/processed and compute their checksums</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>files <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">dir_ls</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"data"</span>, <span class="st">"processed"</span>))</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>manifest <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">file     =</span> fs<span class="sc">::</span><span class="fu">path_file</span>(files),</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">size_kb  =</span> <span class="fu">round</span>(fs<span class="sc">::</span><span class="fu">file_size</span>(files) <span class="sc">/</span> <span class="dv">1024</span>, <span class="dv">2</span>),</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">sha256   =</span> purrr<span class="sc">::</span><span class="fu">map_chr</span>(files, <span class="sc">~</span> digest<span class="sc">::</span><span class="fu">digest</span>(<span class="at">file =</span> .x, <span class="at">algo =</span> <span class="st">"sha256"</span>)),</span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">computed =</span> <span class="fu">Sys.time</span>()</span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a>readr<span class="sc">::</span><span class="fu">write_csv</span>(manifest, here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"docs"</span>, <span class="st">"checksums.csv"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Commit <code>docs/checksums.csv</code> to git. When you (or a collaborator) reopens the project weeks later, running the same code and comparing the new manifest to the committed one immediately reveals whether any data file has been altered.</p>
+</section>
+</section>
+<section id="documentation-and-coding-conventions" class="level2" data-number="15.6">
+<h2 data-number="15.6" class="anchored" data-anchor-id="documentation-and-coding-conventions"><span class="header-section-number">15.6</span> Documentation and coding conventions</h2>
+<section id="script-header-conventions" class="level3" data-number="15.6.1">
+<h3 data-number="15.6.1" class="anchored" data-anchor-id="script-header-conventions"><span class="header-section-number">15.6.1</span> Script header conventions</h3>
+<p>Every script starts with a standardized header:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="do">### =========================================================================</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="do">### 02_prepare_data.R</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="do">### Case Study — Training Dataset</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a><span class="do">### Reshape and clean the training dataset before analysis.</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a><span class="do">###</span></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a><span class="do">### Author: Your Name | ORCID: 0000-0000-0000-0000</span></span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a><span class="do">### Version: 1.0</span></span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a><span class="do">### Date: 2026-07-18</span></span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a><span class="do">### Depends on: 01_load_data.R</span></span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a><span class="do">### Produces: data/processed/training_long.csv</span></span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a><span class="do">### =========================================================================</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The header answers four questions the reader will have:</p>
+<ul>
+<li><strong>Who</strong> wrote this script (author, ORCID).</li>
+<li><strong>When</strong> it was written and updated.</li>
+<li><strong>What</strong> it does (one line).</li>
+<li><strong>How</strong> it fits in the pipeline (what it depends on, what it produces).</li>
+</ul>
+</section>
+<section id="inline-comments" class="level3" data-number="15.6.2">
+<h3 data-number="15.6.2" class="anchored" data-anchor-id="inline-comments"><span class="header-section-number">15.6.2</span> Inline comments</h3>
+<p>Comments explain <em>why</em>, not <em>what</em>. If the code is <code>x &lt;- x + 1</code>, the comment <code># increment x</code> is redundant. A useful comment would explain why x needs to be incremented in this context.</p>
+<p>Good:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Ceiling at 30 because the outcome is bounded by the days in a month</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>upf_days <span class="ot">&lt;-</span> <span class="fu">pmin</span>(<span class="fu">rpois</span>(n, lambda), <span class="dv">30</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Bad:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co"># apply pmin</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>upf_days <span class="ot">&lt;-</span> <span class="fu">pmin</span>(<span class="fu">rpois</span>(n, lambda), <span class="dv">30</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="naming-conventions" class="level3" data-number="15.6.3">
+<h3 data-number="15.6.3" class="anchored" data-anchor-id="naming-conventions"><span class="header-section-number">15.6.3</span> Naming conventions</h3>
+<ul>
+<li><strong>snake_case</strong> for objects and functions: <code>df_baseline</code>, <code>compute_prevalence()</code>.</li>
+<li><strong>Verbs for functions</strong>, nouns for objects: <code>fit_model()</code>, <code>df_results</code>.</li>
+<li><strong>Descriptive over short</strong>: <code>df_baseline_perinatal</code> beats <code>df_bp</code>.</li>
+<li><strong>Consistent prefixes</strong>: all data frames start with <code>df_</code>, all fitted models with <code>fit_</code>, all plots with <code>p_</code>.</li>
+</ul>
+</section>
+<section id="one-script-one-purpose" class="level3" data-number="15.6.4">
+<h3 data-number="15.6.4" class="anchored" data-anchor-id="one-script-one-purpose"><span class="header-section-number">15.6.4</span> One script, one purpose</h3>
+<p>A script should do one thing. If you have a script called <code>analysis.R</code> that loads data, cleans it, fits three models, and generates six plots, split it. The right modularity is:</p>
+<ul>
+<li><code>01_load_data.R</code> — read the raw file, save a preliminary object.</li>
+<li><code>02_clean_data.R</code> — apply cleaning transformations, save the clean object.</li>
+<li><code>03_fit_models.R</code> — fit each model, save the fitted objects.</li>
+<li><code>04_generate_plots.R</code> — produce the figures.</li>
+</ul>
+</section>
+</section>
+<section id="modular-script-organization" class="level2" data-number="15.7">
+<h2 data-number="15.7" class="anchored" data-anchor-id="modular-script-organization"><span class="header-section-number">15.7</span> Modular script organization</h2>
+<section id="numbered-scripts-and-execution-order" class="level3" data-number="15.7.1">
+<h3 data-number="15.7.1" class="anchored" data-anchor-id="numbered-scripts-and-execution-order"><span class="header-section-number">15.7.1</span> Numbered scripts and execution order</h3>
+<p>Numbering scripts (<code>01_</code>, <code>02_</code>, <code>03_</code>) makes the execution order visible. When someone opens your <code>scripts/</code> folder, they can read the scripts in order and understand the pipeline without a manual.</p>
+<p>Use two-digit prefixes to allow for insertion (<code>01_</code>, <code>02_</code>, <code>03_</code>, …, <code>10_</code>, …, <code>99_</code>).</p>
+</section>
+<section id="shared-utilities-and-constants" class="level3" data-number="15.7.2">
+<h3 data-number="15.7.2" class="anchored" data-anchor-id="shared-utilities-and-constants"><span class="header-section-number">15.7.2</span> Shared utilities and constants</h3>
+<p>Some things belong to more than one script: the list of packages to load, the seed, constants like the cluster ID column name. Put these in <code>00_setup.R</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="do">### =========================================================================</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="do">### 00_setup.R</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a><span class="do">### Case Study — Training Dataset</span></span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a><span class="do">### Load packages, set the seed, define constants.</span></span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a><span class="do">### =========================================================================</span></span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>pacman<span class="sc">::</span><span class="fu">p_load</span>(</span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>  tidyverse,</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>  here,</span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>  fs,</span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a>  digest,</span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a>  broom,</span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a>  gtsummary</span>
+<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-16"><a href="#cb39-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Reproducibility</span></span>
+<span id="cb39-17"><a href="#cb39-17" aria-hidden="true" tabindex="-1"></a>GLOBAL_SEED <span class="ot">&lt;-</span> <span class="dv">20260718</span></span>
+<span id="cb39-18"><a href="#cb39-18" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(GLOBAL_SEED)</span>
+<span id="cb39-19"><a href="#cb39-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-20"><a href="#cb39-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Column conventions</span></span>
+<span id="cb39-21"><a href="#cb39-21" aria-hidden="true" tabindex="-1"></a>CLUSTER_ID_COL <span class="ot">&lt;-</span> <span class="st">"subject_id_hashed"</span></span>
+<span id="cb39-22"><a href="#cb39-22" aria-hidden="true" tabindex="-1"></a>WAVE_COL       <span class="ot">&lt;-</span> <span class="st">"wave"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Every subsequent script starts with <code>source(here::here("scripts", "00_setup.R"))</code> to inherit the setup.</p>
+</section>
+<section id="the-master-script" class="level3" data-number="15.7.3">
+<h3 data-number="15.7.3" class="anchored" data-anchor-id="the-master-script"><span class="header-section-number">15.7.3</span> The master script</h3>
+<p><code>99_run_all.R</code> orchestrates the pipeline by sourcing every script in order:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="do">### =========================================================================</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="do">### 99_run_all.R</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a><span class="do">### Case Study — Training Dataset</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a><span class="do">### Run the entire pipeline from raw data to final outputs.</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a><span class="do">### =========================================================================</span></span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"scripts"</span>, <span class="st">"00_setup.R"</span>))</span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"scripts"</span>, <span class="st">"01_load_data.R"</span>))</span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"scripts"</span>, <span class="st">"02_anonymize.R"</span>))</span>
+<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"scripts"</span>, <span class="st">"03_reshape_wide_to_long.R"</span>))</span>
+<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"scripts"</span>, <span class="st">"04_descriptive_table.R"</span>))</span>
+<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"scripts"</span>, <span class="st">"05_checksums.R"</span>))</span>
+<span id="cb40-13"><a href="#cb40-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-14"><a href="#cb40-14" aria-hidden="true" tabindex="-1"></a><span class="fu">message</span>(<span class="st">"Pipeline completed successfully."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>A collaborator (or your future self) can reproduce all outputs by opening the project and sourcing this file.</p>
+</section>
+</section>
+<section id="reproducible-reporting-with-quarto" class="level2" data-number="15.8">
+<h2 data-number="15.8" class="anchored" data-anchor-id="reproducible-reporting-with-quarto"><span class="header-section-number">15.8</span> Reproducible reporting with Quarto</h2>
+<p>Quarto generates reports (HTML, PDF, Word) from documents that mix text, code, and output. Every chunk of code runs when you render, so the report always reflects the current state of the analysis.</p>
+<section id="a-minimal-quarto-document" class="level3" data-number="15.8.1">
+<h3 data-number="15.8.1" class="anchored" data-anchor-id="a-minimal-quarto-document"><span class="header-section-number">15.8.1</span> A minimal Quarto document</h3>
+<p>Create a file <code>report.qmd</code> in <code>output/reports/</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="ex">---</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="ex">title:</span> <span class="st">"Training Dataset Report"</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="ex">author:</span> <span class="st">"Your Name"</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a><span class="ex">date:</span> today</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a><span class="ex">format:</span></span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>  <span class="ex">html:</span></span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>    <span class="ex">toc:</span> true</span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>    <span class="ex">embed-resources:</span> true</span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a>  <span class="ex">pdf:</span></span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>    <span class="ex">documentclass:</span> article</span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>    <span class="ex">toc:</span> true</span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a><span class="ex">---</span></span>
+<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Introduction</span></span>
+<span id="cb41-15"><a href="#cb41-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-16"><a href="#cb41-16" aria-hidden="true" tabindex="-1"></a><span class="ex">Brief</span> description of what this report covers.</span>
+<span id="cb41-17"><a href="#cb41-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-18"><a href="#cb41-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Descriptive statistics</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+</section>
+<section id="session-information" class="level1" data-number="16">
+<h1 data-number="16"><span class="header-section-number">16</span> Session information</h1>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>R version 4.6.0 (2026-04-24)
+Platform: aarch64-apple-darwin23
+Running under: macOS Tahoe 26.5.1
+
+Matrix products: default
+BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
+
+time zone: America/Fortaleza
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices datasets  utils     methods   base     
+
+other attached packages:
+ [1] gtsummary_2.5.1 broom_1.0.13    here_1.0.2      fs_2.1.0       
+ [5] digest_0.6.39   lubridate_1.9.5 forcats_1.0.1   stringr_1.6.0  
+ [9] dplyr_1.2.1     purrr_1.2.2     readr_2.2.0     tidyr_1.3.2    
+[13] tibble_3.3.1    ggplot2_4.0.3   tidyverse_2.0.0
+
+loaded via a namespace (and not attached):
+ [1] gtable_0.3.6       jsonlite_2.0.0     compiler_4.6.0     renv_1.2.3        
+ [5] tidyselect_1.2.1   scales_1.4.0       yaml_2.3.12        fastmap_1.2.0     
+ [9] R6_2.6.1           generics_0.1.4     knitr_1.51         backports_1.5.1   
+[13] htmlwidgets_1.6.4  rprojroot_2.1.1    tzdb_0.5.0         pillar_1.11.1     
+[17] RColorBrewer_1.1-3 rlang_1.3.0        utf8_1.2.6         stringi_1.8.7     
+[21] xfun_0.60          S7_0.2.2           otel_0.2.0         timechange_0.4.0  
+[25] cli_3.6.6          withr_3.0.3        magrittr_2.0.5     grid_4.6.0        
+[29] rstudioapi_0.19.0  hms_1.1.4          lifecycle_1.0.5    vctrs_0.7.3       
+[33] evaluate_1.0.5     glue_1.8.1         farver_2.1.2       pacman_0.5.1      
+[37] rmarkdown_2.31     tools_4.6.0        pkgconfig_2.0.3    htmltools_0.5.9   </code></pre>
+</div>
+</div>
+<p>Render the document with <code>quarto render output/reports/report.qmd</code>, or click the <code>Render</code> button in RStudio.</p>
+<p>Two features to note:</p>
+<ul>
+<li><strong><code>embed-resources: true</code></strong> for HTML — bundles all images and CSS into a single file, making it portable.</li>
+<li><strong><code>sessionInfo()</code></strong> at the end — records the R version, package versions, and operating system. Essential for reproducibility.</li>
+</ul>
+<section id="parameterized-reports" class="level3" data-number="16.0.1">
+<h3 data-number="16.0.1" class="anchored" data-anchor-id="parameterized-reports"><span class="header-section-number">16.0.1</span> Parameterized reports</h3>
+<p>Add parameters to run the same report with different inputs:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="ex">---</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="ex">title:</span> <span class="st">"Wave-specific Report"</span></span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a><span class="ex">params:</span></span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>  <span class="ex">wave_num:</span> 1</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a><span class="ex">---</span></span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Report for Wave `r params$wave_num`</span></span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a><span class="ex">Render</span> with <span class="kw">`</span><span class="ex">quarto</span> render report.qmd <span class="at">-P</span> wave_num:2<span class="kw">`</span> to produce the Wave 2 version.</span>
+<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a><span class="co">## The training dataset</span></span>
+<span id="cb43-13"><a href="#cb43-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-14"><a href="#cb43-14" aria-hidden="true" tabindex="-1"></a><span class="ex">The</span> dataset used for the challenges below is the small simulated cohort we anonymized in the section on anonymization. Save it to your <span class="kw">`</span><span class="ex">data/processed/</span><span class="kw">`</span> folder now:</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">dir_create</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"data"</span>, <span class="st">"processed"</span>))</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>readr<span class="sc">::</span><span class="fu">write_csv</span>(df_training_anon, here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"data"</span>, <span class="st">"processed"</span>, <span class="st">"training_wide.csv"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The dataset has 200 subjects, three waves, and the following variables:</p>
+<ul>
+<li><code>subject_id_hashed</code> — hashed subject identifier</li>
+<li><code>sex</code> — Male / Female</li>
+<li><code>age_wave1</code>, <code>age_wave2</code>, <code>age_wave3</code> — age at each wave</li>
+<li><code>income_wave1</code>, <code>income_wave2</code>, <code>income_wave3</code> — income at each wave</li>
+<li><code>bmi_wave1</code>, <code>bmi_wave2</code>, <code>bmi_wave3</code> — BMI at each wave</li>
+</ul>
+<p>This dataset is deliberately small and simple. The challenges below focus on workflow, not on the substantive analysis of the data.</p>
+</section>
+<section id="challenges" class="level2" data-number="16.1">
+<h2 data-number="16.1" class="anchored" data-anchor-id="challenges"><span class="header-section-number">16.1</span> Challenges</h2>
+<p>Each challenge has a deliverable. When you finish, commit your work to a GitHub repository. The last challenge asks you to push the whole project.</p>
+<section id="challenge-1-initialize-the-project-structure" class="level3" data-number="16.1.1">
+<h3 data-number="16.1.1" class="anchored" data-anchor-id="challenge-1-initialize-the-project-structure"><span class="header-section-number">16.1.1</span> Challenge 1: initialize the project structure</h3>
+<p>Create a new RStudio project called <code>training_case_study</code>. Inside it:</p>
+<ul>
+<li>Create the folders described in “The folder structure convention”.</li>
+<li>Initialize <code>renv</code>.</li>
+<li>Create a <code>.gitignore</code> file with the contents listed above.</li>
+<li>Create an empty <code>README.md</code> explaining what the project is.</li>
+</ul>
+<p><strong>Deliverable</strong>: a screenshot of the project’s folder tree, taken from the RStudio Files pane.</p>
+</section>
+<section id="challenge-2-reshape-wide-to-long" class="level3" data-number="16.1.2">
+<h3 data-number="16.1.2" class="anchored" data-anchor-id="challenge-2-reshape-wide-to-long"><span class="header-section-number">16.1.2</span> Challenge 2: reshape wide to long</h3>
+<p>The training dataset is in wide format. Reshape it to long format so that each row represents one subject-wave combination.</p>
+<ul>
+<li>Column names should be <code>subject_id_hashed</code>, <code>sex</code>, <code>wave</code>, <code>age</code>, <code>income</code>, <code>bmi</code>.</li>
+<li>Save the result to <code>data/processed/training_long.csv</code>.</li>
+<li>Confirm that the number of rows equals 200 × 3 = 600.</li>
+</ul>
+<p><strong>Deliverable</strong>: an R script <code>scripts/03_reshape_wide_to_long.R</code> that reads the wide file and writes the long file.</p>
+</section>
+<section id="challenge-3-anonymize-the-sensitive-columns" class="level3" data-number="16.1.3">
+<h3 data-number="16.1.3" class="anchored" data-anchor-id="challenge-3-anonymize-the-sensitive-columns"><span class="header-section-number">16.1.3</span> Challenge 3: anonymize the sensitive columns</h3>
+<p>Suppose the raw training dataset had two additional columns not shown above: <code>full_name</code> and <code>street_address</code>. Modify your pipeline to:</p>
+<ul>
+<li>Load the raw dataset (with the sensitive columns).</li>
+<li>Remove <code>full_name</code> and <code>street_address</code>.</li>
+<li>Hash <code>subject_id</code> into <code>subject_id_hashed</code>.</li>
+<li>Save the anonymized version to <code>data/processed/training_anonymized.csv</code>.</li>
+</ul>
+<p><strong>Deliverable</strong>: an R script <code>scripts/02_anonymize.R</code> that implements this pipeline.</p>
+</section>
+<section id="challenge-4-generate-checksums-for-the-raw-and-anonymized-files" class="level3" data-number="16.1.4">
+<h3 data-number="16.1.4" class="anchored" data-anchor-id="challenge-4-generate-checksums-for-the-raw-and-anonymized-files"><span class="header-section-number">16.1.4</span> Challenge 4: generate checksums for the raw and anonymized files</h3>
+<p>Compute the SHA-256 checksum of every file in <code>data/processed/</code> and save the manifest to <code>docs/checksums.csv</code>.</p>
+<p><strong>Deliverable</strong>: an R script <code>scripts/05_checksums.R</code> that produces the manifest.</p>
+</section>
+<section id="challenge-5-write-a-script-with-a-professional-header" class="level3" data-number="16.1.5">
+<h3 data-number="16.1.5" class="anchored" data-anchor-id="challenge-5-write-a-script-with-a-professional-header"><span class="header-section-number">16.1.5</span> Challenge 5: write a script with a professional header</h3>
+<p>Take any one of the scripts from Challenges 2–4 and add a full professional header (author, ORCID, version, date, dependencies, outputs). Rewrite one comment in the script to explain the <em>why</em>, not the <em>what</em>.</p>
+<p><strong>Deliverable</strong>: the revised script, committed to git.</p>
+</section>
+<section id="challenge-6-create-a-quarto-report" class="level3" data-number="16.1.6">
+<h3 data-number="16.1.6" class="anchored" data-anchor-id="challenge-6-create-a-quarto-report"><span class="header-section-number">16.1.6</span> Challenge 6: create a Quarto report</h3>
+<p>Create <code>output/reports/training_report.qmd</code> that:</p>
+<ul>
+<li>Reads the long-format dataset from <code>data/processed/</code>.</li>
+<li>Includes a descriptive statistics table using <code>gtsummary::tbl_summary()</code>.</li>
+<li>Includes at least one figure comparing BMI across waves.</li>
+<li>Ends with a <code>sessionInfo()</code> chunk.</li>
+<li>Renders to HTML.</li>
+</ul>
+<p><strong>Deliverable</strong>: the rendered HTML file, opened in a browser.</p>
+</section>
+<section id="challenge-7-initialize-git-and-make-your-first-three-commits" class="level3" data-number="16.1.7">
+<h3 data-number="16.1.7" class="anchored" data-anchor-id="challenge-7-initialize-git-and-make-your-first-three-commits"><span class="header-section-number">16.1.7</span> Challenge 7: initialize git and make your first three commits</h3>
+<p>Initialize git in the project, then make three commits:</p>
+<ol type="1">
+<li>First commit: everything except <code>data/</code> and <code>output/</code> (the initial scaffolding).</li>
+<li>Second commit: the scripts from Challenges 2–4.</li>
+<li>Third commit: the Quarto report from Challenge 6.</li>
+</ol>
+<p><strong>Deliverable</strong>: the output of <code>git log --oneline</code> showing three commits.</p>
+</section>
+<section id="challenge-8-push-to-github" class="level3" data-number="16.1.8">
+<h3 data-number="16.1.8" class="anchored" data-anchor-id="challenge-8-push-to-github"><span class="header-section-number">16.1.8</span> Challenge 8: push to GitHub</h3>
+<p>Create a new repository on GitHub called <code>training_case_study</code> and push your local repository to it.</p>
+<ul>
+<li>Verify that no data files appear on GitHub (they should be blocked by <code>.gitignore</code>).</li>
+<li>Verify that the scripts and the <code>README.md</code> are visible.</li>
+</ul>
+<p><strong>Deliverable</strong>: the URL of your GitHub repository.</p>
+</section>
+<section id="challenge-9-verify-anonymization-before-pushing" class="level3" data-number="16.1.9">
+<h3 data-number="16.1.9" class="anchored" data-anchor-id="challenge-9-verify-anonymization-before-pushing"><span class="header-section-number">16.1.9</span> Challenge 9: verify anonymization before pushing</h3>
+<p>Before every push, run a check to ensure no sensitive column has slipped in.</p>
+<ul>
+<li>Write a script <code>scripts/98_check_anonymization.R</code> that reads every CSV in <code>data/processed/</code> and errors out if it finds columns named <code>name</code>, <code>address</code>, <code>dob</code>, or <code>subject_id</code> (unhashed).</li>
+<li>Add a note in the <code>README.md</code> reminding contributors to run this check before pushing.</li>
+</ul>
+<p><strong>Deliverable</strong>: the script and the updated <code>README.md</code>.</p>
+</section>
+<section id="challenge-10-complete-run_all-and-verify-reproducibility" class="level3" data-number="16.1.10">
+<h3 data-number="16.1.10" class="anchored" data-anchor-id="challenge-10-complete-run_all-and-verify-reproducibility"><span class="header-section-number">16.1.10</span> Challenge 10: complete run_all and verify reproducibility</h3>
+<p>Write <code>scripts/99_run_all.R</code> that sources every script in order, from <code>00_setup.R</code> through <code>98_check_anonymization.R</code>.</p>
+<ul>
+<li>Delete everything in <code>data/processed/</code> and <code>output/</code>.</li>
+<li>Source <code>99_run_all.R</code>.</li>
+<li>Verify that all files are regenerated and that the final checksums match the original manifest.</li>
+</ul>
+<p><strong>Deliverable</strong>: a screenshot of the successfully-run <code>99_run_all.R</code> message, and the diff of the checksum files (before and after) showing they are identical.</p>
+</section>
+</section>
+<section id="where-to-go-from-here" class="level2" data-number="16.2">
+<h2 data-number="16.2" class="anchored" data-anchor-id="where-to-go-from-here"><span class="header-section-number">16.2</span> Where to go from here</h2>
+<p>The practices in this chapter — folder structure, version control, anonymization, checksums, professional documentation, modular scripts, reproducible reports — are what separate throwaway analyses from research infrastructure that outlives the researcher. Every subsequent chapter of this book, and every professional project you build, should apply these practices from the first commit.</p>
+<p>The next chapter introduces the full case study dataset — a four-wave birth cohort simulation — and applies the analytical techniques of the book to it. The dataset is structured according to the practices you just learned: modular generation scripts, IPW weights documented from the source, sensitive columns to exercise anonymization, and a Quarto reporting pipeline.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Status
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Chapter draft for v1.0.</p>
+</div>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./13-workflow.html" class="pagination-link" aria-label="GEE in R: Operational Manual">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">GEE in R: Operational Manual</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./15-case-studies.html" class="pagination-link" aria-label="Case Study: End-to-End Analysis of a Four-Wave Birth Cohort">
+        <span class="nav-page-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Case Study: End-to-End Analysis of a Four-Wave Birth Cohort</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>9&nbsp; Generalized Linear Mixed Models – Epidemiology and Statistical Methods for Observational Studies: Repeated Measure Analysis</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./10-correlation-structures.html" rel="next">
+<link href="./08-glm.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./07-linear-models.html">Part IV — From Linear Models to GLMs</a></li><li class="breadcrumb-item"><a href="./09-glmm.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Generalized Linear Mixed Models</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Epidemiology and Statistical Methods for Observational Studies: Repeated Measure Analysis</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part I — Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-epidemiology.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction to Epidemiology</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-probability-descriptive.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction to Statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Inferential Statistics</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part II — Causality and Causal Inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-causality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Causality and Causal Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-dags-covariate-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Causal Inference and Directed Acyclic Graphs</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part III — Study Designs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-designs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Epidemiological Designs I: Cross-Sectional and Cohort Studies</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part IV — From Linear Models to GLMs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-linear-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Linear Models and the Violation of Independence</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-glm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Generalized Linear Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-glmm.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Generalized Linear Mixed Models</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part V — The GEE Model</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-correlation-structures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Working Correlation Matrices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-gee.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Practical Prerequisites for Fitting GEE</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-gee-applied.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Applying GEE to Birth Cohort Studies</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-workflow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">GEE in R: Operational Manual</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part VI — Practice and Case Studies</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-professional-practices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Professional Practices in R Projects: A Training Environment</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-case-studies.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Case Study: End-to-End Analysis of a Four-Wave Birth Cohort</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part VII — Closing Thoughts</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-closing-thoughts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Closing Thoughts</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#the-random-effects-extension" id="toc-the-random-effects-extension" class="nav-link active" data-scroll-target="#the-random-effects-extension"><span class="header-section-number">9.1</span> The random-effects extension</a></li>
+  <li><a href="#setup-and-returning-to-the-upf-example" id="toc-setup-and-returning-to-the-upf-example" class="nav-link" data-scroll-target="#setup-and-returning-to-the-upf-example"><span class="header-section-number">9.2</span> Setup and returning to the UPF example</a></li>
+  <li><a href="#a-random-intercept-poisson-glmm" id="toc-a-random-intercept-poisson-glmm" class="nav-link" data-scroll-target="#a-random-intercept-poisson-glmm"><span class="header-section-number">9.3</span> A random-intercept Poisson GLMM</a>
+  <ul class="collapse">
+  <li><a href="#fitting-the-model" id="toc-fitting-the-model" class="nav-link" data-scroll-target="#fitting-the-model"><span class="header-section-number">9.3.1</span> Fitting the model</a></li>
+  <li><a href="#interpretation-of-the-fixed-effects" id="toc-interpretation-of-the-fixed-effects" class="nav-link" data-scroll-target="#interpretation-of-the-fixed-effects"><span class="header-section-number">9.3.2</span> Interpretation of the fixed effects</a></li>
+  <li><a href="#interpretation-of-the-variance-component" id="toc-interpretation-of-the-variance-component" class="nav-link" data-scroll-target="#interpretation-of-the-variance-component"><span class="header-section-number">9.3.3</span> Interpretation of the variance component</a></li>
+  </ul></li>
+  <li><a href="#adding-a-random-slope" id="toc-adding-a-random-slope" class="nav-link" data-scroll-target="#adding-a-random-slope"><span class="header-section-number">9.4</span> Adding a random slope</a>
+  <ul class="collapse">
+  <li><a href="#fitting-the-random-slope-model" id="toc-fitting-the-random-slope-model" class="nav-link" data-scroll-target="#fitting-the-random-slope-model"><span class="header-section-number">9.4.1</span> Fitting the random-slope model</a></li>
+  <li><a href="#when-random-slopes-matter-substantively" id="toc-when-random-slopes-matter-substantively" class="nav-link" data-scroll-target="#when-random-slopes-matter-substantively"><span class="header-section-number">9.4.2</span> When random slopes matter substantively</a></li>
+  </ul></li>
+  <li><a href="#expanding-the-example-participants-nested-within-households" id="toc-expanding-the-example-participants-nested-within-households" class="nav-link" data-scroll-target="#expanding-the-example-participants-nested-within-households"><span class="header-section-number">9.5</span> Expanding the example: participants nested within households</a>
+  <ul class="collapse">
+  <li><a href="#fitting-the-nested-glmm" id="toc-fitting-the-nested-glmm" class="nav-link" data-scroll-target="#fitting-the-nested-glmm"><span class="header-section-number">9.5.1</span> Fitting the nested GLMM</a></li>
+  <li><a href="#a-note-on-cross-classified-designs" id="toc-a-note-on-cross-classified-designs" class="nav-link" data-scroll-target="#a-note-on-cross-classified-designs"><span class="header-section-number">9.5.2</span> A note on cross-classified designs</a></li>
+  </ul></li>
+  <li><a href="#comparing-the-naïve-glm-the-glmm-and-cluster-bootstrap" id="toc-comparing-the-naïve-glm-the-glmm-and-cluster-bootstrap" class="nav-link" data-scroll-target="#comparing-the-naïve-glm-the-glmm-and-cluster-bootstrap"><span class="header-section-number">9.6</span> Comparing the naïve GLM, the GLMM, and cluster bootstrap</a></li>
+  <li><a href="#predictions-from-a-glmm-conditional-vs.-marginal" id="toc-predictions-from-a-glmm-conditional-vs.-marginal" class="nav-link" data-scroll-target="#predictions-from-a-glmm-conditional-vs.-marginal"><span class="header-section-number">9.7</span> Predictions from a GLMM: conditional vs.&nbsp;marginal</a></li>
+  <li><a href="#residual-diagnostics-with-dharma" id="toc-residual-diagnostics-with-dharma" class="nav-link" data-scroll-target="#residual-diagnostics-with-dharma"><span class="header-section-number">9.8</span> Residual diagnostics with DHARMa</a></li>
+  <li><a href="#when-to-use-a-glmm-and-when-not" id="toc-when-to-use-a-glmm-and-when-not" class="nav-link" data-scroll-target="#when-to-use-a-glmm-and-when-not"><span class="header-section-number">9.9</span> When to use a GLMM (and when not)</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">9.10</span> Exercises</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./07-linear-models.html">Part IV — From Linear Models to GLMs</a></li><li class="breadcrumb-item"><a href="./09-glmm.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Generalized Linear Mixed Models</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Generalized Linear Mixed Models</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of this chapter, you will be able to:</p>
+<ul>
+<li>Explain how random effects extend the GLM framework to handle clustered and longitudinal data.</li>
+<li>Distinguish between random intercepts, random slopes, and cross-classified random effects.</li>
+<li>Fit GLMMs in R using <code>lme4::glmer()</code> and <code>glmmTMB::glmmTMB()</code>.</li>
+<li>Interpret fixed-effect coefficients from a GLMM as <em>subject-specific</em> effects.</li>
+<li>Read variance components and translate them into intraclass correlation coefficients (ICC).</li>
+<li>Recognize the practical differences between GLMMs and marginal (GEE) models, which are the subject of the next chapter.</li>
+</ul>
+</div>
+</div>
+<p>The previous chapter closed by showing that when observations are correlated within clusters — three UPF measurements per participant, in our running example — a standard GLM produces approximately unbiased point estimates but understates uncertainty. Cluster bootstrap gave one honest answer to the standard-error problem, but it did not model the correlation itself. This chapter introduces the <strong>generalized linear mixed model (GLMM)</strong>, which extends the GLM framework by adding <strong>random effects</strong> that explicitly model the sources of within-cluster correlation.</p>
+<p>Two consequences follow. First, the standard errors are automatically corrected — no bootstrap is needed. Second, and more importantly, the model <em>learns something</em> about the variability between clusters, which becomes an object of scientific interest in its own right. In our example, the random participant intercept quantifies how much people differ from each other in their baseline propensity to consume UPF, after adjusting for observed covariates.</p>
+<section id="the-random-effects-extension" class="level2" data-number="9.1">
+<h2 data-number="9.1" class="anchored" data-anchor-id="the-random-effects-extension"><span class="header-section-number">9.1</span> The random-effects extension</h2>
+<p>A GLM specifies the mean of the outcome as a function of covariates:</p>
+<p><span class="math display">\[g(\mu_{ij}) = \beta_0 + \beta_1 x_{ij,1} + \dots + \beta_p x_{ij,p},\]</span></p>
+<p>where <span class="math inline">\(\mu_{ij} = E[Y_{ij} \mid \mathbf{x}_{ij}]\)</span> is the expected outcome for observation <span class="math inline">\(j\)</span> within cluster <span class="math inline">\(i\)</span>, and <span class="math inline">\(g(\cdot)\)</span> is the link function.</p>
+<p>A GLMM adds a <strong>cluster-specific random effect</strong> to the linear predictor:</p>
+<p><span class="math display">\[g(\mu_{ij}) = \beta_0 + \beta_1 x_{ij,1} + \dots + \beta_p x_{ij,p} + u_i, \qquad u_i \sim \mathcal{N}(0, \sigma_u^2).\]</span></p>
+<p>The random intercept <span class="math inline">\(u_i\)</span> is a latent variable drawn from a Gaussian distribution with mean zero and variance <span class="math inline">\(\sigma_u^2\)</span>, and it shifts the linear predictor up or down for each cluster. Its variance <span class="math inline">\(\sigma_u^2\)</span> captures the between-cluster heterogeneity that is not explained by the observed covariates. Conditional on <span class="math inline">\(u_i\)</span>, the observations within cluster <span class="math inline">\(i\)</span> are assumed independent — the random effect fully absorbs the within-cluster correlation.</p>
+<p>More elaborate GLMMs allow additional random effects: <strong>random slopes</strong> (letting one or more <span class="math inline">\(\beta_j\)</span> vary across clusters), <strong>crossed random effects</strong> (multiple grouping factors that are not nested), and <strong>nested random effects</strong> (participants within households within neighborhoods). All of them fit within the same likelihood-based framework, estimated by maximum likelihood or restricted maximum likelihood (REML), typically with Laplace or Gauss-Hermite approximations to the marginal likelihood.</p>
+</section>
+<section id="setup-and-returning-to-the-upf-example" class="level2" data-number="9.2">
+<h2 data-number="9.2" class="anchored" data-anchor-id="setup-and-returning-to-the-upf-example"><span class="header-section-number">9.2</span> Setup and returning to the UPF example</h2>
+<p>We start from the same three-wave dataset built at the end of the previous chapter, <code>df_upf_long</code>, which contains 1,000 participants with three repeated measurements of <code>upf_days</code>.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>package 'glmmTMB' successfully unpacked and SHA256 sums checked
+
+The downloaded binary packages are in
+    /var/folders/vh/p6k97zgj0fb3fjxgpc3btcp80000gn/T//RtmpnOQDf5/downloaded_packages</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Reproducing <code>df_upf_long</code>
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If you are reading this chapter in isolation, run the simulation block from the previous chapter to recreate <code>df_upf_long</code>. All the code that follows assumes the same 1,000 participants, three waves, and participant-level random intercept <code>u_i ~ N(0, 0.30²)</code>.</p>
+</div>
+</div>
+</section>
+<section id="a-random-intercept-poisson-glmm" class="level2" data-number="9.3">
+<h2 data-number="9.3" class="anchored" data-anchor-id="a-random-intercept-poisson-glmm"><span class="header-section-number">9.3</span> A random-intercept Poisson GLMM</h2>
+<p>The natural first model treats each participant as a cluster and adds a participant-level random intercept to the Poisson regression from the previous chapter:</p>
+<p><span class="math display">\[\log(\lambda_{ij}) = \beta_0 + \beta_1 \, \text{wage}_{ij} + \beta_2 \, \text{age}_{ij} + \beta_3 \, \text{sex}_{ij} + u_i, \qquad u_i \sim \mathcal{N}(0, \sigma_u^2).\]</span></p>
+<p>The subscript <span class="math inline">\(ij\)</span> indexes wave <span class="math inline">\(j\)</span> within participant <span class="math inline">\(i\)</span>. The random intercept <span class="math inline">\(u_i\)</span> absorbs the within-participant correlation across waves.</p>
+<section id="fitting-the-model" class="level3" data-number="9.3.1">
+<h3 data-number="9.3.1" class="anchored" data-anchor-id="fitting-the-model"><span class="header-section-number">9.3.1</span> Fitting the model</h3>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Generalized linear mixed model fit by maximum likelihood (Laplace
+  Approximation) [glmerMod]
+ Family: poisson  ( log )
+Formula: upf_days ~ family_wage_mw + age + sex + (1 | id)
+   Data: df_upf_long
+Control: lme4::glmerControl(optimizer = "bobyqa")
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+  18191.5   18221.5   -9090.7   18181.5      2995 
+
+Scaled residuals: 
+     Min       1Q   Median       3Q      Max 
+-2.73291 -0.61644 -0.03549  0.53550  2.70483 
+
+Random effects:
+ Groups Name        Variance Std.Dev.
+ id     (Intercept) 0.08816  0.2969  
+Number of obs: 3000, groups:  id, 1000
+
+Fixed effects:
+                 Estimate Std. Error z value Pr(&gt;|z|)    
+(Intercept)     3.0367515  0.0386324  78.606  &lt; 2e-16 ***
+family_wage_mw -0.0434153  0.0045677  -9.505  &lt; 2e-16 ***
+age            -0.0038875  0.0007911  -4.914 8.93e-07 ***
+sexFemale      -0.0550439  0.0210377  -2.616  0.00889 ** 
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Correlation of Fixed Effects:
+            (Intr) fmly__ age   
+famly_wg_mw -0.296              
+age         -0.865 -0.016       
+sexFemale   -0.267 -0.004 -0.019
+optimizer (bobyqa) convergence code: 0 (OK)
+Model is nearly unidentifiable: very large eigenvalue
+ - Rescale variables?</code></pre>
+</div>
+</div>
+<p>The formula <code>(1 | id)</code> reads “a random intercept, grouped by <code>id</code>”. The fixed-effect part of the formula (<code>family_wage_mw + age + sex</code>) is identical to the GLM from the previous chapter — this makes the comparison direct.</p>
+</section>
+<section id="interpretation-of-the-fixed-effects" class="level3" data-number="9.3.2">
+<h3 data-number="9.3.2" class="anchored" data-anchor-id="interpretation-of-the-fixed-effects"><span class="header-section-number">9.3.2</span> Interpretation of the fixed effects</h3>
+<div class="cell" data-tbl-cap="Random-intercept Poisson GLMM: monthly days of UPF consumption.">
+<div class="cell-output-display">
+<div id="ougpajdaev" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#ougpajdaev table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#ougpajdaev thead, #ougpajdaev tbody, #ougpajdaev tfoot, #ougpajdaev tr, #ougpajdaev td, #ougpajdaev th {
+  border-style: none;
+}
+
+#ougpajdaev p {
+  margin: 0;
+  padding: 0;
+}
+
+#ougpajdaev .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#ougpajdaev .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#ougpajdaev .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#ougpajdaev .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#ougpajdaev .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#ougpajdaev .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#ougpajdaev .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#ougpajdaev .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#ougpajdaev .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#ougpajdaev .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#ougpajdaev .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#ougpajdaev .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#ougpajdaev .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#ougpajdaev .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#ougpajdaev .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#ougpajdaev .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#ougpajdaev .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#ougpajdaev .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#ougpajdaev .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ougpajdaev .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#ougpajdaev .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#ougpajdaev .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#ougpajdaev .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ougpajdaev .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#ougpajdaev .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#ougpajdaev .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#ougpajdaev .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ougpajdaev .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#ougpajdaev .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#ougpajdaev .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#ougpajdaev .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#ougpajdaev .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#ougpajdaev .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ougpajdaev .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#ougpajdaev .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ougpajdaev .gt_left {
+  text-align: left;
+}
+
+#ougpajdaev .gt_center {
+  text-align: center;
+}
+
+#ougpajdaev .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#ougpajdaev .gt_font_normal {
+  font-weight: normal;
+}
+
+#ougpajdaev .gt_font_bold {
+  font-weight: bold;
+}
+
+#ougpajdaev .gt_font_italic {
+  font-style: italic;
+}
+
+#ougpajdaev .gt_super {
+  font-size: 65%;
+}
+
+#ougpajdaev .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#ougpajdaev .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#ougpajdaev .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#ougpajdaev .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#ougpajdaev .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#ougpajdaev .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#ougpajdaev .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#ougpajdaev .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#ougpajdaev div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<caption>Random-intercept Poisson GLMM: monthly days of UPF consumption.</caption>
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="gt_col_headings header">
+<th id="label" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col"><strong>Characteristic</strong></th>
+<th id="estimate" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>IRR</strong></th>
+<th id="conf.low" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>95% CI</strong></th>
+<th id="p.value" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>p-value</strong></th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Family income (per additional MW)</td>
+<td class="gt_row gt_center" headers="estimate">0.96</td>
+<td class="gt_row gt_center" headers="conf.low">0.95, 0.97</td>
+<td class="gt_row gt_center" headers="p.value">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">Age (per additional year)</td>
+<td class="gt_row gt_center" headers="estimate">1.00</td>
+<td class="gt_row gt_center" headers="conf.low">1.0, 1.00</td>
+<td class="gt_row gt_center" headers="p.value">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Sex</td>
+<td class="gt_row gt_center" headers="estimate"><br>
+</td>
+<td class="gt_row gt_center" headers="conf.low"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Male</td>
+<td class="gt_row gt_center" headers="estimate">—</td>
+<td class="gt_row gt_center" headers="conf.low">—</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Female</td>
+<td class="gt_row gt_center" headers="estimate">0.95</td>
+<td class="gt_row gt_center" headers="conf.low">0.91, 0.99</td>
+<td class="gt_row gt_center" headers="p.value">0.009</td>
+</tr>
+</tbody><tfoot>
+<tr class="gt_sourcenotes odd">
+<td colspan="4" class="gt_sourcenote">Abbreviations: CI = Confidence Interval, IRR = Incidence Rate Ratio</td>
+</tr>
+</tfoot>
+
+</table>
+
+</div>
+</div>
+</div>
+<p>The exponentiated fixed-effect coefficients are again <strong>incidence rate ratios (IRRs)</strong>, but their interpretation has shifted. In a standard GLM, the IRR describes the multiplicative change in the expected count of a randomly chosen observation. In a GLMM, the IRR describes the multiplicative change in the expected count <em>for a given participant</em> — that is, how the same person’s expected number of UPF days would change if their income were one MW higher, holding age and sex constant, and marginalizing over the participant’s own random intercept.</p>
+<p>This is called the <strong>subject-specific</strong> or <strong>conditional</strong> interpretation, and it is the defining feature of GLMM coefficients. When the outcome is Gaussian and the link is the identity, subject-specific and population-averaged effects coincide. When the link is non-linear (log for Poisson, logit for binomial), they differ, and the difference grows with the variance of the random effect. This is exactly the point of contrast that will motivate GEE in the next chapter.</p>
+<p>Comparing the point estimates with the naïve Poisson from the previous chapter: the IRRs are very similar (as expected, since our simulation induced only a random intercept and no random slope). The standard errors, however, are now honest — they reflect the effective sample size of 1,000 clusters rather than 3,000 rows.</p>
+</section>
+<section id="interpretation-of-the-variance-component" class="level3" data-number="9.3.3">
+<h3 data-number="9.3.3" class="anchored" data-anchor-id="interpretation-of-the-variance-component"><span class="header-section-number">9.3.3</span> Interpretation of the variance component</h3>
+<p>The random-effects section of <code>summary(fit_glmm_ri)</code> reports the estimated variance <span class="math inline">\(\hat{\sigma}_u^2\)</span> and the corresponding standard deviation <span class="math inline">\(\hat{\sigma}_u\)</span>. For a Poisson GLMM with log link, the variance is on the log-rate scale, so <code>exp(σ̂_u)</code> gives the multiplicative factor by which a participant one standard deviation above the mean would exceed the population baseline rate.</p>
+<p>A more interpretable summary is the <strong>intraclass correlation coefficient (ICC)</strong>, which measures the proportion of total variance attributable to between-cluster differences. For Poisson GLMMs, the ICC on the latent (log) scale is:</p>
+<p><span class="math display">\[\text{ICC} = \frac{\sigma_u^2}{\sigma_u^2 + \sigma_\varepsilon^2},\]</span></p>
+<p>where <span class="math inline">\(\sigma_\varepsilon^2\)</span> is the observation-level variance implied by the link and distribution (for Poisson with log link, this is <span class="math inline">\(\ln(1 + 1/\bar{\lambda})\)</span>). The <code>performance</code> package computes this automatically:</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># Intraclass Correlation Coefficient
+
+    Adjusted ICC: 0.593
+  Unadjusted ICC: 0.541</code></pre>
+</div>
+</div>
+<p>An ICC close to zero indicates that participants are essentially interchangeable after adjusting for covariates — in that case, a standard GLM would give correct inference and the random effect is unnecessary. A high ICC indicates strong within-participant clustering, meaning that participants differ substantially in their baseline UPF consumption and that ignoring the clustering would understate uncertainty considerably. For our simulated data, the ICC reflects the participant-level <code>sd = 0.30</code> we used in the simulation and provides a natural benchmark for the reader.</p>
+</section>
+</section>
+<section id="adding-a-random-slope" class="level2" data-number="9.4">
+<h2 data-number="9.4" class="anchored" data-anchor-id="adding-a-random-slope"><span class="header-section-number">9.4</span> Adding a random slope</h2>
+<p>The random-intercept model assumes that the <em>effect</em> of each covariate is the same for every participant — only the <em>baseline</em> differs. This is a strong assumption. What if the income effect is stronger for some participants than for others, because household composition, geographic access to processed foods, or nutritional literacy differ?</p>
+<p>We can relax this by letting the income slope vary across participants:</p>
+<p><span class="math display">\[\log(\lambda_{ij}) = \beta_0 + \beta_1 \, \text{wage}_{ij} + \beta_2 \, \text{age}_{ij} + \beta_3 \, \text{sex}_{ij} + u_{0i} + u_{1i} \, \text{wage}_{ij},\]</span></p>
+<p>with <span class="math inline">\((u_{0i}, u_{1i}) \sim \mathcal{N}(\mathbf{0}, \boldsymbol\Sigma)\)</span>, where <span class="math inline">\(\boldsymbol\Sigma\)</span> is a 2×2 covariance matrix estimated from the data.</p>
+<section id="fitting-the-random-slope-model" class="level3" data-number="9.4.1">
+<h3 data-number="9.4.1" class="anchored" data-anchor-id="fitting-the-random-slope-model"><span class="header-section-number">9.4.1</span> Fitting the random-slope model</h3>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Generalized linear mixed model fit by maximum likelihood (Laplace
+  Approximation) [glmerMod]
+ Family: poisson  ( log )
+Formula: upf_days ~ family_wage_mw + age + sex + (1 + family_wage_mw |      id)
+   Data: df_upf_long
+Control: lme4::glmerControl(optimizer = "bobyqa")
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+  18195.2   18237.2   -9090.6   18181.2      2993 
+
+Scaled residuals: 
+     Min       1Q   Median       3Q      Max 
+-2.73230 -0.61797 -0.03663  0.53898  2.70601 
+
+Random effects:
+ Groups Name           Variance  Std.Dev. Corr  
+ id     (Intercept)    9.159e-02 0.302631       
+        family_wage_mw 4.844e-06 0.002201 -1.00 
+Number of obs: 3000, groups:  id, 1000
+
+Fixed effects:
+                 Estimate Std. Error z value Pr(&gt;|z|)    
+(Intercept)     3.0385226  0.0386175  78.682  &lt; 2e-16 ***
+family_wage_mw -0.0433833  0.0044299  -9.793  &lt; 2e-16 ***
+age            -0.0039187  0.0007909  -4.955 7.24e-07 ***
+sexFemale      -0.0559127  0.0210383  -2.658  0.00787 ** 
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Correlation of Fixed Effects:
+            (Intr) fmly__ age   
+famly_wg_mw -0.296              
+age         -0.866 -0.014       
+sexFemale   -0.268 -0.002 -0.019
+optimizer (bobyqa) convergence code: 0 (OK)
+boundary (singular) fit: see help('isSingular')</code></pre>
+</div>
+</div>
+<p>Because our simulation induced only a random intercept and no random slope, the estimated slope variance should be close to zero. If it converges (random slopes are notoriously demanding on the data and often produce singular fits when the true variance is small), the fixed-effect estimates should be essentially unchanged from the random-intercept model.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Singular fits and boundary estimates
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>When <code>lme4</code> reports a <em>singular fit</em> or <code>Var = 0</code> for a random effect, it means the model cannot distinguish the estimated variance from zero given the data. This is a signal — not necessarily a problem — that the random effect in question is not needed. In our case, a singular fit for the random slope is the correct answer, because the data-generating process did not include one.</p>
+</div>
+</div>
+</section>
+<section id="when-random-slopes-matter-substantively" class="level3" data-number="9.4.2">
+<h3 data-number="9.4.2" class="anchored" data-anchor-id="when-random-slopes-matter-substantively"><span class="header-section-number">9.4.2</span> When random slopes matter substantively</h3>
+<p>Random slopes matter when the research question itself is about <strong>heterogeneity of effects across clusters</strong>. For example: does the income–UPF relationship vary between rural and urban households? Between participants of different educational levels? A random slope on <code>family_wage_mw</code> grouped by household, plus fixed effects for urban/rural, would let the data speak to whether the income gradient is truly universal or context-dependent. Ignoring the possibility of a random slope forces the model to assume homogeneity, which may hide substantively interesting variation.</p>
+</section>
+</section>
+<section id="expanding-the-example-participants-nested-within-households" class="level2" data-number="9.5">
+<h2 data-number="9.5" class="anchored" data-anchor-id="expanding-the-example-participants-nested-within-households"><span class="header-section-number">9.5</span> Expanding the example: participants nested within households</h2>
+<p>So far we have treated participants as isolated units. But in survey and cohort data, participants often share a household, and household-level exposures (food environment, shared meals, shared income) induce a second layer of clustering that a single random intercept cannot capture.</p>
+<p>We extend the simulation by assigning each participant to a household, with an average of 2.5 participants per household. Households contribute their own random intercept, on top of the participant-level intercept already in the data:</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 3,000
+Columns: 7
+$ id             &lt;int&gt; 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7…
+$ household      &lt;int&gt; 188, 188, 188, 233, 233, 233, 211, 211, 211, 209, 209, …
+$ wave           &lt;int&gt; 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1…
+$ age            &lt;dbl&gt; 25, 25, 25, 53, 53, 53, 63, 63, 63, 46, 46, 46, 29, 29,…
+$ sex            &lt;fct&gt; Male, Male, Male, Male, Male, Male, Female, Female, Fem…
+$ family_wage_mw &lt;dbl&gt; 3.5, 3.5, 3.5, 3.1, 3.1, 3.1, 2.0, 2.0, 2.0, 2.1, 2.1, …
+$ upf_days       &lt;dbl&gt; 27, 19, 16, 26, 28, 21, 30, 30, 30, 19, 14, 20, 15, 18,…</code></pre>
+</div>
+</div>
+<p>Now each observation belongs to one participant, and each participant belongs to one household. The clustering is <strong>nested</strong>: participants do not switch households across waves.</p>
+<section id="fitting-the-nested-glmm" class="level3" data-number="9.5.1">
+<h3 data-number="9.5.1" class="anchored" data-anchor-id="fitting-the-nested-glmm"><span class="header-section-number">9.5.1</span> Fitting the nested GLMM</h3>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Generalized linear mixed model fit by maximum likelihood (Laplace
+  Approximation) [glmerMod]
+ Family: poisson  ( log )
+Formula: upf_days ~ family_wage_mw + age + sex + (1 | household/id)
+   Data: df_upf_nested
+Control: lme4::glmerControl(optimizer = "bobyqa")
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+  18277.9   18314.0   -9133.0   18265.9      2994 
+
+Scaled residuals: 
+     Min       1Q   Median       3Q      Max 
+-3.12894 -0.60285 -0.02967  0.52191  2.53158 
+
+Random effects:
+ Groups       Name        Variance Std.Dev.
+ id:household (Intercept) 0.07944  0.2818  
+ household    (Intercept) 0.02742  0.1656  
+Number of obs: 3000, groups:  id:household, 1000; household, 369
+
+Fixed effects:
+                 Estimate Std. Error z value Pr(&gt;|z|)    
+(Intercept)     3.0153354  0.0413912  72.850  &lt; 2e-16 ***
+family_wage_mw -0.0433411  0.0047849  -9.058  &lt; 2e-16 ***
+age            -0.0034325  0.0008266  -4.152 3.29e-05 ***
+sexFemale      -0.0580787  0.0220597  -2.633  0.00847 ** 
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Correlation of Fixed Effects:
+            (Intr) fmly__ age   
+famly_wg_mw -0.300              
+age         -0.850  0.000       
+sexFemale   -0.254 -0.021 -0.023
+optimizer (bobyqa) convergence code: 0 (OK)
+Model failed to converge with max|grad| = 0.00722603 (tol = 0.002, component 1)
+  See ?lme4::convergence and ?lme4::troubleshooting.
+Model is nearly unidentifiable: very large eigenvalue
+ - Rescale variables?</code></pre>
+</div>
+</div>
+<p>The formula <code>(1 | household/id)</code> is <code>lme4</code> shorthand for two nested random intercepts: one at the household level, and one at the participant level within household. The random-effects table now shows two variance components, and the ICC can be decomposed accordingly:</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># ICC by Group
+
+Group        |   ICC
+--------------------
+id:household | 0.476
+household    | 0.164</code></pre>
+</div>
+</div>
+<p>Reading this output, we can now describe how much of the total between-cluster variance sits at the household level (shared meals, joint food procurement) versus at the participant level within household (individual preferences, biological demands, life stage). This decomposition is central to social epidemiology, where identifying the level at which an exposure operates is often as important as estimating its magnitude.</p>
+</section>
+<section id="a-note-on-cross-classified-designs" class="level3" data-number="9.5.2">
+<h3 data-number="9.5.2" class="anchored" data-anchor-id="a-note-on-cross-classified-designs"><span class="header-section-number">9.5.2</span> A note on cross-classified designs</h3>
+<p>Nested clustering is the simplest hierarchy. In real data, clustering is often <strong>cross-classified</strong>: participants belong to households <em>and</em> to neighborhoods, but households are not entirely contained within neighborhoods (participants may work outside their neighborhood, share a household with someone who commutes elsewhere, etc.). <code>lme4</code> handles cross-classified designs with the syntax <code>(1 | household) + (1 | neighborhood)</code> — no <code>/</code> because the grouping factors are not nested.</p>
+</section>
+</section>
+<section id="comparing-the-naïve-glm-the-glmm-and-cluster-bootstrap" class="level2" data-number="9.6">
+<h2 data-number="9.6" class="anchored" data-anchor-id="comparing-the-naïve-glm-the-glmm-and-cluster-bootstrap"><span class="header-section-number">9.6</span> Comparing the naïve GLM, the GLMM, and cluster bootstrap</h2>
+<p>To close the loop with the previous chapter, we compare three approaches to the same fixed-effect estimation problem on <code>df_upf_long</code>:</p>
+<ul>
+<li><strong>Naïve Poisson GLM</strong>: ignores clustering, standard errors are too small.</li>
+<li><strong>Cluster bootstrap Poisson</strong>: correct standard errors, but no model of the clustering.</li>
+<li><strong>Random-intercept Poisson GLMM</strong>: correct standard errors <em>and</em> an explicit model of participant heterogeneity.</li>
+</ul>
+<div class="cell" data-tbl-cap="Fixed-effect estimates and standard errors from three approaches to the same data.">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 3
+  term           naive_se glmm_se
+  &lt;chr&gt;             &lt;dbl&gt;   &lt;dbl&gt;
+1 (Intercept)      0.0166  0.0386
+2 family_wage_mw   0.0022  0.0046
+3 age              0.0003  0.0008
+4 sexFemale        0.0091  0.021 </code></pre>
+</div>
+</div>
+<p>The GLMM standard errors are close to what the cluster bootstrap returned in the previous chapter, and both are meaningfully larger than the naïve Poisson standard errors. The GLMM achieves this correction analytically, as part of a coherent likelihood-based framework, and simultaneously delivers the variance components that describe the clustering itself.</p>
+</section>
+<section id="predictions-from-a-glmm-conditional-vs.-marginal" class="level2" data-number="9.7">
+<h2 data-number="9.7" class="anchored" data-anchor-id="predictions-from-a-glmm-conditional-vs.-marginal"><span class="header-section-number">9.7</span> Predictions from a GLMM: conditional vs.&nbsp;marginal</h2>
+<p>GLMM predictions can be requested in two forms:</p>
+<ul>
+<li><strong>Conditional predictions</strong> (<span class="math inline">\(u_i = 0\)</span>): the expected outcome for a <em>typical</em> participant, i.e., one whose random intercept equals the population mean of zero. These predictions describe what a randomly drawn “average” participant looks like.</li>
+<li><strong>Marginal predictions</strong>: the expected outcome averaged over the distribution of random effects. Because the link is non-linear, this is <em>not</em> the same as the conditional prediction at <span class="math inline">\(u_i = 0\)</span>. The marginal expectation is systematically larger for the log link when <span class="math inline">\(\sigma_u^2 &gt; 0\)</span>, by a factor of <span class="math inline">\(\exp(\sigma_u^2 / 2)\)</span>.</li>
+</ul>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="09-glmm_files/figure-html/marginal-vs-conditional-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Conditional and marginal predictions from the random-intercept GLMM, by family income.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The two curves are parallel on the log scale but separated by the multiplicative factor <span class="math inline">\(\exp(\sigma_u^2 / 2)\)</span>, which reflects the “penalty” of averaging an exponential function over a Gaussian random variable (Jensen’s inequality). For small <span class="math inline">\(\sigma_u^2\)</span>, the two curves are nearly indistinguishable; for larger <span class="math inline">\(\sigma_u^2\)</span>, the marginal curve lifts above the conditional curve, and the discrepancy grows with the value of the linear predictor.</p>
+</section>
+<section id="residual-diagnostics-with-dharma" class="level2" data-number="9.8">
+<h2 data-number="9.8" class="anchored" data-anchor-id="residual-diagnostics-with-dharma"><span class="header-section-number">9.8</span> Residual diagnostics with DHARMa</h2>
+<p>Residuals from GLMs and GLMMs are hard to interpret directly because the outcome distribution is not Gaussian. The <code>DHARMa</code> package produces <strong>simulation-based residuals</strong> that are uniform on [0, 1] under a correctly specified model, regardless of the distribution family, and provides straightforward diagnostic plots.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="09-glmm_files/figure-html/dharma-glmm-1.png" class="img-fluid figure-img" width="768"></p>
+<figcaption>Simulation-based residual diagnostics from DHARMa for the random-intercept GLMM.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The left panel is a QQ plot of the simulated residuals against the uniform reference; deviations from the diagonal suggest distributional misspecification (overdispersion, zero-inflation, missing predictors). The right panel plots residuals against the predicted values; systematic curvature suggests a missing non-linearity in the fixed effects, and non-constant vertical spread suggests residual dispersion beyond what the model captures. For our simulated data — where the model matches the data-generating process — both panels should look well-behaved.</p>
+</section>
+<section id="when-to-use-a-glmm-and-when-not" class="level2" data-number="9.9">
+<h2 data-number="9.9" class="anchored" data-anchor-id="when-to-use-a-glmm-and-when-not"><span class="header-section-number">9.9</span> When to use a GLMM (and when not)</h2>
+<p>GLMMs are the natural tool when:</p>
+<ul>
+<li>Observations are grouped by one or more clustering variables (repeated measurements, households, schools, clinics).</li>
+<li>The scientific interest includes the <strong>magnitude of clustering itself</strong> — how much of the outcome variability sits at each hierarchical level.</li>
+<li>Predictions are needed at both the population and the cluster level.</li>
+<li>The subject-specific interpretation of the coefficients is what the question demands (e.g., “if a given person’s income increases by one MW, how does <em>their</em> expected UPF consumption change?”).</li>
+</ul>
+<p>They are less well suited when:</p>
+<ul>
+<li>The scientific interest is in <strong>population-averaged</strong> effects — the change in the population mean of the outcome per unit change in the exposure, marginalized over unobserved heterogeneity. In this case, marginal models (GEE) are more directly interpretable and are the subject of the next chapter.</li>
+<li>The clustering is complex (highly unbalanced, many crossed factors) and full-likelihood estimation is computationally intractable. GEE and other quasi-likelihood methods scale better in some of these settings.</li>
+<li>The model is misspecified in the random-effects distribution, which can bias the fixed-effect estimates in ways that GEE avoids (GEE is consistent for the marginal mean structure even when the working correlation is wrong).</li>
+</ul>
+<p>The next chapter takes up marginal models and returns to the same <code>df_upf_long</code> dataset to fit a Poisson GEE with an exchangeable working correlation. The comparison of GLMM and GEE results on the same data will make the conditional–marginal distinction concrete.</p>
+</section>
+<section id="exercises" class="level2" data-number="9.10">
+<h2 data-number="9.10" class="anchored" data-anchor-id="exercises"><span class="header-section-number">9.10</span> Exercises</h2>
+<ol type="1">
+<li>Fit a random-intercept GLMM using <code>glmmTMB::glmmTMB()</code> with the negative binomial family (<code>family = nbinom2</code>). Compare the fixed-effect estimates and standard errors with the Poisson GLMM from this chapter. Do the results change materially? Why or why not?</li>
+<li>Compute the ICC for the naïve Poisson from the previous chapter (there is none, since it has no random effect) and for the random-intercept GLMM here. Interpret the difference in terms of what each model is “capturing” about the between-participant variability.</li>
+<li>Re-simulate <code>df_upf_long</code> with a participant-level random-intercept standard deviation of <code>sd = 1.0</code> instead of <code>sd = 0.30</code>. How do the ICC, the marginal-conditional discrepancy in predictions, and the difference between naïve and GLMM standard errors change?</li>
+<li>Extend the nested example to add a <em>neighborhood</em>-level random intercept, treating households as nested within neighborhoods. Simulate the data yourself, fit the three-level model, and decompose the total variance into neighborhood, household, and participant contributions. What does this tell you about the level at which UPF exposure is most strongly clustered?</li>
+</ol>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Status
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Chapter draft for v1.0.</p>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./08-glm.html" class="pagination-link" aria-label="Generalized Linear Models">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Generalized Linear Models</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./10-correlation-structures.html" class="pagination-link" aria-label="Working Correlation Matrices">
+        <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Working Correlation Matrices</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
