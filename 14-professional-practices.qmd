@@ -1,0 +1,980 @@
+---
+title: "Professional Practices in R Projects: A Training Environment"
+execute:
+  echo: true
+  eval: true
+  warning: false
+  message: false
+  error: false
+  include: true
+---
+
+# Professional Practices in R Projects: A Training Environment
+
+::: callout-note
+## Learning objectives
+
+By the end of this chapter, you will be able to:
+
+- Set up an R project with a clean folder structure, package management via `renv`, and platform-independent path handling.
+- Create and configure a GitHub account and connect it to your local machine via SSH keys.
+- Use `.gitignore` correctly to keep raw data, credentials, and build artifacts out of version control.
+- Anonymize a dataset by removing direct identifiers and hashing quasi-identifiers.
+- Generate SHA-256 checksums to verify data integrity across transfers and after anonymization.
+- Write scripts that follow professional documentation conventions (headers, comments, modularity).
+- Organize a project as a sequence of numbered scripts orchestrated by a master runner.
+- Produce reproducible reports with Quarto that embed session information.
+- Complete a set of workflow challenges on a small training dataset.
+:::
+
+This chapter is not about statistical analysis. It is about the professional infrastructure that surrounds analysis — the folder structures, the version control, the documentation, the security of sensitive data, and the practices that separate reproducible research from throwaway scripts. Every analytical technique in this book is only as valuable as the pipeline that generates and preserves its results.
+
+The chapter covers both **Windows** and **macOS**. Sections that depend on the operating system are split into `On Windows` and `On macOS` subsections. Sections that are platform-independent (R code, `.gitignore` files, script conventions, checksums via R packages) apply to both systems without distinction. Linux users can generally follow the macOS trail with minor variations in package installation commands.
+
+A small training dataset is provided at the end of this chapter. Every challenge in the last section is applied to it. The challenges are about workflow, not about substantive analysis — they train you to organize a project professionally. Deep analytical challenges come in the next chapter, applied to a full birth cohort dataset.
+
+## Setting up your working environment
+
+### Installing R and RStudio
+
+Before anything else, you need R and RStudio Desktop installed.
+
+::: panel-tabset
+## On Windows
+
+1.  Download R from the CRAN mirror: <https://cran.r-project.org/bin/windows/base/>
+2.  Run the installer and accept the defaults. R installs to `C:\Program Files\R\R-x.y.z\`.
+3.  Download RStudio Desktop from <https://posit.co/download/rstudio-desktop/>
+4.  Run the installer and accept the defaults.
+5.  Open RStudio. It should detect R automatically.
+
+## On macOS
+
+1.  Download R from the CRAN mirror: <https://cran.r-project.org/bin/macosx/>
+    - Choose the `.pkg` matching your chip (Apple Silicon for M1/M2/M3/M4, Intel for older Macs).
+2.  Run the installer.
+3.  Download RStudio Desktop from <https://posit.co/download/rstudio-desktop/>.
+4.  Drag RStudio to your Applications folder.
+5.  Open RStudio. Grant it access to files if prompted.
+:::
+
+### Creating a project with here()
+
+An RStudio Project is a folder with a `.Rproj` file at the root. When you open a project, RStudio sets the working directory to that folder, so all relative paths inside your scripts refer to the project root regardless of where the user is on their filesystem.
+
+Create a new project through `File > New Project > New Directory > New Project`. Choose a name and a location. RStudio creates the folder and the `.Rproj` file.
+
+Inside your R code, always use the `here` package to build paths:
+
+```{r}
+#| label: use-here
+#| eval: false
+
+# Instead of hardcoded paths like this (breaks on other computers):
+# read.csv("C:/Users/name/projects/case_study/data/raw.csv")   # Windows-only
+# read.csv("/Users/name/projects/case_study/data/raw.csv")     # macOS-only
+
+# Use here() which resolves relative to the project root:
+read.csv(here::here("data", "raw.csv"))
+```
+
+This is the single most important habit to develop early: **never hardcode absolute paths**. `here::here()` works identically on Windows and macOS.
+
+### The folder structure convention
+
+A standard folder structure for an R analysis project:
+
+```{bash}
+#| eval: false
+your_project/
+├── your_project.Rproj      <- created by RStudio
+├── README.md               <- explains the project
+├── .gitignore              <- excludes files from version control
+├── data/
+│   ├── raw/                <- original data, read-only
+│   └── processed/          <- data after cleaning
+├── scripts/
+│   ├── 00_setup.R          <- packages and constants
+│   ├── 01_prepare.R
+│   ├── 02_analyze.R
+│   └── 99_run_all.R        <- runs all scripts in order
+├── output/
+│   ├── tables/
+│   ├── figures/
+│   └── reports/
+├── docs/                   <- documentation, methodology notes
+└── renv/                   <- package snapshot (created by renv)
+```
+
+Create these folders manually or with R:
+
+```{r}
+#| label: create-folders
+#| eval: false
+
+fs::dir_create(here::here("data", "raw"))
+fs::dir_create(here::here("data", "processed"))
+fs::dir_create(here::here("scripts"))
+fs::dir_create(here::here("output", "tables"))
+fs::dir_create(here::here("output", "figures"))
+fs::dir_create(here::here("output", "reports"))
+fs::dir_create(here::here("docs"))
+```
+
+`fs::dir_create()` handles path separators correctly on both Windows and macOS.
+
+### Initializing renv
+
+`renv` snapshots the exact versions of every R package your project uses, so that anyone (including your future self) can reconstruct the environment.
+
+```{r}
+#| label: init-renv
+#| eval: false
+
+# Install renv if you don't have it
+install.packages("renv")
+
+# Initialize renv in your project
+renv::init()
+```
+
+This creates a `renv/` folder and a `renv.lock` file at the project root. As you install packages during your work, `renv` records their versions. When you (or someone else) opens the project on another machine, `renv::restore()` reinstalls exactly those versions.
+
+Two key `renv` commands:
+
+- `renv::snapshot()` — save the current package versions to `renv.lock`.
+- `renv::restore()` — reinstall all packages listed in `renv.lock`.
+
+Run `renv::snapshot()` whenever you finish a coherent piece of work.
+
+## Version control and GitHub
+
+Version control lets you save "snapshots" of your project at any point, revert to any earlier snapshot, and share your work with collaborators. GitHub is a hosting service that stores those snapshots online and enables collaboration.
+
+### Creating a GitHub account
+
+1.  Go to <https://github.com>.
+2.  Click **Sign up**.
+3.  Provide an email address, a username, and a password. The username will appear in the URL of every repository you create (`github.com/yourusername/repo_name`), so choose something professional.
+4.  Verify your email address.
+5.  Choose the free plan for now.
+
+### Installing Git locally
+
+Git is the software that runs on your machine. GitHub is the service that stores repositories in the cloud. You need both.
+
+::: panel-tabset
+## On Windows
+
+1.  Download Git for Windows from <https://git-scm.com/download/win>.
+2.  Run the installer. Accept the defaults on most screens. Two decisions that matter:
+    - When asked about the default editor, choose whichever you know (nano or VS Code are simplest).
+    - When asked about "Git Bash Here", accept it — Git Bash is a Unix-style terminal that will be useful.
+3.  After installation, open **Git Bash** (search "Git Bash" in the Start menu). This is your terminal for Git commands.
+
+## On macOS
+
+Git is usually available via Xcode Command Line Tools. Open Terminal (from Applications \> Utilities) and run:
+
+```{bash}
+#| eval: false
+git --version
+```
+
+If Git is not installed, macOS will prompt you to install the Command Line Tools. Accept.
+
+Alternatively, install via Homebrew (recommended for keeping Git up to date):
+
+```{bash}
+#| eval: false
+brew install git
+```
+
+If you do not have Homebrew, install it from <https://brew.sh>.
+:::
+
+### Configuring Git
+
+After installation, tell Git your name and email — these appear in every commit you make. Two ways to do this:
+
+**Using R (agnostic to operating system, recommended):**
+
+```{r}
+#| label: use-git-config
+#| eval: false
+
+# usethis makes many git operations easier from within R
+install.packages("usethis")
+
+usethis::use_git_config(
+  user.name  = "Your Full Name",
+  user.email = "your.email@example.com"
+)
+```
+
+**Using the terminal:**
+
+::: panel-tabset
+## On Windows
+
+Open Git Bash and type:
+
+```{bash}
+#| eval: false
+git config --global user.name "Your Full Name"
+git config --global user.email "your.email@example.com"
+```
+
+## On macOS
+
+Open Terminal and type:
+
+```{bash}
+#| eval: false
+git config --global user.name "Your Full Name"
+git config --global user.email "your.email@example.com"
+```
+:::
+
+The email should match the one you used to register on GitHub, so that your commits are attributed to your GitHub profile.
+
+### Creating an SSH key for GitHub authentication
+
+GitHub authentication uses SSH keys — a pair of cryptographic files (public and private) that prove your identity without a password.
+
+**Using R (recommended):**
+
+```{r}
+#| label: ssh-keygen
+#| eval: false
+
+install.packages("credentials")
+
+# Generate a new SSH key pair
+credentials::ssh_keygen()
+```
+
+`credentials::ssh_keygen()` creates the key files in the standard location for your operating system and prints the public key to the console.
+
+**Using the terminal:**
+
+::: panel-tabset
+## On Windows
+
+In Git Bash:
+
+```{bash}
+#| eval: false
+ssh-keygen -t ed25519 -C "your.email@example.com"
+```
+
+Press Enter to accept the default file location (`~/.ssh/id_ed25519`). Optionally enter a passphrase.
+
+Copy the public key to the clipboard:
+
+```{bash}
+#| eval: false
+clip < ~/.ssh/id_ed25519.pub
+```
+
+## On macOS
+
+In Terminal:
+
+```{bash}
+#| eval: false
+ssh-keygen -t ed25519 -C "your.email@example.com"
+```
+
+Press Enter to accept the default file location. Optionally enter a passphrase.
+
+Copy the public key to the clipboard:
+
+```{bash}
+#| eval: false
+pbcopy < ~/.ssh/id_ed25519.pub
+```
+:::
+
+### Adding the SSH key to GitHub
+
+1.  Go to <https://github.com/settings/keys> (or click your avatar, `Settings`, then `SSH and GPG keys` in the left menu).
+2.  Click **New SSH key**.
+3.  Give the key a title (e.g., "Personal laptop").
+4.  Paste the public key from your clipboard into the "Key" box.
+5.  Click **Add SSH key**.
+
+Test the connection. In your terminal (Git Bash on Windows, Terminal on macOS):
+
+```{bash}
+#| eval: false
+ssh -T git@github.com
+```
+
+You should see a message like `Hi username! You've successfully authenticated`.
+
+### Creating your first repository
+
+Two paths: create the repository on GitHub first and clone it locally, or create it locally and push to GitHub.
+
+**From R (recommended):**
+
+```{r}
+#| label: use-github
+#| eval: false
+
+# If you are inside an existing RStudio project
+usethis::use_git()      # initialize git in the project
+usethis::use_github()   # create a repo on GitHub and connect it
+```
+
+`usethis::use_github()` requires a GitHub personal access token (PAT) — a separate credential for API access. Follow the prompts to generate one and store it. It only needs to be done once.
+
+**From the terminal:**
+
+::: panel-tabset
+## On Windows (Git Bash)
+
+Navigate to your project folder:
+
+```{bash}
+#| eval: false
+cd /c/Users/YourName/projects/case_study
+```
+
+Initialize git, add all files, commit:
+
+```{bash}
+#| eval: false
+git init
+git add .
+git commit -m "Initial commit"
+```
+
+Create the repository on GitHub via the web interface. Then link the local repo to the remote:
+
+```{bash}
+#| eval: false
+git remote add origin git@github.com:YourUsername/case_study.git
+git branch -M main
+git push -u origin main
+```
+
+## On macOS (Terminal)
+
+Navigate to your project folder:
+
+```{bash}
+#| eval: false
+cd ~/projects/case_study
+```
+
+Initialize git, add all files, commit:
+
+```{bash}
+#| eval: false
+git init
+git add .
+git commit -m "Initial commit"
+```
+
+Create the repository on GitHub via the web interface. Then link the local repo to the remote:
+
+```{bash}
+#| eval: false
+git remote add origin git@github.com:YourUsername/case_study.git
+git branch -M main
+git push -u origin main
+```
+:::
+
+### README.md conventions
+
+Every repository should have a `README.md` at the root that explains what the project is. A minimal template:
+
+```{bash}
+#| eval: false
+# Project name
+
+Brief description of what this project does.
+
+## Structure
+
+- `data/` — raw and processed data (not tracked)
+- `scripts/` — analysis scripts, numbered by execution order
+- `output/` — generated tables, figures, and reports
+
+## How to reproduce
+
+1. Clone this repository.
+2. Open the `.Rproj` file in RStudio.
+3. Run `renv::restore()` to install package versions.
+4. Source `scripts/99_run_all.R` to reproduce all outputs.
+
+## Contact
+
+Your Name <your.email@example.com>
+```
+
+### Commit messages
+
+A good commit message is short (under 50 characters) in its first line and explains the *why*, not just the *what*, in an optional body.
+
+Good:
+
+```{bash}  
+#| eval: false
+commit: Add attrition analysis for wave 2 dropouts
+commit: Fix miscoded family income at wave 3
+commit: Refactor imputation script into modular functions
+```
+
+Bad:
+
+```{bash}  
+#| eval: false
+commit: update
+commit: fix bug
+commit: changes
+```
+
+Every commit should represent a coherent unit of work. Do not batch unrelated changes into a single commit.
+
+## The .gitignore file
+
+`.gitignore` tells Git which files and folders to ignore. Anything listed here is invisible to Git and cannot be committed.
+
+The three categories that must always be ignored:
+
+- **Data files**: never commit patient data, even anonymized. Ethics and privacy regulations forbid it in most cases.
+- **Credentials**: passwords, API keys, tokens, `.env` files.
+- **Build artifacts**: files generated by your scripts that can be recreated from source (compiled reports, cached objects, R history).
+
+Create a `.gitignore` file at the project root with the following content:
+
+```{bash}
+#| eval: false
+# R history and session files
+.Rhistory
+.Rapp.history
+.Rproj.user/
+.Ruserdata
+.RData
+
+# Data — never commit
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# renv library — only lockfile is versioned
+renv/library/
+renv/local/
+renv/cellar/
+renv/lock/
+renv/python/
+renv/staging/
+
+# Output — regenerable
+output/tables/*
+output/figures/*
+output/reports/*
+!output/tables/.gitkeep
+!output/figures/.gitkeep
+!output/reports/.gitkeep
+
+# Credentials
+.env
+.env.local
+*.pem
+*.key
+
+# System files
+.DS_Store
+Thumbs.db
+```
+
+The `!` lines re-include specific files (`.gitkeep` placeholders) that let Git track the folder structure even when the folders are otherwise empty.
+
+**On Windows**, note that `.gitignore` (starting with a dot) can be tricky to create in File Explorer. Use RStudio's `File > New File > Text File`, save as `.gitignore` (RStudio handles the dot prefix), and paste the contents.
+
+## Data anonymization
+
+Sensitive datasets contain **direct identifiers** (name, address, date of birth, phone number, national ID) and **quasi-identifiers** (age combined with rare disease, zip code combined with employer, etc.). Both must be removed or transformed before the data leave the secure environment.
+
+### The anonymization pipeline
+
+The three steps are:
+
+1.  **Remove direct identifiers** — drop columns entirely.
+2.  **Transform quasi-identifiers** — coarsen them (age → age group, date → year).
+3.  **Hash any identifiers you need to preserve for linkage** — replace with a cryptographic hash.
+
+Here is an example of what the training dataset looks like before and after anonymization.
+
+### The training dataset
+
+```{r}
+#| label: setup-training
+#| message: false
+
+pacman::p_load(
+  tidyverse,
+  digest,     # for hashing and checksums
+  fs,         # cross-platform file operations
+  here        # project-relative paths
+)
+
+set.seed(20260718)
+
+# Simulate a small training dataset
+n <- 200
+
+df_training_raw <- tibble::tibble(
+  subject_id     = seq_len(n),
+  full_name      = paste0("Subject_", sprintf("%03d", seq_len(n)), "_Fictitious"),
+  street_address = paste0(sample(100:9999, n, replace = TRUE), " Fictitious Ave"),
+  date_of_birth  = as.Date("1995-01-01") + sample(0:5000, n, replace = TRUE),
+  sex            = factor(rbinom(n, 1, 0.5), levels = c(0, 1), labels = c("Male", "Female")),
+  age_wave1      = round(rnorm(n, 25, 3)),
+  income_wave1   = round(pmax(rlnorm(n, 0.7, 0.6), 0.3), 2),
+  bmi_wave1      = round(rnorm(n, 24, 3.5), 1),
+  age_wave2      = round(rnorm(n, 27, 3)),
+  income_wave2   = round(pmax(rlnorm(n, 0.9, 0.6), 0.3), 2),
+  bmi_wave2      = round(rnorm(n, 25, 3.8), 1),
+  age_wave3      = round(rnorm(n, 30, 3)),
+  income_wave3   = round(pmax(rlnorm(n, 1.0, 0.6), 0.3), 2),
+  bmi_wave3      = round(rnorm(n, 26, 4.0), 1)
+)
+
+df_training_raw |> dplyr::glimpse()
+```
+
+The columns `full_name`, `street_address`, and `date_of_birth` are direct identifiers. Even in a purely fictitious dataset, we treat them as if they were real to establish the correct habit.
+
+### Removing direct identifiers
+
+```{r}
+#| label: remove-identifiers
+
+df_training_anon <- df_training_raw |>
+  dplyr::select(-full_name, -street_address, -date_of_birth)
+
+df_training_anon |> dplyr::glimpse()
+```
+
+The name and address columns are gone entirely. The date of birth is also removed because it combined with any other information becomes strongly identifying.
+
+### Hashing an identifier
+
+Sometimes we need to preserve a unique per-subject identifier for linkage across files without revealing the identity. Hash the identifier with SHA-256:
+
+```{r}
+#| label: hash-identifier
+
+df_training_anon <- df_training_anon |>
+  dplyr::mutate(
+    subject_id_hashed = purrr::map_chr(subject_id, ~ digest::digest(.x, algo = "sha256"))
+  ) |>
+  dplyr::select(subject_id_hashed, dplyr::everything(), -subject_id)
+
+df_training_anon |>
+  dplyr::select(subject_id_hashed) |>
+  dplyr::slice_head(n = 3)
+```
+
+The `subject_id_hashed` column is a 64-character string that uniquely identifies each subject without revealing the original ID. Two files hashed with the same algorithm from the same source IDs will produce identical hashes, allowing linkage.
+
+### Saving the anonymized file separately
+
+```{r}
+#| label: save-anon
+#| eval: false
+
+fs::dir_create(here::here("data", "processed"))
+readr::write_csv(df_training_anon, here::here("data", "processed", "training_anonymized.csv"))
+```
+
+Never overwrite the raw file. Keep it in `data/raw/` (protected by `.gitignore`), and save the anonymized version in `data/processed/`.
+
+## Data integrity: checksums
+
+A checksum is a short fingerprint of a file computed by a cryptographic hash function. If a single byte of the file changes, the checksum changes completely. Checksums verify that a file has not been corrupted, altered, or replaced.
+
+### Generating a SHA-256 checksum
+
+```{r}
+#| label: generate-checksum
+#| eval: false
+
+# Save a temporary file to demonstrate
+tmp <- tempfile(fileext = ".csv")
+readr::write_csv(df_training_anon, tmp)
+
+# Generate SHA-256 checksum
+digest::digest(file = tmp, algo = "sha256")
+```
+
+The output is a 64-character hexadecimal string. It is deterministic — the same file always produces the same checksum.
+
+### The checksum manifest file
+
+For a project with multiple data files, maintain a manifest listing each file and its checksum. This lets you (or a collaborator) verify that no file has been altered.
+
+```{r}
+#| label: checksum-manifest
+#| eval: false
+
+# List all files in data/processed and compute their checksums
+files <- fs::dir_ls(here::here("data", "processed"))
+
+manifest <- tibble::tibble(
+  file     = fs::path_file(files),
+  size_kb  = round(fs::file_size(files) / 1024, 2),
+  sha256   = purrr::map_chr(files, ~ digest::digest(file = .x, algo = "sha256")),
+  computed = Sys.time()
+)
+
+readr::write_csv(manifest, here::here("docs", "checksums.csv"))
+```
+
+Commit `docs/checksums.csv` to git. When you (or a collaborator) reopens the project weeks later, running the same code and comparing the new manifest to the committed one immediately reveals whether any data file has been altered.
+
+## Documentation and coding conventions
+
+### Script header conventions
+
+Every script starts with a standardized header:
+
+```{r}
+### =========================================================================
+### 02_prepare_data.R
+### Case Study — Training Dataset
+### Reshape and clean the training dataset before analysis.
+###
+### Author: Your Name | ORCID: 0000-0000-0000-0000
+### Version: 1.0
+### Date: 2026-07-18
+### Depends on: 01_load_data.R
+### Produces: data/processed/training_long.csv
+### =========================================================================
+```
+
+The header answers four questions the reader will have:
+
+- **Who** wrote this script (author, ORCID).
+- **When** it was written and updated.
+- **What** it does (one line).
+- **How** it fits in the pipeline (what it depends on, what it produces).
+
+### Inline comments
+
+Comments explain *why*, not *what*. If the code is `x <- x + 1`, the comment `# increment x` is redundant. A useful comment would explain why x needs to be incremented in this context.
+
+Good:
+
+```{r}
+#| eval: false
+# Ceiling at 30 because the outcome is bounded by the days in a month
+upf_days <- pmin(rpois(n, lambda), 30)
+```
+
+Bad:
+
+```{r}
+#| eval: false
+# apply pmin
+upf_days <- pmin(rpois(n, lambda), 30)
+```
+
+### Naming conventions
+
+- **snake_case** for objects and functions: `df_baseline`, `compute_prevalence()`.
+- **Verbs for functions**, nouns for objects: `fit_model()`, `df_results`.
+- **Descriptive over short**: `df_baseline_perinatal` beats `df_bp`.
+- **Consistent prefixes**: all data frames start with `df_`, all fitted models with `fit_`, all plots with `p_`.
+
+### One script, one purpose
+
+A script should do one thing. If you have a script called `analysis.R` that loads data, cleans it, fits three models, and generates six plots, split it. The right modularity is:
+
+- `01_load_data.R` — read the raw file, save a preliminary object.
+- `02_clean_data.R` — apply cleaning transformations, save the clean object.
+- `03_fit_models.R` — fit each model, save the fitted objects.
+- `04_generate_plots.R` — produce the figures.
+
+## Modular script organization
+
+### Numbered scripts and execution order
+
+Numbering scripts (`01_`, `02_`, `03_`) makes the execution order visible. When someone opens your `scripts/` folder, they can read the scripts in order and understand the pipeline without a manual.
+
+Use two-digit prefixes to allow for insertion (`01_`, `02_`, `03_`, ..., `10_`, ..., `99_`).
+
+### Shared utilities and constants
+
+Some things belong to more than one script: the list of packages to load, the seed, constants like the cluster ID column name. Put these in `00_setup.R`:
+
+```{r}
+### =========================================================================
+### 00_setup.R
+### Case Study — Training Dataset
+### Load packages, set the seed, define constants.
+### =========================================================================
+
+pacman::p_load(
+  tidyverse,
+  here,
+  fs,
+  digest,
+  broom,
+  gtsummary
+)
+
+# Reproducibility
+GLOBAL_SEED <- 20260718
+set.seed(GLOBAL_SEED)
+
+# Column conventions
+CLUSTER_ID_COL <- "subject_id_hashed"
+WAVE_COL       <- "wave"
+```
+
+Every subsequent script starts with `source(here::here("scripts", "00_setup.R"))` to inherit the setup.
+
+### The master script
+
+`99_run_all.R` orchestrates the pipeline by sourcing every script in order:
+
+```{r}
+#| eval: false
+### =========================================================================
+### 99_run_all.R
+### Case Study — Training Dataset
+### Run the entire pipeline from raw data to final outputs.
+### =========================================================================
+
+source(here::here("scripts", "00_setup.R"))
+source(here::here("scripts", "01_load_data.R"))
+source(here::here("scripts", "02_anonymize.R"))
+source(here::here("scripts", "03_reshape_wide_to_long.R"))
+source(here::here("scripts", "04_descriptive_table.R"))
+source(here::here("scripts", "05_checksums.R"))
+
+message("Pipeline completed successfully.")
+```
+
+A collaborator (or your future self) can reproduce all outputs by opening the project and sourcing this file.
+
+## Reproducible reporting with Quarto
+
+Quarto generates reports (HTML, PDF, Word) from documents that mix text, code, and output. Every chunk of code runs when you render, so the report always reflects the current state of the analysis.
+
+### A minimal Quarto document
+
+Create a file `report.qmd` in `output/reports/`:
+
+```{bash}
+#| eval: false
+---
+title: "Training Dataset Report"
+author: "Your Name"
+date: today
+format:
+  html:
+    toc: true
+    embed-resources: true
+  pdf:
+    documentclass: article
+    toc: true
+---
+
+# Introduction
+
+Brief description of what this report covers.
+
+# Descriptive statistics
+```
+
+```{r}
+#| label: descriptive
+#| echo: false
+#| eval: false
+
+source(here::here("scripts", "00_setup.R"))
+df <- readr::read_csv(here::here("data", "processed", "training_long.csv"))
+
+df |>
+  gtsummary::tbl_summary(
+    by = wave,
+    include = c(sex, age, income, bmi)
+  )
+```
+
+# Session information
+
+```{r}
+#| label: sessioninfo
+#| echo: false
+
+sessionInfo()
+```
+
+
+Render the document with `quarto render output/reports/report.qmd`, or click the `Render` button in RStudio.
+
+Two features to note:
+
+- **`embed-resources: true`** for HTML — bundles all images and CSS into a single file, making it portable.
+- **`sessionInfo()`** at the end — records the R version, package versions, and operating system. Essential for reproducibility.
+
+### Parameterized reports
+
+Add parameters to run the same report with different inputs:
+
+```{bash}
+#| eval: false
+---
+title: "Wave-specific Report"
+params:
+  wave_num: 1
+---
+
+# Report for Wave `r params$wave_num`
+
+
+Render with `quarto render report.qmd -P wave_num:2` to produce the Wave 2 version.
+
+## The training dataset
+
+The dataset used for the challenges below is the small simulated cohort we anonymized in the section on anonymization. Save it to your `data/processed/` folder now:
+```
+
+
+```{r}
+#| label: save-training
+#| eval: false
+
+fs::dir_create(here::here("data", "processed"))
+readr::write_csv(df_training_anon, here::here("data", "processed", "training_wide.csv"))
+```
+
+The dataset has 200 subjects, three waves, and the following variables:
+
+- `subject_id_hashed` — hashed subject identifier
+- `sex` — Male / Female
+- `age_wave1`, `age_wave2`, `age_wave3` — age at each wave
+- `income_wave1`, `income_wave2`, `income_wave3` — income at each wave
+- `bmi_wave1`, `bmi_wave2`, `bmi_wave3` — BMI at each wave
+
+This dataset is deliberately small and simple. The challenges below focus on workflow, not on the substantive analysis of the data.
+
+## Challenges
+
+Each challenge has a deliverable. When you finish, commit your work to a GitHub repository. The last challenge asks you to push the whole project.
+
+### Challenge 1: initialize the project structure
+
+Create a new RStudio project called `training_case_study`. Inside it:
+
+- Create the folders described in "The folder structure convention".
+- Initialize `renv`.
+- Create a `.gitignore` file with the contents listed above.
+- Create an empty `README.md` explaining what the project is.
+
+**Deliverable**: a screenshot of the project's folder tree, taken from the RStudio Files pane.
+
+### Challenge 2: reshape wide to long
+
+The training dataset is in wide format. Reshape it to long format so that each row represents one subject-wave combination.
+
+- Column names should be `subject_id_hashed`, `sex`, `wave`, `age`, `income`, `bmi`.
+- Save the result to `data/processed/training_long.csv`.
+- Confirm that the number of rows equals 200 × 3 = 600.
+
+**Deliverable**: an R script `scripts/03_reshape_wide_to_long.R` that reads the wide file and writes the long file.
+
+### Challenge 3: anonymize the sensitive columns
+
+Suppose the raw training dataset had two additional columns not shown above: `full_name` and `street_address`. Modify your pipeline to:
+
+- Load the raw dataset (with the sensitive columns).
+- Remove `full_name` and `street_address`.
+- Hash `subject_id` into `subject_id_hashed`.
+- Save the anonymized version to `data/processed/training_anonymized.csv`.
+
+**Deliverable**: an R script `scripts/02_anonymize.R` that implements this pipeline.
+
+### Challenge 4: generate checksums for the raw and anonymized files
+
+Compute the SHA-256 checksum of every file in `data/processed/` and save the manifest to `docs/checksums.csv`.
+
+**Deliverable**: an R script `scripts/05_checksums.R` that produces the manifest.
+
+### Challenge 5: write a script with a professional header
+
+Take any one of the scripts from Challenges 2–4 and add a full professional header (author, ORCID, version, date, dependencies, outputs). Rewrite one comment in the script to explain the *why*, not the *what*.
+
+**Deliverable**: the revised script, committed to git.
+
+### Challenge 6: create a Quarto report
+
+Create `output/reports/training_report.qmd` that:
+
+- Reads the long-format dataset from `data/processed/`.
+- Includes a descriptive statistics table using `gtsummary::tbl_summary()`.
+- Includes at least one figure comparing BMI across waves.
+- Ends with a `sessionInfo()` chunk.
+- Renders to HTML.
+
+**Deliverable**: the rendered HTML file, opened in a browser.
+
+### Challenge 7: initialize git and make your first three commits
+
+Initialize git in the project, then make three commits:
+
+1.  First commit: everything except `data/` and `output/` (the initial scaffolding).
+2.  Second commit: the scripts from Challenges 2–4.
+3.  Third commit: the Quarto report from Challenge 6.
+
+**Deliverable**: the output of `git log --oneline` showing three commits.
+
+### Challenge 8: push to GitHub
+
+Create a new repository on GitHub called `training_case_study` and push your local repository to it.
+
+- Verify that no data files appear on GitHub (they should be blocked by `.gitignore`).
+- Verify that the scripts and the `README.md` are visible.
+
+**Deliverable**: the URL of your GitHub repository.
+
+### Challenge 9: verify anonymization before pushing
+
+Before every push, run a check to ensure no sensitive column has slipped in.
+
+- Write a script `scripts/98_check_anonymization.R` that reads every CSV in `data/processed/` and errors out if it finds columns named `name`, `address`, `dob`, or `subject_id` (unhashed).
+- Add a note in the `README.md` reminding contributors to run this check before pushing.
+
+**Deliverable**: the script and the updated `README.md`.
+
+### Challenge 10: complete run_all and verify reproducibility
+
+Write `scripts/99_run_all.R` that sources every script in order, from `00_setup.R` through `98_check_anonymization.R`.
+
+- Delete everything in `data/processed/` and `output/`.
+- Source `99_run_all.R`.
+- Verify that all files are regenerated and that the final checksums match the original manifest.
+
+**Deliverable**: a screenshot of the successfully-run `99_run_all.R` message, and the diff of the checksum files (before and after) showing they are identical.
+
+## Where to go from here
+
+The practices in this chapter — folder structure, version control, anonymization, checksums, professional documentation, modular scripts, reproducible reports — are what separate throwaway analyses from research infrastructure that outlives the researcher. Every subsequent chapter of this book, and every professional project you build, should apply these practices from the first commit.
+
+The next chapter introduces the full case study dataset — a four-wave birth cohort simulation — and applies the analytical techniques of the book to it. The dataset is structured according to the practices you just learned: modular generation scripts, IPW weights documented from the source, sensitive columns to exercise anonymization, and a Quarto reporting pipeline.
+
+::: callout-important
+## Status
+
+Chapter draft for v1.0.
+:::

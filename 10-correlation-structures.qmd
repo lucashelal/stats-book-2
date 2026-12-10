@@ -1,0 +1,568 @@
+---
+title: "Working Correlation Matrices"
+execute:
+  echo: true
+  eval: true
+  warning: false
+  message: false
+  error: false
+  include: true
+---
+
+# Working Correlation Matrices
+
+::: callout-note
+## Learning objectives
+
+By the end of this chapter, you will be able to:
+
+- Explain the historical motivation for the Generalized Estimating Equations (GEE) framework introduced by Liang and Zeger (1986).
+- Describe what a working correlation matrix is and why it is called "working".
+- Recognize and interpret the five main structures used in applied GEE: independence, exchangeable, AR(1), M-dependent, and unstructured.
+- Match a study design (repeated measurements, clustered survey, household data) to a plausible working correlation structure.
+- Understand why the sandwich variance estimator makes GEE robust to misspecification of the working correlation.
+- Choose an initial correlation structure for your own data and defend that choice in a manuscript.
+:::
+
+The Generalized Estimating Equations (GEE) framework has one central object that the analyst must choose before fitting any model: the **working correlation matrix**. Everything else — the software call, the interpretation of coefficients, the reporting in a manuscript — flows from this choice. This chapter is dedicated entirely to understanding what these matrices are, when each is plausible, and what happens when the choice is wrong.
+
+Before we look at the structures themselves, a short historical detour explains why the framework exists at all — and why the correlation is called "working" rather than "true".
+
+## A brief history: Liang and Zeger (1986)
+
+In the early 1980s, the analysis of correlated non-Gaussian outcomes — repeated binary measurements, longitudinal counts, clustered proportions — was an unresolved problem. Maximum likelihood estimation for generalized linear mixed models existed in principle but was computationally intractable for most realistic problems. Numerical integration over the random-effects distribution was expensive, convergence was fragile, and standard software could not handle it. Researchers who had longitudinal data with a non-Gaussian outcome faced two unpalatable options: force a Gaussian transformation on the outcome (losing interpretability), or fit a naïve GLM ignoring the correlation (getting biased standard errors).
+
+Kung-Yee Liang and Scott Zeger, both at Johns Hopkins, published a paper in *Biometrika* in 1986 titled "Longitudinal data analysis using generalized linear models" that changed the field. Their insight had two parts.
+
+**First**, they observed that in a GLM, the score equations that maximize the likelihood have the form
+
+$$\sum_{i=1}^{n} \mathbf{D}_i^{\top} \, \mathbf{V}_i^{-1} \, (\mathbf{y}_i - \boldsymbol\mu_i(\boldsymbol\beta)) = \mathbf{0},$$
+
+where $\mathbf{D}_i$ is the derivative of the mean with respect to the parameters, $\mathbf{V}_i$ is the covariance matrix of the observations, and $\mathbf{y}_i - \boldsymbol\mu_i$ is the vector of residuals. For independent data, $\mathbf{V}_i$ is diagonal. For correlated data, it is not. Liang and Zeger noticed that even if $\mathbf{V}_i$ is *misspecified* — replaced by a matrix that has the wrong correlation structure — the estimating equation still has expectation zero at the true $\boldsymbol\beta$, as long as the mean model $\boldsymbol\mu_i(\boldsymbol\beta)$ is correctly specified. This means the estimator $\hat{\boldsymbol\beta}$ is **consistent** for the true marginal mean parameters, regardless of the covariance assumption.
+
+**Second**, they proposed to estimate the variance of $\hat{\boldsymbol\beta}$ not from the misspecified $\mathbf{V}_i$, but from a **sandwich estimator** that uses the empirical variability of the residuals:
+
+$$\widehat{\operatorname{Var}}(\hat{\boldsymbol\beta}) = \mathbf{A}^{-1} \, \mathbf{B} \, \mathbf{A}^{-1},$$
+
+where $\mathbf{A}$ is the "bread" (a matrix built from the assumed model) and $\mathbf{B}$ is the "meat" (a matrix built from the observed residuals). If the assumed correlation is correct, the sandwich collapses to the usual model-based variance. If it is wrong, the sandwich still gives valid standard errors — asymptotically — because it takes the correlation from the data rather than from the model.
+
+The combination of these two insights meant that the analyst no longer needed to specify the *true* covariance structure — only a plausible one. Hence the term **working correlation**: it is the correlation the model works with while fitting, not necessarily the correlation that exists in the data. Efficiency (the tightness of the confidence intervals) depends on getting the working correlation close to the truth, but validity (whether the confidence intervals are calibrated) does not.
+
+This was a genuine breakthrough. It made longitudinal analysis of non-Gaussian outcomes routine, computationally cheap, and robust to modest misspecification. GEE became the default tool for marginal analysis of correlated data — clinical trials with repeated outcomes, cohort studies with follow-up waves, cluster-randomized trials, and family studies — and remains so today.
+
+## What a correlation matrix is (and is not)
+
+Before turning to the specific structures, a brief refresher on what a correlation matrix represents.
+
+A **correlation matrix** for a vector of measurements $Y_1, Y_2, \dots, Y_T$ is a $T \times T$ symmetric matrix whose entries are the pairwise Pearson correlations between measurements. The diagonal is always 1 (each measurement is perfectly correlated with itself). The off-diagonal entries are the correlations between pairs of measurements, ranging from $-1$ to $1$.
+
+$$\mathbf{R} = \begin{pmatrix}
+1 & \rho_{12} & \rho_{13} & \cdots & \rho_{1T} \\
+\rho_{12} & 1 & \rho_{23} & \cdots & \rho_{2T} \\
+\rho_{13} & \rho_{23} & 1 & \cdots & \rho_{3T} \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+\rho_{1T} & \rho_{2T} & \rho_{3T} & \cdots & 1
+\end{pmatrix}$$
+
+Three properties are worth pinning down:
+
+- **Correlation is not the same as covariance.** Covariance is $\operatorname{Cov}(Y_j, Y_k) = \sigma_j \sigma_k \rho_{jk}$. Correlation is covariance scaled by the standard deviations. GEE parameterizes the correlation directly, not the covariance, and treats variances separately through the mean-variance relationship of the assumed distribution.
+- **The matrix must be positive definite.** Not every pattern of numbers between $-1$ and $1$ is a valid correlation matrix. The structures we will study are chosen precisely so that they are guaranteed to be positive definite for any parameter values in their allowed range.
+- **In GEE, the correlation matrix describes observations within one cluster.** The correlation between two participants is assumed to be zero — participants are independent. The correlation between two measurements from the same participant is what the working correlation matrix models.
+
+Because participants are independent, the full covariance matrix of the entire dataset is **block-diagonal**: each block is one participant's $T \times T$ correlation matrix, and the blocks are stacked along the diagonal with zeros elsewhere. This block structure is what makes GEE computationally efficient.
+
+## A running example: monthly blood pressure follow-up
+
+To make the structures concrete, we simulate a follow-up study of 500 hypertensive patients, each measured monthly for eight months after starting a new antihypertensive medication.
+
+```{r}
+#| label: setup-corr
+#| message: false
+
+pacman::p_load(
+  tidyverse,      # dplyr, ggplot2, tibble, tidyr
+  MASS,           # mvrnorm() for multivariate normal simulation
+  patchwork,      # combining heatmaps side by side
+  scales          # color scales
+)
+
+set.seed(20260718)
+```
+
+### Simulating the data
+
+Each patient contributes eight measurements of systolic blood pressure (SBP). The true within-patient correlation structure is chosen to be AR(1) with $\rho = 0.65$: measurements closer in time are more strongly correlated than measurements farther apart. On top of this correlation, there is a mean trend — SBP decreases over time as the medication takes effect — and a covariate effect (age).
+
+```{r}
+#| label: simulate-bp
+
+n_patients <- 500
+n_visits   <- 8
+
+# Patient-level covariate
+age <- round(runif(n_patients, min = 45, max = 80))
+
+# True within-patient AR(1) correlation, rho = 0.65
+rho <- 0.65
+Sigma <- outer(1:n_visits, 1:n_visits, function(i, j) rho^abs(i - j)) * 12^2
+
+# Mean structure: baseline SBP = 150, decreasing 2 mmHg per visit,
+# with a positive age effect of 0.3 mmHg per year above 45
+mean_matrix <- t(sapply(age, function(a) {
+  150 - 2 * (1:n_visits - 1) + 0.3 * (a - 45)
+}))
+
+# Draw correlated errors and add to the mean
+errors <- MASS::mvrnorm(n = n_patients, mu = rep(0, n_visits), Sigma = Sigma)
+sbp_matrix <- mean_matrix + errors
+
+# Assemble long-format tibble
+df_bp <- tibble::tibble(
+  id    = rep(seq_len(n_patients), each = n_visits),
+  visit = rep(seq_len(n_visits), times = n_patients),
+  age   = rep(age, each = n_visits),
+  sbp   = as.vector(t(sbp_matrix))
+)
+
+df_bp |> dplyr::glimpse()
+```
+
+### Visualizing within-subject trajectories
+
+Before looking at the correlation matrix formally, it is useful to see what "within-subject correlation" looks like on the level of individual trajectories.
+
+```{r}
+#| label: spaghetti-plot
+#| fig-cap: "Individual blood pressure trajectories for 30 randomly chosen patients over 8 monthly visits."
+#| fig-width: 7
+#| fig-height: 4
+
+set.seed(1)
+sample_ids <- sample(unique(df_bp$id), 30)
+
+df_bp |>
+  dplyr::filter(id %in% sample_ids) |>
+  ggplot2::ggplot(ggplot2::aes(x = visit, y = sbp, group = id)) +
+  ggplot2::geom_line(alpha = 0.4, color = "steelblue") +
+  ggplot2::geom_smooth(
+    ggplot2::aes(group = NULL),
+    method = "loess", color = "black", se = FALSE, linewidth = 1
+  ) +
+  ggplot2::labs(
+    x = "Visit (month)",
+    y = "Systolic blood pressure (mmHg)"
+  ) +
+  ggplot2::theme_minimal(base_size = 11)
+```
+
+Two features are immediately visible. First, each patient has their own baseline level — some patients run consistently higher, others consistently lower. Second, within each patient, consecutive measurements tend to be closer to each other than measurements separated by many months. This is the "correlation between measurements from the same person" that we will now describe formally.
+
+### The empirical correlation matrix
+
+We compute the correlation between each pair of visits, using data from all patients:
+
+```{r}
+#| label: empirical-corr
+
+sbp_wide <- df_bp |>
+  tidyr::pivot_wider(id_cols = id, names_from = visit, values_from = sbp)
+
+empirical_R <- cor(sbp_wide[, -1])
+round(empirical_R, 2)
+```
+
+The estimated correlations follow the pattern expected from an AR(1) with $\rho \approx 0.65$: correlations near the diagonal are close to 0.65, correlations one step off are close to $0.65^2 \approx 0.42$, and correlations at the far corners are close to $0.65^7 \approx 0.05$. This is the pattern we will match with an AR(1) working correlation structure below.
+
+### A helper function to visualize any correlation matrix
+
+To compare the structures visually, we define a small function that turns any correlation matrix into a heatmap.
+
+```{r}
+#| label: plot-corr-helper
+
+plot_correlation <- function(R, title = "") {
+  R_df <- as.data.frame(R) |>
+    tibble::rownames_to_column("row") |>
+    tidyr::pivot_longer(-row, names_to = "col", values_to = "correlation") |>
+    dplyr::mutate(
+      row = as.integer(row),
+      col = as.integer(col)
+    )
+
+  ggplot2::ggplot(R_df, ggplot2::aes(x = col, y = row, fill = correlation)) +
+    ggplot2::geom_tile(color = "white", linewidth = 0.3) +
+    ggplot2::geom_text(
+      ggplot2::aes(label = sprintf("%.2f", correlation)),
+      size = 3, color = "black"
+    ) +
+    ggplot2::scale_fill_gradient2(
+      low = "white", mid = "#a6bddb", high = "#034e7b",
+      midpoint = 0.5, limits = c(0, 1)
+    ) +
+    ggplot2::scale_y_reverse(breaks = 1:nrow(R)) +
+    ggplot2::scale_x_continuous(breaks = 1:ncol(R), position = "top") +
+    ggplot2::labs(title = title, x = NULL, y = NULL) +
+    ggplot2::theme_minimal(base_size = 10) +
+    ggplot2::theme(
+      panel.grid = ggplot2::element_blank(),
+      legend.position = "none"
+    ) +
+    ggplot2::coord_equal()
+}
+```
+
+We can now render the empirical correlation matrix of the simulated data:
+
+```{r}
+#| label: empirical-heatmap
+#| fig-cap: "Empirical correlation matrix of the eight visits, computed from all 500 patients."
+#| fig-width: 5
+#| fig-height: 5
+
+plot_correlation(empirical_R, "Empirical correlation")
+```
+
+The clear diagonal pattern — high correlation near the diagonal, fading toward the corners — is what motivates the AR(1) structure. Other structures assume other patterns, and we now turn to each of them.
+
+## Independence
+
+### What it is
+
+The **independence** structure assumes that all off-diagonal correlations are zero: measurements within the same patient are treated as if they were independent of each other. The working correlation matrix is the identity matrix:
+
+$$\mathbf{R}_{\text{ind}} = \mathbf{I}_T = \begin{pmatrix}
+1 & 0 & 0 & \cdots & 0 \\
+0 & 1 & 0 & \cdots & 0 \\
+0 & 0 & 1 & \cdots & 0 \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+0 & 0 & 0 & \cdots & 1
+\end{pmatrix}$$
+
+```{r}
+#| label: R-independence
+#| fig-cap: "Independence working correlation structure. All off-diagonal entries are zero."
+#| fig-width: 5
+#| fig-height: 5
+
+R_ind <- diag(n_visits)
+plot_correlation(R_ind, "Independence")
+```
+
+### When it is plausible
+
+The independence structure is plausible when observations *within* what appears to be a cluster are, in fact, uncorrelated after accounting for the covariates. This is rare in longitudinal data, but not impossible: for example, if the covariates in the mean model already capture all the sources of shared variability (subject-level baseline, secular trend, treatment effects), then the residuals may indeed be uncorrelated within subjects.
+
+More commonly, the independence structure is chosen deliberately as the **starting point of a GEE analysis**: an analyst fits GEE with independence working correlation and lets the sandwich variance estimator correct the standard errors for whatever correlation exists in the data. This is a valid strategy and, thanks to the sandwich, produces asymptotically valid inference even when the assumed structure is wrong. It sacrifices efficiency — confidence intervals are wider than they would be under a well-chosen structure — but never validity.
+
+### The price of assuming it wrongly
+
+If the true correlation is positive (as it usually is in longitudinal data) and the analyst uses independence, the model treats each visit as contributing independent information about the covariate effects. The estimated coefficients are unbiased, but the model-based standard errors are systematically too small — because the model believes it has more independent information than it actually does. The sandwich variance corrects this, but only asymptotically; in small samples, independence working correlation combined with sandwich variance can be liberal (rejecting null hypotheses too often).
+
+## Exchangeable (compound symmetry)
+
+### What it is
+
+The **exchangeable** structure — also called compound symmetry — assumes that every pair of measurements within a cluster has the same correlation $\rho$:
+
+$$\mathbf{R}_{\text{exch}} = \begin{pmatrix}
+1 & \rho & \rho & \cdots & \rho \\
+\rho & 1 & \rho & \cdots & \rho \\
+\rho & \rho & 1 & \cdots & \rho \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+\rho & \rho & \rho & \cdots & 1
+\end{pmatrix}$$
+
+Only one parameter, $\rho$, is estimated from the data.
+
+```{r}
+#| label: R-exchangeable
+#| fig-cap: "Exchangeable working correlation structure with rho = 0.5. All off-diagonal entries share the same value."
+#| fig-width: 5
+#| fig-height: 5
+
+rho_exch <- 0.5
+R_exch <- matrix(rho_exch, nrow = n_visits, ncol = n_visits)
+diag(R_exch) <- 1
+plot_correlation(R_exch, "Exchangeable (ρ = 0.5)")
+```
+
+### When it is plausible
+
+The exchangeable structure is a natural fit for **clustered data with no natural ordering**. Examples:
+
+- **Household surveys**: two people living in the same household share a food environment, income, and neighborhood. There is no "first" or "second" household member — the correlation between any two members is roughly symmetric.
+- **Cluster-randomized trials**: patients within the same clinic share a physician, waiting room, and local practice culture. There is no ordering of patients within a clinic that would suggest one pair should be more correlated than another.
+- **Family studies of siblings**: siblings share genetic and environmental exposures roughly symmetrically, at least as a first approximation.
+
+The exchangeable structure is also the correlation implied by a **random-intercept GLMM** on the natural scale, so it is a convenient starting point when the analyst wants to compare marginal and conditional analyses.
+
+### When it fails
+
+Exchangeable fails when the correlation between pairs of measurements depends on how the measurements are related. In longitudinal data, this is almost always the case: measurements one month apart are more correlated than measurements six months apart. Fitting an exchangeable structure to true AR(1) data will underestimate the near-diagonal correlations and overestimate the far-corner ones, producing an inefficient (but still consistent, thanks to the sandwich) estimator.
+
+## AR(1) — autoregressive of order 1
+
+### What it is
+
+The **AR(1)** structure assumes that the correlation between two measurements decays geometrically with the number of time units between them. If $\rho$ is the correlation between consecutive measurements, then the correlation between measurements $k$ steps apart is $\rho^k$:
+
+$$\mathbf{R}_{\text{AR(1)}} = \begin{pmatrix}
+1 & \rho & \rho^2 & \cdots & \rho^{T-1} \\
+\rho & 1 & \rho & \cdots & \rho^{T-2} \\
+\rho^2 & \rho & 1 & \cdots & \rho^{T-3} \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+\rho^{T-1} & \rho^{T-2} & \rho^{T-3} & \cdots & 1
+\end{pmatrix}$$
+
+Like exchangeable, AR(1) has only one parameter, but it uses it very differently: instead of applying the same correlation to all pairs, it decays with distance.
+
+```{r}
+#| label: R-ar1
+#| fig-cap: "AR(1) working correlation structure with rho = 0.65. Correlation decays geometrically with distance from the diagonal."
+#| fig-width: 5
+#| fig-height: 5
+
+rho_ar1 <- 0.65
+R_ar1 <- outer(1:n_visits, 1:n_visits, function(i, j) rho_ar1^abs(i - j))
+plot_correlation(R_ar1, "AR(1), ρ = 0.65")
+```
+
+### When it is plausible
+
+AR(1) is the natural choice for **evenly-spaced longitudinal measurements of a smoothly evolving process**. Examples:
+
+- **Repeated biomarker measurements**: blood pressure, glucose, cholesterol measured at regular follow-up visits. The physiological process underlying the measurement has memory but not perfect memory; measurements close in time are similar, measurements far apart drift.
+- **Daily or weekly diaries**: symptom scores, dietary intake, physical activity measured at short, regular intervals.
+- **Repeated cognitive assessments**: cognition changes gradually with age, so nearby assessments are more similar than distant ones.
+
+### When it fails
+
+AR(1) fails when the underlying process is not smoothly evolving. Two common failure modes:
+
+- **Unevenly-spaced measurements**: AR(1) assumes that the "gap" between visits is measured in the same units for every pair. If some visits are one month apart and others are six months apart, the geometric decay assumption breaks down. In this case, a **continuous-time AR(1)** or an explicit time-based correlation model is more appropriate.
+- **Rapid mean-reverting processes**: if the true correlation between visit 1 and visit 8 is essentially zero, but the correlation between visits 1 and 2 is very high, AR(1) can still fit — but it may overestimate the correlation at intermediate distances. In this case, an **M-dependent** structure (next section) may fit better.
+
+## M-dependent
+
+### What it is
+
+The **M-dependent** structure assumes that measurements more than $m$ steps apart are uncorrelated, and that measurements within $m$ steps have distinct correlations. For $m = 2$:
+
+$$\mathbf{R}_{\text{M-dep, m=2}} = \begin{pmatrix}
+1 & \rho_1 & \rho_2 & 0 & 0 & 0 & 0 & 0 \\
+\rho_1 & 1 & \rho_1 & \rho_2 & 0 & 0 & 0 & 0 \\
+\rho_2 & \rho_1 & 1 & \rho_1 & \rho_2 & 0 & 0 & 0 \\
+0 & \rho_2 & \rho_1 & 1 & \rho_1 & \rho_2 & 0 & 0 \\
+0 & 0 & \rho_2 & \rho_1 & 1 & \rho_1 & \rho_2 & 0 \\
+0 & 0 & 0 & \rho_2 & \rho_1 & 1 & \rho_1 & \rho_2 \\
+0 & 0 & 0 & 0 & \rho_2 & \rho_1 & 1 & \rho_1 \\
+0 & 0 & 0 & 0 & 0 & \rho_2 & \rho_1 & 1
+\end{pmatrix}$$
+
+The structure has $m$ parameters ($\rho_1, \rho_2, \dots, \rho_m$), one for each lag up to $m$.
+
+```{r}
+#| label: R-mdep
+#| fig-cap: "M-dependent working correlation structure with m = 2, rho_1 = 0.60, rho_2 = 0.30. Off-diagonal entries beyond lag 2 are zero."
+#| fig-width: 5
+#| fig-height: 5
+
+rho_1 <- 0.60
+rho_2 <- 0.30
+R_mdep <- matrix(0, nrow = n_visits, ncol = n_visits)
+for (i in 1:n_visits) {
+  for (j in 1:n_visits) {
+    d <- abs(i - j)
+    R_mdep[i, j] <- dplyr::case_when(
+      d == 0 ~ 1,
+      d == 1 ~ rho_1,
+      d == 2 ~ rho_2,
+      TRUE   ~ 0
+    )
+  }
+}
+plot_correlation(R_mdep, "M-dependent (m = 2)")
+```
+
+### When it is plausible
+
+M-dependent is appropriate when there is a **finite-memory process** — a mechanism that induces correlation for a bounded number of steps and then vanishes. Examples:
+
+- **Lagged environmental exposures**: air pollution exposure may affect respiratory symptoms for a few days after exposure, but not indefinitely. Repeated symptom measurements have M-dependent structure with $m$ equal to the biological half-life of the exposure effect.
+- **Infectious disease follow-up**: recent infection status predicts near-future infection status through convalescent immunity, but not indefinitely. Correlation vanishes once immunity wanes.
+- **Menstrual cycle biomarkers**: hormonal measurements are correlated within a cycle but essentially independent across cycles.
+
+### When it fails
+
+M-dependent fails when the true correlation decays gradually rather than dropping abruptly to zero. In practice, most physiological processes decay smoothly, so AR(1) or a more flexible structure often outperforms M-dependent on real data. M-dependent is most useful when the analyst has a substantive reason — biological, physical, or design-based — to believe in a finite memory.
+
+## Unstructured
+
+### What it is
+
+The **unstructured** matrix imposes no structure at all: every pair of visits has its own correlation parameter, estimated from the data.
+
+$$\mathbf{R}_{\text{unstr}} = \begin{pmatrix}
+1 & \rho_{12} & \rho_{13} & \cdots & \rho_{1T} \\
+\rho_{12} & 1 & \rho_{23} & \cdots & \rho_{2T} \\
+\rho_{13} & \rho_{23} & 1 & \cdots & \rho_{3T} \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+\rho_{1T} & \rho_{2T} & \rho_{3T} & \cdots & 1
+\end{pmatrix}$$
+
+For $T$ visits, this structure has $T(T-1)/2$ parameters. For our 8-visit example, that is 28 parameters — one for each pair of time points.
+
+```{r}
+#| label: R-unstructured
+#| fig-cap: "An unstructured correlation matrix estimated from the simulated data. Each off-diagonal entry is a distinct parameter."
+#| fig-width: 5
+#| fig-height: 5
+
+plot_correlation(empirical_R, "Unstructured (empirical)")
+```
+
+The heatmap of the empirical correlation matrix from Section 5.3 *is* the unstructured estimate: it shows the observed correlation for each pair of visits, without imposing any pattern.
+
+### When it is plausible
+
+Unstructured is appropriate when:
+
+- The number of time points is small (say, 3 to 5), so the number of parameters remains manageable.
+- The sample size is large relative to the number of time points, so each correlation can be estimated with reasonable precision.
+- The analyst has no a priori reason to believe in any particular pattern of decay.
+- Diagnostic exploration of the empirical correlation matrix shows a pattern that does not match any parsimonious structure — for example, a "dip and rebound" driven by a study-specific event at one visit.
+
+### When it fails
+
+Unstructured fails when the number of parameters is too large for the data to support. With eight visits and 500 patients, 28 correlation parameters are estimable, but the estimates are noisy and can undermine efficiency. With three visits and 500 patients (only 3 parameters), unstructured is often the best choice. With ten visits and 100 patients (45 parameters), unstructured is unstable and should be avoided in favor of a parsimonious structure.
+
+## A comparative view
+
+The five structures we have seen impose very different assumptions on the same data. Here they are side by side, using the parameter values that best match the simulated dataset:
+
+```{r}
+#| label: comparative-view
+#| fig-cap: "The five working correlation structures compared side by side, using parameters calibrated to the simulated dataset."
+#| fig-width: 12
+#| fig-height: 6
+
+p_ind  <- plot_correlation(R_ind,  "Independence")
+p_exch <- plot_correlation(R_exch, "Exchangeable (ρ = 0.5)")
+p_ar1  <- plot_correlation(R_ar1,  "AR(1), ρ = 0.65")
+p_mdep <- plot_correlation(R_mdep, "M-dependent (m = 2)")
+p_uns  <- plot_correlation(empirical_R, "Unstructured (empirical)")
+
+(p_ind + p_exch + p_ar1) / (p_mdep + p_uns + patchwork::plot_spacer())
+```
+
+### A decision guide
+
+The following heuristics help match a study design to an initial working correlation choice.
+
+- **Clustered cross-sectional data** (households, clinics, families): start with **exchangeable**. If the cluster size varies substantially or there is a natural ordering within cluster, consider unstructured (small clusters) or a specific model.
+- **Longitudinal data with regular follow-up intervals** (monthly, yearly): start with **AR(1)**. If diagnostic plots suggest correlation persists longer than AR(1) would predict, consider adding an exchangeable component (compound-symmetric AR(1), which requires custom code or specialized packages).
+- **Longitudinal data with few time points** (2–5): start with **unstructured**. The number of parameters is small enough to be estimable, and no assumption is imposed beyond what the data support.
+- **Longitudinal data with many time points and small sample** (10+ visits, \<200 clusters): consider **AR(1)** or a **fixed structure** informed by substantive knowledge. Unstructured will be unstable.
+- **Data with lagged exposure effects of known duration**: consider **M-dependent** with $m$ set to the biological or physical persistence of the exposure.
+- **Uncertain or first-pass analysis**: use **independence** with the sandwich variance. You lose efficiency but retain validity. Report this as a robustness check even if you use a more efficient structure in the main analysis.
+
+## The robustness argument
+
+The most important insight of the Liang–Zeger framework is that the choice of working correlation matters less than intuition suggests. To see why, we run a small simulation: we generate data with a true AR(1) structure, then fit GEE with four different working correlations and compare the resulting coefficient estimates.
+
+```{r}
+#| label: robustness-sim
+#| message: false
+#| warning: false
+
+pacman::p_load(geepack)
+
+# Fit GEE with four working correlation structures
+gee_ind <- geepack::geeglm(
+  sbp ~ visit + age,
+  id      = id,
+  data    = df_bp,
+  family  = gaussian,
+  corstr  = "independence"
+)
+
+gee_exch <- geepack::geeglm(
+  sbp ~ visit + age,
+  id      = id,
+  data    = df_bp,
+  family  = gaussian,
+  corstr  = "exchangeable"
+)
+
+gee_ar1 <- geepack::geeglm(
+  sbp ~ visit + age,
+  id      = id,
+  data    = df_bp,
+  family  = gaussian,
+  corstr  = "ar1"
+)
+
+gee_uns <- geepack::geeglm(
+  sbp ~ visit + age,
+  id      = id,
+  data    = df_bp,
+  family  = gaussian,
+  corstr  = "unstructured"
+)
+
+# Compile the results
+extract_gee <- function(fit, label) {
+  s <- summary(fit)$coefficients
+  tibble::tibble(
+    working_corr = label,
+    term         = rownames(s),
+    estimate     = s[, "Estimate"],
+    std_error    = s[, "Std.err"]
+  )
+}
+
+results <- dplyr::bind_rows(
+  extract_gee(gee_ind,  "Independence"),
+  extract_gee(gee_exch, "Exchangeable"),
+  extract_gee(gee_ar1,  "AR(1)"),
+  extract_gee(gee_uns,  "Unstructured")
+)
+
+results |>
+  dplyr::filter(term != "(Intercept)") |>
+  dplyr::mutate(
+    estimate  = round(estimate, 3),
+    std_error = round(std_error, 3)
+  ) |>
+  tidyr::pivot_wider(
+    names_from  = working_corr,
+    values_from = c(estimate, std_error)
+  )
+```
+
+Two things to notice.
+
+**First**, the coefficient estimates for `visit` and `age` are essentially identical across all four working correlation structures. This is the consistency result: the estimating equations return the same $\hat{\boldsymbol\beta}$ regardless of the working correlation, up to sampling variability. The choice of correlation does not change the answer to "what is the effect of one additional visit on SBP?".
+
+**Second**, the standard errors differ, but not dramatically. The sandwich variance estimator draws information from the empirical variability of the residuals, so it corrects for whatever correlation the working structure got wrong. Independence, which imposes the wrong correlation entirely, still gives standard errors close to those from AR(1), which imposes the right one — because the sandwich has done the heavy lifting.
+
+The efficiency gain from choosing the correct structure is real but modest. The consistency of the point estimates is what makes GEE robust. In practice, this means the analyst can iterate on the working correlation without worrying that their conclusions will change materially.
+
+## Exercises
+
+1.  Modify the simulation in Section 5.3 to use an exchangeable correlation structure instead of AR(1). Refit GEE with all four working correlations and observe how the standard errors change. Which structure now gives the smallest standard errors, and why?
+
+2.  Re-run the empirical correlation matrix calculation in Section 5.3 on the first four visits only. Compare the resulting $4 \times 4$ correlation matrix with the parametric AR(1) matrix at the estimated $\hat{\rho}$. How similar are they? What does this tell you about the precision of the AR(1) approximation?
+
+3.  Simulate a dataset where two of the visits (say, visits 4 and 5) are correlated through a mechanism unrelated to time — for example, the same interviewer collected both. Fit GEE with AR(1) and with unstructured working correlations. Which one better recovers the coefficient estimates, and which one produces narrower confidence intervals?
+
+4.  Explain in your own words why the M-dependent structure with $m = 7$ in an 8-visit study is equivalent to the unstructured structure. What does this tell you about the M-dependent structure as a general-purpose tool?
+
+5.  Fit the four GEE models from Section 5.10 with the model-based (naïve, non-sandwich) standard errors instead of the sandwich standard errors. How much do the standard errors change across working correlations now? Why is the sandwich correction essential for the robustness argument?
+
+::: callout-important
+## Status
+
+Chapter draft for v1.0.
+:::

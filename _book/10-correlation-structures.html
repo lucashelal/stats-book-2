@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>10&nbsp; Working Correlation Matrices – Epidemiology and Statistical Methods for Observational Studies: Repeated Measure Analysis</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./11-gee.html" rel="next">
+<link href="./09-glmm.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./10-correlation-structures.html">Part V — The GEE Model</a></li><li class="breadcrumb-item"><a href="./10-correlation-structures.html"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Working Correlation Matrices</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Epidemiology and Statistical Methods for Observational Studies: Repeated Measure Analysis</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part I — Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-epidemiology.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction to Epidemiology</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-probability-descriptive.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction to Statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Inferential Statistics</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part II — Causality and Causal Inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-causality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Causality and Causal Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-dags-covariate-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Causal Inference and Directed Acyclic Graphs</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part III — Study Designs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-designs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Epidemiological Designs I: Cross-Sectional and Cohort Studies</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part IV — From Linear Models to GLMs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-linear-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Linear Models and the Violation of Independence</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-glm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Generalized Linear Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-glmm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Generalized Linear Mixed Models</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part V — The GEE Model</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-correlation-structures.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Working Correlation Matrices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-gee.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Practical Prerequisites for Fitting GEE</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-gee-applied.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Applying GEE to Birth Cohort Studies</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-missing-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Missing Data and Attrition</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part VI — Practice and Case Studies</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-professional-practices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Professional Practices in R Projects: A Training Environment</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-case-studies.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Case Study: End-to-End Analysis of a Four-Wave Birth Cohort</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part VII — Closing Thoughts</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-closing-thoughts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Closing Thoughts</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#working-correlation-matrices" id="toc-working-correlation-matrices" class="nav-link active" data-scroll-target="#working-correlation-matrices"><span class="header-section-number">11</span> Working Correlation Matrices</a>
+  <ul class="collapse">
+  <li><a href="#a-brief-history-liang-and-zeger-1986" id="toc-a-brief-history-liang-and-zeger-1986" class="nav-link" data-scroll-target="#a-brief-history-liang-and-zeger-1986"><span class="header-section-number">11.1</span> A brief history: Liang and Zeger (1986)</a></li>
+  <li><a href="#what-a-correlation-matrix-is-and-is-not" id="toc-what-a-correlation-matrix-is-and-is-not" class="nav-link" data-scroll-target="#what-a-correlation-matrix-is-and-is-not"><span class="header-section-number">11.2</span> What a correlation matrix is (and is not)</a></li>
+  <li><a href="#a-running-example-monthly-blood-pressure-follow-up" id="toc-a-running-example-monthly-blood-pressure-follow-up" class="nav-link" data-scroll-target="#a-running-example-monthly-blood-pressure-follow-up"><span class="header-section-number">11.3</span> A running example: monthly blood pressure follow-up</a>
+  <ul class="collapse">
+  <li><a href="#simulating-the-data" id="toc-simulating-the-data" class="nav-link" data-scroll-target="#simulating-the-data"><span class="header-section-number">11.3.1</span> Simulating the data</a></li>
+  <li><a href="#visualizing-within-subject-trajectories" id="toc-visualizing-within-subject-trajectories" class="nav-link" data-scroll-target="#visualizing-within-subject-trajectories"><span class="header-section-number">11.3.2</span> Visualizing within-subject trajectories</a></li>
+  <li><a href="#the-empirical-correlation-matrix" id="toc-the-empirical-correlation-matrix" class="nav-link" data-scroll-target="#the-empirical-correlation-matrix"><span class="header-section-number">11.3.3</span> The empirical correlation matrix</a></li>
+  <li><a href="#a-helper-function-to-visualize-any-correlation-matrix" id="toc-a-helper-function-to-visualize-any-correlation-matrix" class="nav-link" data-scroll-target="#a-helper-function-to-visualize-any-correlation-matrix"><span class="header-section-number">11.3.4</span> A helper function to visualize any correlation matrix</a></li>
+  </ul></li>
+  <li><a href="#independence" id="toc-independence" class="nav-link" data-scroll-target="#independence"><span class="header-section-number">11.4</span> Independence</a>
+  <ul class="collapse">
+  <li><a href="#what-it-is" id="toc-what-it-is" class="nav-link" data-scroll-target="#what-it-is"><span class="header-section-number">11.4.1</span> What it is</a></li>
+  <li><a href="#when-it-is-plausible" id="toc-when-it-is-plausible" class="nav-link" data-scroll-target="#when-it-is-plausible"><span class="header-section-number">11.4.2</span> When it is plausible</a></li>
+  <li><a href="#the-price-of-assuming-it-wrongly" id="toc-the-price-of-assuming-it-wrongly" class="nav-link" data-scroll-target="#the-price-of-assuming-it-wrongly"><span class="header-section-number">11.4.3</span> The price of assuming it wrongly</a></li>
+  </ul></li>
+  <li><a href="#exchangeable-compound-symmetry" id="toc-exchangeable-compound-symmetry" class="nav-link" data-scroll-target="#exchangeable-compound-symmetry"><span class="header-section-number">11.5</span> Exchangeable (compound symmetry)</a>
+  <ul class="collapse">
+  <li><a href="#what-it-is-1" id="toc-what-it-is-1" class="nav-link" data-scroll-target="#what-it-is-1"><span class="header-section-number">11.5.1</span> What it is</a></li>
+  <li><a href="#when-it-is-plausible-1" id="toc-when-it-is-plausible-1" class="nav-link" data-scroll-target="#when-it-is-plausible-1"><span class="header-section-number">11.5.2</span> When it is plausible</a></li>
+  <li><a href="#when-it-fails" id="toc-when-it-fails" class="nav-link" data-scroll-target="#when-it-fails"><span class="header-section-number">11.5.3</span> When it fails</a></li>
+  </ul></li>
+  <li><a href="#ar1-autoregressive-of-order-1" id="toc-ar1-autoregressive-of-order-1" class="nav-link" data-scroll-target="#ar1-autoregressive-of-order-1"><span class="header-section-number">11.6</span> AR(1) — autoregressive of order 1</a>
+  <ul class="collapse">
+  <li><a href="#what-it-is-2" id="toc-what-it-is-2" class="nav-link" data-scroll-target="#what-it-is-2"><span class="header-section-number">11.6.1</span> What it is</a></li>
+  <li><a href="#when-it-is-plausible-2" id="toc-when-it-is-plausible-2" class="nav-link" data-scroll-target="#when-it-is-plausible-2"><span class="header-section-number">11.6.2</span> When it is plausible</a></li>
+  <li><a href="#when-it-fails-1" id="toc-when-it-fails-1" class="nav-link" data-scroll-target="#when-it-fails-1"><span class="header-section-number">11.6.3</span> When it fails</a></li>
+  </ul></li>
+  <li><a href="#m-dependent" id="toc-m-dependent" class="nav-link" data-scroll-target="#m-dependent"><span class="header-section-number">11.7</span> M-dependent</a>
+  <ul class="collapse">
+  <li><a href="#what-it-is-3" id="toc-what-it-is-3" class="nav-link" data-scroll-target="#what-it-is-3"><span class="header-section-number">11.7.1</span> What it is</a></li>
+  <li><a href="#when-it-is-plausible-3" id="toc-when-it-is-plausible-3" class="nav-link" data-scroll-target="#when-it-is-plausible-3"><span class="header-section-number">11.7.2</span> When it is plausible</a></li>
+  <li><a href="#when-it-fails-2" id="toc-when-it-fails-2" class="nav-link" data-scroll-target="#when-it-fails-2"><span class="header-section-number">11.7.3</span> When it fails</a></li>
+  </ul></li>
+  <li><a href="#unstructured" id="toc-unstructured" class="nav-link" data-scroll-target="#unstructured"><span class="header-section-number">11.8</span> Unstructured</a>
+  <ul class="collapse">
+  <li><a href="#what-it-is-4" id="toc-what-it-is-4" class="nav-link" data-scroll-target="#what-it-is-4"><span class="header-section-number">11.8.1</span> What it is</a></li>
+  <li><a href="#when-it-is-plausible-4" id="toc-when-it-is-plausible-4" class="nav-link" data-scroll-target="#when-it-is-plausible-4"><span class="header-section-number">11.8.2</span> When it is plausible</a></li>
+  <li><a href="#when-it-fails-3" id="toc-when-it-fails-3" class="nav-link" data-scroll-target="#when-it-fails-3"><span class="header-section-number">11.8.3</span> When it fails</a></li>
+  </ul></li>
+  <li><a href="#a-comparative-view" id="toc-a-comparative-view" class="nav-link" data-scroll-target="#a-comparative-view"><span class="header-section-number">11.9</span> A comparative view</a>
+  <ul class="collapse">
+  <li><a href="#a-decision-guide" id="toc-a-decision-guide" class="nav-link" data-scroll-target="#a-decision-guide"><span class="header-section-number">11.9.1</span> A decision guide</a></li>
+  </ul></li>
+  <li><a href="#the-robustness-argument" id="toc-the-robustness-argument" class="nav-link" data-scroll-target="#the-robustness-argument"><span class="header-section-number">11.10</span> The robustness argument</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">11.11</span> Exercises</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./10-correlation-structures.html">Part V — The GEE Model</a></li><li class="breadcrumb-item"><a href="./10-correlation-structures.html"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Working Correlation Matrices</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Working Correlation Matrices</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="working-correlation-matrices" class="level1" data-number="11">
+<h1 data-number="11"><span class="header-section-number">11</span> Working Correlation Matrices</h1>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of this chapter, you will be able to:</p>
+<ul>
+<li>Explain the historical motivation for the Generalized Estimating Equations (GEE) framework introduced by Liang and Zeger (1986).</li>
+<li>Describe what a working correlation matrix is and why it is called “working”.</li>
+<li>Recognize and interpret the five main structures used in applied GEE: independence, exchangeable, AR(1), M-dependent, and unstructured.</li>
+<li>Match a study design (repeated measurements, clustered survey, household data) to a plausible working correlation structure.</li>
+<li>Understand why the sandwich variance estimator makes GEE robust to misspecification of the working correlation.</li>
+<li>Choose an initial correlation structure for your own data and defend that choice in a manuscript.</li>
+</ul>
+</div>
+</div>
+<p>The Generalized Estimating Equations (GEE) framework has one central object that the analyst must choose before fitting any model: the <strong>working correlation matrix</strong>. Everything else — the software call, the interpretation of coefficients, the reporting in a manuscript — flows from this choice. This chapter is dedicated entirely to understanding what these matrices are, when each is plausible, and what happens when the choice is wrong.</p>
+<p>Before we look at the structures themselves, a short historical detour explains why the framework exists at all — and why the correlation is called “working” rather than “true”.</p>
+<section id="a-brief-history-liang-and-zeger-1986" class="level2" data-number="11.1">
+<h2 data-number="11.1" class="anchored" data-anchor-id="a-brief-history-liang-and-zeger-1986"><span class="header-section-number">11.1</span> A brief history: Liang and Zeger (1986)</h2>
+<p>In the early 1980s, the analysis of correlated non-Gaussian outcomes — repeated binary measurements, longitudinal counts, clustered proportions — was an unresolved problem. Maximum likelihood estimation for generalized linear mixed models existed in principle but was computationally intractable for most realistic problems. Numerical integration over the random-effects distribution was expensive, convergence was fragile, and standard software could not handle it. Researchers who had longitudinal data with a non-Gaussian outcome faced two unpalatable options: force a Gaussian transformation on the outcome (losing interpretability), or fit a naïve GLM ignoring the correlation (getting biased standard errors).</p>
+<p>Kung-Yee Liang and Scott Zeger, both at Johns Hopkins, published a paper in <em>Biometrika</em> in 1986 titled “Longitudinal data analysis using generalized linear models” that changed the field. Their insight had two parts.</p>
+<p><strong>First</strong>, they observed that in a GLM, the score equations that maximize the likelihood have the form</p>
+<p><span class="math display">\[\sum_{i=1}^{n} \mathbf{D}_i^{\top} \, \mathbf{V}_i^{-1} \, (\mathbf{y}_i - \boldsymbol\mu_i(\boldsymbol\beta)) = \mathbf{0},\]</span></p>
+<p>where <span class="math inline">\(\mathbf{D}_i\)</span> is the derivative of the mean with respect to the parameters, <span class="math inline">\(\mathbf{V}_i\)</span> is the covariance matrix of the observations, and <span class="math inline">\(\mathbf{y}_i - \boldsymbol\mu_i\)</span> is the vector of residuals. For independent data, <span class="math inline">\(\mathbf{V}_i\)</span> is diagonal. For correlated data, it is not. Liang and Zeger noticed that even if <span class="math inline">\(\mathbf{V}_i\)</span> is <em>misspecified</em> — replaced by a matrix that has the wrong correlation structure — the estimating equation still has expectation zero at the true <span class="math inline">\(\boldsymbol\beta\)</span>, as long as the mean model <span class="math inline">\(\boldsymbol\mu_i(\boldsymbol\beta)\)</span> is correctly specified. This means the estimator <span class="math inline">\(\hat{\boldsymbol\beta}\)</span> is <strong>consistent</strong> for the true marginal mean parameters, regardless of the covariance assumption.</p>
+<p><strong>Second</strong>, they proposed to estimate the variance of <span class="math inline">\(\hat{\boldsymbol\beta}\)</span> not from the misspecified <span class="math inline">\(\mathbf{V}_i\)</span>, but from a <strong>sandwich estimator</strong> that uses the empirical variability of the residuals:</p>
+<p><span class="math display">\[\widehat{\operatorname{Var}}(\hat{\boldsymbol\beta}) = \mathbf{A}^{-1} \, \mathbf{B} \, \mathbf{A}^{-1},\]</span></p>
+<p>where <span class="math inline">\(\mathbf{A}\)</span> is the “bread” (a matrix built from the assumed model) and <span class="math inline">\(\mathbf{B}\)</span> is the “meat” (a matrix built from the observed residuals). If the assumed correlation is correct, the sandwich collapses to the usual model-based variance. If it is wrong, the sandwich still gives valid standard errors — asymptotically — because it takes the correlation from the data rather than from the model.</p>
+<p>The combination of these two insights meant that the analyst no longer needed to specify the <em>true</em> covariance structure — only a plausible one. Hence the term <strong>working correlation</strong>: it is the correlation the model works with while fitting, not necessarily the correlation that exists in the data. Efficiency (the tightness of the confidence intervals) depends on getting the working correlation close to the truth, but validity (whether the confidence intervals are calibrated) does not.</p>
+<p>This was a genuine breakthrough. It made longitudinal analysis of non-Gaussian outcomes routine, computationally cheap, and robust to modest misspecification. GEE became the default tool for marginal analysis of correlated data — clinical trials with repeated outcomes, cohort studies with follow-up waves, cluster-randomized trials, and family studies — and remains so today.</p>
+</section>
+<section id="what-a-correlation-matrix-is-and-is-not" class="level2" data-number="11.2">
+<h2 data-number="11.2" class="anchored" data-anchor-id="what-a-correlation-matrix-is-and-is-not"><span class="header-section-number">11.2</span> What a correlation matrix is (and is not)</h2>
+<p>Before turning to the specific structures, a brief refresher on what a correlation matrix represents.</p>
+<p>A <strong>correlation matrix</strong> for a vector of measurements <span class="math inline">\(Y_1, Y_2, \dots, Y_T\)</span> is a <span class="math inline">\(T \times T\)</span> symmetric matrix whose entries are the pairwise Pearson correlations between measurements. The diagonal is always 1 (each measurement is perfectly correlated with itself). The off-diagonal entries are the correlations between pairs of measurements, ranging from <span class="math inline">\(-1\)</span> to <span class="math inline">\(1\)</span>.</p>
+<p><span class="math display">\[\mathbf{R} = \begin{pmatrix}
+1 &amp; \rho_{12} &amp; \rho_{13} &amp; \cdots &amp; \rho_{1T} \\
+\rho_{12} &amp; 1 &amp; \rho_{23} &amp; \cdots &amp; \rho_{2T} \\
+\rho_{13} &amp; \rho_{23} &amp; 1 &amp; \cdots &amp; \rho_{3T} \\
+\vdots &amp; \vdots &amp; \vdots &amp; \ddots &amp; \vdots \\
+\rho_{1T} &amp; \rho_{2T} &amp; \rho_{3T} &amp; \cdots &amp; 1
+\end{pmatrix}\]</span></p>
+<p>Three properties are worth pinning down:</p>
+<ul>
+<li><strong>Correlation is not the same as covariance.</strong> Covariance is <span class="math inline">\(\operatorname{Cov}(Y_j, Y_k) = \sigma_j \sigma_k \rho_{jk}\)</span>. Correlation is covariance scaled by the standard deviations. GEE parameterizes the correlation directly, not the covariance, and treats variances separately through the mean-variance relationship of the assumed distribution.</li>
+<li><strong>The matrix must be positive definite.</strong> Not every pattern of numbers between <span class="math inline">\(-1\)</span> and <span class="math inline">\(1\)</span> is a valid correlation matrix. The structures we will study are chosen precisely so that they are guaranteed to be positive definite for any parameter values in their allowed range.</li>
+<li><strong>In GEE, the correlation matrix describes observations within one cluster.</strong> The correlation between two participants is assumed to be zero — participants are independent. The correlation between two measurements from the same participant is what the working correlation matrix models.</li>
+</ul>
+<p>Because participants are independent, the full covariance matrix of the entire dataset is <strong>block-diagonal</strong>: each block is one participant’s <span class="math inline">\(T \times T\)</span> correlation matrix, and the blocks are stacked along the diagonal with zeros elsewhere. This block structure is what makes GEE computationally efficient.</p>
+</section>
+<section id="a-running-example-monthly-blood-pressure-follow-up" class="level2" data-number="11.3">
+<h2 data-number="11.3" class="anchored" data-anchor-id="a-running-example-monthly-blood-pressure-follow-up"><span class="header-section-number">11.3</span> A running example: monthly blood pressure follow-up</h2>
+<p>To make the structures concrete, we simulate a follow-up study of 500 hypertensive patients, each measured monthly for eight months after starting a new antihypertensive medication.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pacman<span class="sc">::</span><span class="fu">p_load</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  tidyverse,      <span class="co"># dplyr, ggplot2, tibble, tidyr</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  MASS,           <span class="co"># mvrnorm() for multivariate normal simulation</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  patchwork,      <span class="co"># combining heatmaps side by side</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  scales          <span class="co"># color scales</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">20260718</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="simulating-the-data" class="level3" data-number="11.3.1">
+<h3 data-number="11.3.1" class="anchored" data-anchor-id="simulating-the-data"><span class="header-section-number">11.3.1</span> Simulating the data</h3>
+<p>Each patient contributes eight measurements of systolic blood pressure (SBP). The true within-patient correlation structure is chosen to be AR(1) with <span class="math inline">\(\rho = 0.65\)</span>: measurements closer in time are more strongly correlated than measurements farther apart. On top of this correlation, there is a mean trend — SBP decreases over time as the medication takes effect — and a covariate effect (age).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>n_patients <span class="ot">&lt;-</span> <span class="dv">500</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>n_visits   <span class="ot">&lt;-</span> <span class="dv">8</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Patient-level covariate</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>age <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">runif</span>(n_patients, <span class="at">min =</span> <span class="dv">45</span>, <span class="at">max =</span> <span class="dv">80</span>))</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># True within-patient AR(1) correlation, rho = 0.65</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>rho <span class="ot">&lt;-</span> <span class="fl">0.65</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>Sigma <span class="ot">&lt;-</span> <span class="fu">outer</span>(<span class="dv">1</span><span class="sc">:</span>n_visits, <span class="dv">1</span><span class="sc">:</span>n_visits, <span class="cf">function</span>(i, j) rho<span class="sc">^</span><span class="fu">abs</span>(i <span class="sc">-</span> j)) <span class="sc">*</span> <span class="dv">12</span><span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Mean structure: baseline SBP = 150, decreasing 2 mmHg per visit,</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># with a positive age effect of 0.3 mmHg per year above 45</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>mean_matrix <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(age, <span class="cf">function</span>(a) {</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="dv">150</span> <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="dv">1</span><span class="sc">:</span>n_visits <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">+</span> <span class="fl">0.3</span> <span class="sc">*</span> (a <span class="sc">-</span> <span class="dv">45</span>)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Draw correlated errors and add to the mean</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>errors <span class="ot">&lt;-</span> MASS<span class="sc">::</span><span class="fu">mvrnorm</span>(<span class="at">n =</span> n_patients, <span class="at">mu =</span> <span class="fu">rep</span>(<span class="dv">0</span>, n_visits), <span class="at">Sigma =</span> Sigma)</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>sbp_matrix <span class="ot">&lt;-</span> mean_matrix <span class="sc">+</span> errors</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Assemble long-format tibble</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>df_bp <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">id    =</span> <span class="fu">rep</span>(<span class="fu">seq_len</span>(n_patients), <span class="at">each =</span> n_visits),</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  <span class="at">visit =</span> <span class="fu">rep</span>(<span class="fu">seq_len</span>(n_visits), <span class="at">times =</span> n_patients),</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  <span class="at">age   =</span> <span class="fu">rep</span>(age, <span class="at">each =</span> n_visits),</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  <span class="at">sbp   =</span> <span class="fu">as.vector</span>(<span class="fu">t</span>(sbp_matrix))</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>df_bp <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 4,000
+Columns: 4
+$ id    &lt;int&gt; 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3…
+$ visit &lt;int&gt; 1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 4, 5, 6…
+$ age   &lt;dbl&gt; 50, 50, 50, 50, 50, 50, 50, 50, 71, 71, 71, 71, 71, 71, 71, 71, …
+$ sbp   &lt;dbl&gt; 159.8415, 155.9202, 154.0229, 149.8465, 155.4617, 146.0563, 146.…</code></pre>
+</div>
+</div>
+</section>
+<section id="visualizing-within-subject-trajectories" class="level3" data-number="11.3.2">
+<h3 data-number="11.3.2" class="anchored" data-anchor-id="visualizing-within-subject-trajectories"><span class="header-section-number">11.3.2</span> Visualizing within-subject trajectories</h3>
+<p>Before looking at the correlation matrix formally, it is useful to see what “within-subject correlation” looks like on the level of individual trajectories.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>sample_ids <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">unique</span>(df_bp<span class="sc">$</span>id), <span class="dv">30</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>df_bp <span class="sc">|&gt;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(id <span class="sc">%in%</span> sample_ids) <span class="sc">|&gt;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">ggplot</span>(ggplot2<span class="sc">::</span><span class="fu">aes</span>(<span class="at">x =</span> visit, <span class="at">y =</span> sbp, <span class="at">group =</span> id)) <span class="sc">+</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">geom_line</span>(<span class="at">alpha =</span> <span class="fl">0.4</span>, <span class="at">color =</span> <span class="st">"steelblue"</span>) <span class="sc">+</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">geom_smooth</span>(</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    ggplot2<span class="sc">::</span><span class="fu">aes</span>(<span class="at">group =</span> <span class="cn">NULL</span>),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">method =</span> <span class="st">"loess"</span>, <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">linewidth =</span> <span class="dv">1</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">labs</span>(</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Visit (month)"</span>,</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Systolic blood pressure (mmHg)"</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">11</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="10-correlation-structures_files/figure-html/spaghetti-plot-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Individual blood pressure trajectories for 30 randomly chosen patients over 8 monthly visits.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Two features are immediately visible. First, each patient has their own baseline level — some patients run consistently higher, others consistently lower. Second, within each patient, consecutive measurements tend to be closer to each other than measurements separated by many months. This is the “correlation between measurements from the same person” that we will now describe formally.</p>
+</section>
+<section id="the-empirical-correlation-matrix" class="level3" data-number="11.3.3">
+<h3 data-number="11.3.3" class="anchored" data-anchor-id="the-empirical-correlation-matrix"><span class="header-section-number">11.3.3</span> The empirical correlation matrix</h3>
+<p>We compute the correlation between each pair of visits, using data from all patients:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>sbp_wide <span class="ot">&lt;-</span> df_bp <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_wider</span>(<span class="at">id_cols =</span> id, <span class="at">names_from =</span> visit, <span class="at">values_from =</span> sbp)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>empirical_R <span class="ot">&lt;-</span> <span class="fu">cor</span>(sbp_wide[, <span class="sc">-</span><span class="dv">1</span>])</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(empirical_R, <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     1    2    3    4    5    6    7    8
+1 1.00 0.69 0.45 0.30 0.17 0.16 0.12 0.11
+2 0.69 1.00 0.66 0.45 0.29 0.24 0.20 0.16
+3 0.45 0.66 1.00 0.68 0.45 0.34 0.24 0.15
+4 0.30 0.45 0.68 1.00 0.66 0.48 0.34 0.25
+5 0.17 0.29 0.45 0.66 1.00 0.62 0.40 0.30
+6 0.16 0.24 0.34 0.48 0.62 1.00 0.60 0.42
+7 0.12 0.20 0.24 0.34 0.40 0.60 1.00 0.65
+8 0.11 0.16 0.15 0.25 0.30 0.42 0.65 1.00</code></pre>
+</div>
+</div>
+<p>The estimated correlations follow the pattern expected from an AR(1) with <span class="math inline">\(\rho \approx 0.65\)</span>: correlations near the diagonal are close to 0.65, correlations one step off are close to <span class="math inline">\(0.65^2 \approx 0.42\)</span>, and correlations at the far corners are close to <span class="math inline">\(0.65^7 \approx 0.05\)</span>. This is the pattern we will match with an AR(1) working correlation structure below.</p>
+</section>
+<section id="a-helper-function-to-visualize-any-correlation-matrix" class="level3" data-number="11.3.4">
+<h3 data-number="11.3.4" class="anchored" data-anchor-id="a-helper-function-to-visualize-any-correlation-matrix"><span class="header-section-number">11.3.4</span> A helper function to visualize any correlation matrix</h3>
+<p>To compare the structures visually, we define a small function that turns any correlation matrix into a heatmap.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>plot_correlation <span class="ot">&lt;-</span> <span class="cf">function</span>(R, <span class="at">title =</span> <span class="st">""</span>) {</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  R_df <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(R) <span class="sc">|&gt;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    tibble<span class="sc">::</span><span class="fu">rownames_to_column</span>(<span class="st">"row"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    tidyr<span class="sc">::</span><span class="fu">pivot_longer</span>(<span class="sc">-</span>row, <span class="at">names_to =</span> <span class="st">"col"</span>, <span class="at">values_to =</span> <span class="st">"correlation"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">row =</span> <span class="fu">as.integer</span>(row),</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">col =</span> <span class="fu">as.integer</span>(col)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">ggplot</span>(R_df, ggplot2<span class="sc">::</span><span class="fu">aes</span>(<span class="at">x =</span> col, <span class="at">y =</span> row, <span class="at">fill =</span> correlation)) <span class="sc">+</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    ggplot2<span class="sc">::</span><span class="fu">geom_tile</span>(<span class="at">color =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.3</span>) <span class="sc">+</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    ggplot2<span class="sc">::</span><span class="fu">geom_text</span>(</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>      ggplot2<span class="sc">::</span><span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, correlation)),</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>      <span class="at">size =</span> <span class="dv">3</span>, <span class="at">color =</span> <span class="st">"black"</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    ggplot2<span class="sc">::</span><span class="fu">scale_fill_gradient2</span>(</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>      <span class="at">low =</span> <span class="st">"white"</span>, <span class="at">mid =</span> <span class="st">"#a6bddb"</span>, <span class="at">high =</span> <span class="st">"#034e7b"</span>,</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>      <span class="at">midpoint =</span> <span class="fl">0.5</span>, <span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>)</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    ggplot2<span class="sc">::</span><span class="fu">scale_y_reverse</span>(<span class="at">breaks =</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(R)) <span class="sc">+</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    ggplot2<span class="sc">::</span><span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">ncol</span>(R), <span class="at">position =</span> <span class="st">"top"</span>) <span class="sc">+</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    ggplot2<span class="sc">::</span><span class="fu">labs</span>(<span class="at">title =</span> title, <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    ggplot2<span class="sc">::</span><span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">10</span>) <span class="sc">+</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    ggplot2<span class="sc">::</span><span class="fu">theme</span>(</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>      <span class="at">panel.grid =</span> ggplot2<span class="sc">::</span><span class="fu">element_blank</span>(),</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>      <span class="at">legend.position =</span> <span class="st">"none"</span></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    ggplot2<span class="sc">::</span><span class="fu">coord_equal</span>()</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>We can now render the empirical correlation matrix of the simulated data:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_correlation</span>(empirical_R, <span class="st">"Empirical correlation"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="10-correlation-structures_files/figure-html/empirical-heatmap-1.png" class="img-fluid figure-img" width="480"></p>
+<figcaption>Empirical correlation matrix of the eight visits, computed from all 500 patients.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The clear diagonal pattern — high correlation near the diagonal, fading toward the corners — is what motivates the AR(1) structure. Other structures assume other patterns, and we now turn to each of them.</p>
+</section>
+</section>
+<section id="independence" class="level2" data-number="11.4">
+<h2 data-number="11.4" class="anchored" data-anchor-id="independence"><span class="header-section-number">11.4</span> Independence</h2>
+<section id="what-it-is" class="level3" data-number="11.4.1">
+<h3 data-number="11.4.1" class="anchored" data-anchor-id="what-it-is"><span class="header-section-number">11.4.1</span> What it is</h3>
+<p>The <strong>independence</strong> structure assumes that all off-diagonal correlations are zero: measurements within the same patient are treated as if they were independent of each other. The working correlation matrix is the identity matrix:</p>
+<p><span class="math display">\[\mathbf{R}_{\text{ind}} = \mathbf{I}_T = \begin{pmatrix}
+1 &amp; 0 &amp; 0 &amp; \cdots &amp; 0 \\
+0 &amp; 1 &amp; 0 &amp; \cdots &amp; 0 \\
+0 &amp; 0 &amp; 1 &amp; \cdots &amp; 0 \\
+\vdots &amp; \vdots &amp; \vdots &amp; \ddots &amp; \vdots \\
+0 &amp; 0 &amp; 0 &amp; \cdots &amp; 1
+\end{pmatrix}\]</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>R_ind <span class="ot">&lt;-</span> <span class="fu">diag</span>(n_visits)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_correlation</span>(R_ind, <span class="st">"Independence"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="10-correlation-structures_files/figure-html/R-independence-1.png" class="img-fluid figure-img" width="480"></p>
+<figcaption>Independence working correlation structure. All off-diagonal entries are zero.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="when-it-is-plausible" class="level3" data-number="11.4.2">
+<h3 data-number="11.4.2" class="anchored" data-anchor-id="when-it-is-plausible"><span class="header-section-number">11.4.2</span> When it is plausible</h3>
+<p>The independence structure is plausible when observations <em>within</em> what appears to be a cluster are, in fact, uncorrelated after accounting for the covariates. This is rare in longitudinal data, but not impossible: for example, if the covariates in the mean model already capture all the sources of shared variability (subject-level baseline, secular trend, treatment effects), then the residuals may indeed be uncorrelated within subjects.</p>
+<p>More commonly, the independence structure is chosen deliberately as the <strong>starting point of a GEE analysis</strong>: an analyst fits GEE with independence working correlation and lets the sandwich variance estimator correct the standard errors for whatever correlation exists in the data. This is a valid strategy and, thanks to the sandwich, produces asymptotically valid inference even when the assumed structure is wrong. It sacrifices efficiency — confidence intervals are wider than they would be under a well-chosen structure — but never validity.</p>
+</section>
+<section id="the-price-of-assuming-it-wrongly" class="level3" data-number="11.4.3">
+<h3 data-number="11.4.3" class="anchored" data-anchor-id="the-price-of-assuming-it-wrongly"><span class="header-section-number">11.4.3</span> The price of assuming it wrongly</h3>
+<p>If the true correlation is positive (as it usually is in longitudinal data) and the analyst uses independence, the model treats each visit as contributing independent information about the covariate effects. The estimated coefficients are unbiased, but the model-based standard errors are systematically too small — because the model believes it has more independent information than it actually does. The sandwich variance corrects this, but only asymptotically; in small samples, independence working correlation combined with sandwich variance can be liberal (rejecting null hypotheses too often).</p>
+</section>
+</section>
+<section id="exchangeable-compound-symmetry" class="level2" data-number="11.5">
+<h2 data-number="11.5" class="anchored" data-anchor-id="exchangeable-compound-symmetry"><span class="header-section-number">11.5</span> Exchangeable (compound symmetry)</h2>
+<section id="what-it-is-1" class="level3" data-number="11.5.1">
+<h3 data-number="11.5.1" class="anchored" data-anchor-id="what-it-is-1"><span class="header-section-number">11.5.1</span> What it is</h3>
+<p>The <strong>exchangeable</strong> structure — also called compound symmetry — assumes that every pair of measurements within a cluster has the same correlation <span class="math inline">\(\rho\)</span>:</p>
+<p><span class="math display">\[\mathbf{R}_{\text{exch}} = \begin{pmatrix}
+1 &amp; \rho &amp; \rho &amp; \cdots &amp; \rho \\
+\rho &amp; 1 &amp; \rho &amp; \cdots &amp; \rho \\
+\rho &amp; \rho &amp; 1 &amp; \cdots &amp; \rho \\
+\vdots &amp; \vdots &amp; \vdots &amp; \ddots &amp; \vdots \\
+\rho &amp; \rho &amp; \rho &amp; \cdots &amp; 1
+\end{pmatrix}\]</span></p>
+<p>Only one parameter, <span class="math inline">\(\rho\)</span>, is estimated from the data.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>rho_exch <span class="ot">&lt;-</span> <span class="fl">0.5</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>R_exch <span class="ot">&lt;-</span> <span class="fu">matrix</span>(rho_exch, <span class="at">nrow =</span> n_visits, <span class="at">ncol =</span> n_visits)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">diag</span>(R_exch) <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_correlation</span>(R_exch, <span class="st">"Exchangeable (ρ = 0.5)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="10-correlation-structures_files/figure-html/R-exchangeable-1.png" class="img-fluid figure-img" width="480"></p>
+<figcaption>Exchangeable working correlation structure with rho = 0.5. All off-diagonal entries share the same value.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="when-it-is-plausible-1" class="level3" data-number="11.5.2">
+<h3 data-number="11.5.2" class="anchored" data-anchor-id="when-it-is-plausible-1"><span class="header-section-number">11.5.2</span> When it is plausible</h3>
+<p>The exchangeable structure is a natural fit for <strong>clustered data with no natural ordering</strong>. Examples:</p>
+<ul>
+<li><strong>Household surveys</strong>: two people living in the same household share a food environment, income, and neighborhood. There is no “first” or “second” household member — the correlation between any two members is roughly symmetric.</li>
+<li><strong>Cluster-randomized trials</strong>: patients within the same clinic share a physician, waiting room, and local practice culture. There is no ordering of patients within a clinic that would suggest one pair should be more correlated than another.</li>
+<li><strong>Family studies of siblings</strong>: siblings share genetic and environmental exposures roughly symmetrically, at least as a first approximation.</li>
+</ul>
+<p>The exchangeable structure is also the correlation implied by a <strong>random-intercept GLMM</strong> on the natural scale, so it is a convenient starting point when the analyst wants to compare marginal and conditional analyses.</p>
+</section>
+<section id="when-it-fails" class="level3" data-number="11.5.3">
+<h3 data-number="11.5.3" class="anchored" data-anchor-id="when-it-fails"><span class="header-section-number">11.5.3</span> When it fails</h3>
+<p>Exchangeable fails when the correlation between pairs of measurements depends on how the measurements are related. In longitudinal data, this is almost always the case: measurements one month apart are more correlated than measurements six months apart. Fitting an exchangeable structure to true AR(1) data will underestimate the near-diagonal correlations and overestimate the far-corner ones, producing an inefficient (but still consistent, thanks to the sandwich) estimator.</p>
+</section>
+</section>
+<section id="ar1-autoregressive-of-order-1" class="level2" data-number="11.6">
+<h2 data-number="11.6" class="anchored" data-anchor-id="ar1-autoregressive-of-order-1"><span class="header-section-number">11.6</span> AR(1) — autoregressive of order 1</h2>
+<section id="what-it-is-2" class="level3" data-number="11.6.1">
+<h3 data-number="11.6.1" class="anchored" data-anchor-id="what-it-is-2"><span class="header-section-number">11.6.1</span> What it is</h3>
+<p>The <strong>AR(1)</strong> structure assumes that the correlation between two measurements decays geometrically with the number of time units between them. If <span class="math inline">\(\rho\)</span> is the correlation between consecutive measurements, then the correlation between measurements <span class="math inline">\(k\)</span> steps apart is <span class="math inline">\(\rho^k\)</span>:</p>
+<p><span class="math display">\[\mathbf{R}_{\text{AR(1)}} = \begin{pmatrix}
+1 &amp; \rho &amp; \rho^2 &amp; \cdots &amp; \rho^{T-1} \\
+\rho &amp; 1 &amp; \rho &amp; \cdots &amp; \rho^{T-2} \\
+\rho^2 &amp; \rho &amp; 1 &amp; \cdots &amp; \rho^{T-3} \\
+\vdots &amp; \vdots &amp; \vdots &amp; \ddots &amp; \vdots \\
+\rho^{T-1} &amp; \rho^{T-2} &amp; \rho^{T-3} &amp; \cdots &amp; 1
+\end{pmatrix}\]</span></p>
+<p>Like exchangeable, AR(1) has only one parameter, but it uses it very differently: instead of applying the same correlation to all pairs, it decays with distance.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>rho_ar1 <span class="ot">&lt;-</span> <span class="fl">0.65</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>R_ar1 <span class="ot">&lt;-</span> <span class="fu">outer</span>(<span class="dv">1</span><span class="sc">:</span>n_visits, <span class="dv">1</span><span class="sc">:</span>n_visits, <span class="cf">function</span>(i, j) rho_ar1<span class="sc">^</span><span class="fu">abs</span>(i <span class="sc">-</span> j))</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_correlation</span>(R_ar1, <span class="st">"AR(1), ρ = 0.65"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="10-correlation-structures_files/figure-html/R-ar1-1.png" class="img-fluid figure-img" width="480"></p>
+<figcaption>AR(1) working correlation structure with rho = 0.65. Correlation decays geometrically with distance from the diagonal.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="when-it-is-plausible-2" class="level3" data-number="11.6.2">
+<h3 data-number="11.6.2" class="anchored" data-anchor-id="when-it-is-plausible-2"><span class="header-section-number">11.6.2</span> When it is plausible</h3>
+<p>AR(1) is the natural choice for <strong>evenly-spaced longitudinal measurements of a smoothly evolving process</strong>. Examples:</p>
+<ul>
+<li><strong>Repeated biomarker measurements</strong>: blood pressure, glucose, cholesterol measured at regular follow-up visits. The physiological process underlying the measurement has memory but not perfect memory; measurements close in time are similar, measurements far apart drift.</li>
+<li><strong>Daily or weekly diaries</strong>: symptom scores, dietary intake, physical activity measured at short, regular intervals.</li>
+<li><strong>Repeated cognitive assessments</strong>: cognition changes gradually with age, so nearby assessments are more similar than distant ones.</li>
+</ul>
+</section>
+<section id="when-it-fails-1" class="level3" data-number="11.6.3">
+<h3 data-number="11.6.3" class="anchored" data-anchor-id="when-it-fails-1"><span class="header-section-number">11.6.3</span> When it fails</h3>
+<p>AR(1) fails when the underlying process is not smoothly evolving. Two common failure modes:</p>
+<ul>
+<li><strong>Unevenly-spaced measurements</strong>: AR(1) assumes that the “gap” between visits is measured in the same units for every pair. If some visits are one month apart and others are six months apart, the geometric decay assumption breaks down. In this case, a <strong>continuous-time AR(1)</strong> or an explicit time-based correlation model is more appropriate.</li>
+<li><strong>Rapid mean-reverting processes</strong>: if the true correlation between visit 1 and visit 8 is essentially zero, but the correlation between visits 1 and 2 is very high, AR(1) can still fit — but it may overestimate the correlation at intermediate distances. In this case, an <strong>M-dependent</strong> structure (next section) may fit better.</li>
+</ul>
+</section>
+</section>
+<section id="m-dependent" class="level2" data-number="11.7">
+<h2 data-number="11.7" class="anchored" data-anchor-id="m-dependent"><span class="header-section-number">11.7</span> M-dependent</h2>
+<section id="what-it-is-3" class="level3" data-number="11.7.1">
+<h3 data-number="11.7.1" class="anchored" data-anchor-id="what-it-is-3"><span class="header-section-number">11.7.1</span> What it is</h3>
+<p>The <strong>M-dependent</strong> structure assumes that measurements more than <span class="math inline">\(m\)</span> steps apart are uncorrelated, and that measurements within <span class="math inline">\(m\)</span> steps have distinct correlations. For <span class="math inline">\(m = 2\)</span>:</p>
+<p><span class="math display">\[\mathbf{R}_{\text{M-dep, m=2}} = \begin{pmatrix}
+1 &amp; \rho_1 &amp; \rho_2 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\
+\rho_1 &amp; 1 &amp; \rho_1 &amp; \rho_2 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \\
+\rho_2 &amp; \rho_1 &amp; 1 &amp; \rho_1 &amp; \rho_2 &amp; 0 &amp; 0 &amp; 0 \\
+0 &amp; \rho_2 &amp; \rho_1 &amp; 1 &amp; \rho_1 &amp; \rho_2 &amp; 0 &amp; 0 \\
+0 &amp; 0 &amp; \rho_2 &amp; \rho_1 &amp; 1 &amp; \rho_1 &amp; \rho_2 &amp; 0 \\
+0 &amp; 0 &amp; 0 &amp; \rho_2 &amp; \rho_1 &amp; 1 &amp; \rho_1 &amp; \rho_2 \\
+0 &amp; 0 &amp; 0 &amp; 0 &amp; \rho_2 &amp; \rho_1 &amp; 1 &amp; \rho_1 \\
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; \rho_2 &amp; \rho_1 &amp; 1
+\end{pmatrix}\]</span></p>
+<p>The structure has <span class="math inline">\(m\)</span> parameters (<span class="math inline">\(\rho_1, \rho_2, \dots, \rho_m\)</span>), one for each lag up to <span class="math inline">\(m\)</span>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>rho_1 <span class="ot">&lt;-</span> <span class="fl">0.60</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>rho_2 <span class="ot">&lt;-</span> <span class="fl">0.30</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>R_mdep <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="at">nrow =</span> n_visits, <span class="at">ncol =</span> n_visits)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>n_visits) {</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (j <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>n_visits) {</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    d <span class="ot">&lt;-</span> <span class="fu">abs</span>(i <span class="sc">-</span> j)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    R_mdep[i, j] <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">case_when</span>(</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>      d <span class="sc">==</span> <span class="dv">0</span> <span class="sc">~</span> <span class="dv">1</span>,</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>      d <span class="sc">==</span> <span class="dv">1</span> <span class="sc">~</span> rho_1,</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>      d <span class="sc">==</span> <span class="dv">2</span> <span class="sc">~</span> rho_2,</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span>   <span class="sc">~</span> <span class="dv">0</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_correlation</span>(R_mdep, <span class="st">"M-dependent (m = 2)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="10-correlation-structures_files/figure-html/R-mdep-1.png" class="img-fluid figure-img" width="480"></p>
+<figcaption>M-dependent working correlation structure with m = 2, rho_1 = 0.60, rho_2 = 0.30. Off-diagonal entries beyond lag 2 are zero.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="when-it-is-plausible-3" class="level3" data-number="11.7.2">
+<h3 data-number="11.7.2" class="anchored" data-anchor-id="when-it-is-plausible-3"><span class="header-section-number">11.7.2</span> When it is plausible</h3>
+<p>M-dependent is appropriate when there is a <strong>finite-memory process</strong> — a mechanism that induces correlation for a bounded number of steps and then vanishes. Examples:</p>
+<ul>
+<li><strong>Lagged environmental exposures</strong>: air pollution exposure may affect respiratory symptoms for a few days after exposure, but not indefinitely. Repeated symptom measurements have M-dependent structure with <span class="math inline">\(m\)</span> equal to the biological half-life of the exposure effect.</li>
+<li><strong>Infectious disease follow-up</strong>: recent infection status predicts near-future infection status through convalescent immunity, but not indefinitely. Correlation vanishes once immunity wanes.</li>
+<li><strong>Menstrual cycle biomarkers</strong>: hormonal measurements are correlated within a cycle but essentially independent across cycles.</li>
+</ul>
+</section>
+<section id="when-it-fails-2" class="level3" data-number="11.7.3">
+<h3 data-number="11.7.3" class="anchored" data-anchor-id="when-it-fails-2"><span class="header-section-number">11.7.3</span> When it fails</h3>
+<p>M-dependent fails when the true correlation decays gradually rather than dropping abruptly to zero. In practice, most physiological processes decay smoothly, so AR(1) or a more flexible structure often outperforms M-dependent on real data. M-dependent is most useful when the analyst has a substantive reason — biological, physical, or design-based — to believe in a finite memory.</p>
+</section>
+</section>
+<section id="unstructured" class="level2" data-number="11.8">
+<h2 data-number="11.8" class="anchored" data-anchor-id="unstructured"><span class="header-section-number">11.8</span> Unstructured</h2>
+<section id="what-it-is-4" class="level3" data-number="11.8.1">
+<h3 data-number="11.8.1" class="anchored" data-anchor-id="what-it-is-4"><span class="header-section-number">11.8.1</span> What it is</h3>
+<p>The <strong>unstructured</strong> matrix imposes no structure at all: every pair of visits has its own correlation parameter, estimated from the data.</p>
+<p><span class="math display">\[\mathbf{R}_{\text{unstr}} = \begin{pmatrix}
+1 &amp; \rho_{12} &amp; \rho_{13} &amp; \cdots &amp; \rho_{1T} \\
+\rho_{12} &amp; 1 &amp; \rho_{23} &amp; \cdots &amp; \rho_{2T} \\
+\rho_{13} &amp; \rho_{23} &amp; 1 &amp; \cdots &amp; \rho_{3T} \\
+\vdots &amp; \vdots &amp; \vdots &amp; \ddots &amp; \vdots \\
+\rho_{1T} &amp; \rho_{2T} &amp; \rho_{3T} &amp; \cdots &amp; 1
+\end{pmatrix}\]</span></p>
+<p>For <span class="math inline">\(T\)</span> visits, this structure has <span class="math inline">\(T(T-1)/2\)</span> parameters. For our 8-visit example, that is 28 parameters — one for each pair of time points.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_correlation</span>(empirical_R, <span class="st">"Unstructured (empirical)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="10-correlation-structures_files/figure-html/R-unstructured-1.png" class="img-fluid figure-img" width="480"></p>
+<figcaption>An unstructured correlation matrix estimated from the simulated data. Each off-diagonal entry is a distinct parameter.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The heatmap of the empirical correlation matrix from Section 5.3 <em>is</em> the unstructured estimate: it shows the observed correlation for each pair of visits, without imposing any pattern.</p>
+</section>
+<section id="when-it-is-plausible-4" class="level3" data-number="11.8.2">
+<h3 data-number="11.8.2" class="anchored" data-anchor-id="when-it-is-plausible-4"><span class="header-section-number">11.8.2</span> When it is plausible</h3>
+<p>Unstructured is appropriate when:</p>
+<ul>
+<li>The number of time points is small (say, 3 to 5), so the number of parameters remains manageable.</li>
+<li>The sample size is large relative to the number of time points, so each correlation can be estimated with reasonable precision.</li>
+<li>The analyst has no a priori reason to believe in any particular pattern of decay.</li>
+<li>Diagnostic exploration of the empirical correlation matrix shows a pattern that does not match any parsimonious structure — for example, a “dip and rebound” driven by a study-specific event at one visit.</li>
+</ul>
+</section>
+<section id="when-it-fails-3" class="level3" data-number="11.8.3">
+<h3 data-number="11.8.3" class="anchored" data-anchor-id="when-it-fails-3"><span class="header-section-number">11.8.3</span> When it fails</h3>
+<p>Unstructured fails when the number of parameters is too large for the data to support. With eight visits and 500 patients, 28 correlation parameters are estimable, but the estimates are noisy and can undermine efficiency. With three visits and 500 patients (only 3 parameters), unstructured is often the best choice. With ten visits and 100 patients (45 parameters), unstructured is unstable and should be avoided in favor of a parsimonious structure.</p>
+</section>
+</section>
+<section id="a-comparative-view" class="level2" data-number="11.9">
+<h2 data-number="11.9" class="anchored" data-anchor-id="a-comparative-view"><span class="header-section-number">11.9</span> A comparative view</h2>
+<p>The five structures we have seen impose very different assumptions on the same data. Here they are side by side, using the parameter values that best match the simulated dataset:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>p_ind  <span class="ot">&lt;-</span> <span class="fu">plot_correlation</span>(R_ind,  <span class="st">"Independence"</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>p_exch <span class="ot">&lt;-</span> <span class="fu">plot_correlation</span>(R_exch, <span class="st">"Exchangeable (ρ = 0.5)"</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>p_ar1  <span class="ot">&lt;-</span> <span class="fu">plot_correlation</span>(R_ar1,  <span class="st">"AR(1), ρ = 0.65"</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>p_mdep <span class="ot">&lt;-</span> <span class="fu">plot_correlation</span>(R_mdep, <span class="st">"M-dependent (m = 2)"</span>)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>p_uns  <span class="ot">&lt;-</span> <span class="fu">plot_correlation</span>(empirical_R, <span class="st">"Unstructured (empirical)"</span>)</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>(p_ind <span class="sc">+</span> p_exch <span class="sc">+</span> p_ar1) <span class="sc">/</span> (p_mdep <span class="sc">+</span> p_uns <span class="sc">+</span> patchwork<span class="sc">::</span><span class="fu">plot_spacer</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="a-decision-guide" class="level3" data-number="11.9.1">
+<h3 data-number="11.9.1" class="anchored" data-anchor-id="a-decision-guide"><span class="header-section-number">11.9.1</span> A decision guide</h3>
+<p>The following heuristics help match a study design to an initial working correlation choice.</p>
+<ul>
+<li><strong>Clustered cross-sectional data</strong> (households, clinics, families): start with <strong>exchangeable</strong>. If the cluster size varies substantially or there is a natural ordering within cluster, consider unstructured (small clusters) or a specific model.</li>
+<li><strong>Longitudinal data with regular follow-up intervals</strong> (monthly, yearly): start with <strong>AR(1)</strong>. If diagnostic plots suggest correlation persists longer than AR(1) would predict, consider adding an exchangeable component (compound-symmetric AR(1), which requires custom code or specialized packages).</li>
+<li><strong>Longitudinal data with few time points</strong> (2–5): start with <strong>unstructured</strong>. The number of parameters is small enough to be estimable, and no assumption is imposed beyond what the data support.</li>
+<li><strong>Longitudinal data with many time points and small sample</strong> (10+ visits, &lt;200 clusters): consider <strong>AR(1)</strong> or a <strong>fixed structure</strong> informed by substantive knowledge. Unstructured will be unstable.</li>
+<li><strong>Data with lagged exposure effects of known duration</strong>: consider <strong>M-dependent</strong> with <span class="math inline">\(m\)</span> set to the biological or physical persistence of the exposure.</li>
+<li><strong>Uncertain or first-pass analysis</strong>: use <strong>independence</strong> with the sandwich variance. You lose efficiency but retain validity. Report this as a robustness check even if you use a more efficient structure in the main analysis.</li>
+</ul>
+</section>
+</section>
+<section id="the-robustness-argument" class="level2" data-number="11.10">
+<h2 data-number="11.10" class="anchored" data-anchor-id="the-robustness-argument"><span class="header-section-number">11.10</span> The robustness argument</h2>
+<p>The most important insight of the Liang–Zeger framework is that the choice of working correlation matters less than intuition suggests. To see why, we run a small simulation: we generate data with a true AR(1) structure, then fit GEE with four different working correlations and compare the resulting coefficient estimates.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>pacman<span class="sc">::</span><span class="fu">p_load</span>(geepack)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit GEE with four working correlation structures</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>gee_ind <span class="ot">&lt;-</span> geepack<span class="sc">::</span><span class="fu">geeglm</span>(</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  sbp <span class="sc">~</span> visit <span class="sc">+</span> age,</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">id      =</span> id,</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">data    =</span> df_bp,</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">family  =</span> gaussian,</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">corstr  =</span> <span class="st">"independence"</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>gee_exch <span class="ot">&lt;-</span> geepack<span class="sc">::</span><span class="fu">geeglm</span>(</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>  sbp <span class="sc">~</span> visit <span class="sc">+</span> age,</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">id      =</span> id,</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">data    =</span> df_bp,</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">family  =</span> gaussian,</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">corstr  =</span> <span class="st">"exchangeable"</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>gee_ar1 <span class="ot">&lt;-</span> geepack<span class="sc">::</span><span class="fu">geeglm</span>(</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>  sbp <span class="sc">~</span> visit <span class="sc">+</span> age,</span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">id      =</span> id,</span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">data    =</span> df_bp,</span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>  <span class="at">family  =</span> gaussian,</span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>  <span class="at">corstr  =</span> <span class="st">"ar1"</span></span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a>gee_uns <span class="ot">&lt;-</span> geepack<span class="sc">::</span><span class="fu">geeglm</span>(</span>
+<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a>  sbp <span class="sc">~</span> visit <span class="sc">+</span> age,</span>
+<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">id      =</span> id,</span>
+<span id="cb15-31"><a href="#cb15-31" aria-hidden="true" tabindex="-1"></a>  <span class="at">data    =</span> df_bp,</span>
+<span id="cb15-32"><a href="#cb15-32" aria-hidden="true" tabindex="-1"></a>  <span class="at">family  =</span> gaussian,</span>
+<span id="cb15-33"><a href="#cb15-33" aria-hidden="true" tabindex="-1"></a>  <span class="at">corstr  =</span> <span class="st">"unstructured"</span></span>
+<span id="cb15-34"><a href="#cb15-34" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-35"><a href="#cb15-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-36"><a href="#cb15-36" aria-hidden="true" tabindex="-1"></a><span class="co"># Compile the results</span></span>
+<span id="cb15-37"><a href="#cb15-37" aria-hidden="true" tabindex="-1"></a>extract_gee <span class="ot">&lt;-</span> <span class="cf">function</span>(fit, label) {</span>
+<span id="cb15-38"><a href="#cb15-38" aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> <span class="fu">summary</span>(fit)<span class="sc">$</span>coefficients</span>
+<span id="cb15-39"><a href="#cb15-39" aria-hidden="true" tabindex="-1"></a>  tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb15-40"><a href="#cb15-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">working_corr =</span> label,</span>
+<span id="cb15-41"><a href="#cb15-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">term         =</span> <span class="fu">rownames</span>(s),</span>
+<span id="cb15-42"><a href="#cb15-42" aria-hidden="true" tabindex="-1"></a>    <span class="at">estimate     =</span> s[, <span class="st">"Estimate"</span>],</span>
+<span id="cb15-43"><a href="#cb15-43" aria-hidden="true" tabindex="-1"></a>    <span class="at">std_error    =</span> s[, <span class="st">"Std.err"</span>]</span>
+<span id="cb15-44"><a href="#cb15-44" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb15-45"><a href="#cb15-45" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-46"><a href="#cb15-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-47"><a href="#cb15-47" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(</span>
+<span id="cb15-48"><a href="#cb15-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">extract_gee</span>(gee_ind,  <span class="st">"Independence"</span>),</span>
+<span id="cb15-49"><a href="#cb15-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">extract_gee</span>(gee_exch, <span class="st">"Exchangeable"</span>),</span>
+<span id="cb15-50"><a href="#cb15-50" aria-hidden="true" tabindex="-1"></a>  <span class="fu">extract_gee</span>(gee_ar1,  <span class="st">"AR(1)"</span>),</span>
+<span id="cb15-51"><a href="#cb15-51" aria-hidden="true" tabindex="-1"></a>  <span class="fu">extract_gee</span>(gee_uns,  <span class="st">"Unstructured"</span>)</span>
+<span id="cb15-52"><a href="#cb15-52" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-53"><a href="#cb15-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-54"><a href="#cb15-54" aria-hidden="true" tabindex="-1"></a>results <span class="sc">|&gt;</span></span>
+<span id="cb15-55"><a href="#cb15-55" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(term <span class="sc">!=</span> <span class="st">"(Intercept)"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-56"><a href="#cb15-56" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb15-57"><a href="#cb15-57" aria-hidden="true" tabindex="-1"></a>    <span class="at">estimate  =</span> <span class="fu">round</span>(estimate, <span class="dv">3</span>),</span>
+<span id="cb15-58"><a href="#cb15-58" aria-hidden="true" tabindex="-1"></a>    <span class="at">std_error =</span> <span class="fu">round</span>(std_error, <span class="dv">3</span>)</span>
+<span id="cb15-59"><a href="#cb15-59" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb15-60"><a href="#cb15-60" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_wider</span>(</span>
+<span id="cb15-61"><a href="#cb15-61" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_from  =</span> working_corr,</span>
+<span id="cb15-62"><a href="#cb15-62" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_from =</span> <span class="fu">c</span>(estimate, std_error)</span>
+<span id="cb15-63"><a href="#cb15-63" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 9
+  term  estimate_Independence estimate_Exchangeable `estimate_AR(1)`
+  &lt;chr&gt;                 &lt;dbl&gt;                 &lt;dbl&gt;            &lt;dbl&gt;
+1 visit                -1.99                 -1.99            -2.05 
+2 age                   0.318                 0.318            0.325
+# ℹ 5 more variables: estimate_Unstructured &lt;dbl&gt;,
+#   std_error_Independence &lt;dbl&gt;, std_error_Exchangeable &lt;dbl&gt;,
+#   `std_error_AR(1)` &lt;dbl&gt;, std_error_Unstructured &lt;dbl&gt;</code></pre>
+</div>
+</div>
+<p>Two things to notice.</p>
+<p><strong>First</strong>, the coefficient estimates for <code>visit</code> and <code>age</code> are essentially identical across all four working correlation structures. This is the consistency result: the estimating equations return the same <span class="math inline">\(\hat{\boldsymbol\beta}\)</span> regardless of the working correlation, up to sampling variability. The choice of correlation does not change the answer to “what is the effect of one additional visit on SBP?”.</p>
+<p><strong>Second</strong>, the standard errors differ, but not dramatically. The sandwich variance estimator draws information from the empirical variability of the residuals, so it corrects for whatever correlation the working structure got wrong. Independence, which imposes the wrong correlation entirely, still gives standard errors close to those from AR(1), which imposes the right one — because the sandwich has done the heavy lifting.</p>
+<p>The efficiency gain from choosing the correct structure is real but modest. The consistency of the point estimates is what makes GEE robust. In practice, this means the analyst can iterate on the working correlation without worrying that their conclusions will change materially.</p>
+</section>
+<section id="exercises" class="level2" data-number="11.11">
+<h2 data-number="11.11" class="anchored" data-anchor-id="exercises"><span class="header-section-number">11.11</span> Exercises</h2>
+<ol type="1">
+<li><p>Modify the simulation in Section 5.3 to use an exchangeable correlation structure instead of AR(1). Refit GEE with all four working correlations and observe how the standard errors change. Which structure now gives the smallest standard errors, and why?</p></li>
+<li><p>Re-run the empirical correlation matrix calculation in Section 5.3 on the first four visits only. Compare the resulting <span class="math inline">\(4 \times 4\)</span> correlation matrix with the parametric AR(1) matrix at the estimated <span class="math inline">\(\hat{\rho}\)</span>. How similar are they? What does this tell you about the precision of the AR(1) approximation?</p></li>
+<li><p>Simulate a dataset where two of the visits (say, visits 4 and 5) are correlated through a mechanism unrelated to time — for example, the same interviewer collected both. Fit GEE with AR(1) and with unstructured working correlations. Which one better recovers the coefficient estimates, and which one produces narrower confidence intervals?</p></li>
+<li><p>Explain in your own words why the M-dependent structure with <span class="math inline">\(m = 7\)</span> in an 8-visit study is equivalent to the unstructured structure. What does this tell you about the M-dependent structure as a general-purpose tool?</p></li>
+<li><p>Fit the four GEE models from Section 5.10 with the model-based (naïve, non-sandwich) standard errors instead of the sandwich standard errors. How much do the standard errors change across working correlations now? Why is the sandwich correction essential for the robustness argument?</p></li>
+</ol>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Status
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Chapter draft for v1.0.</p>
+</div>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./09-glmm.html" class="pagination-link" aria-label="Generalized Linear Mixed Models">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Generalized Linear Mixed Models</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./11-gee.html" class="pagination-link" aria-label="Practical Prerequisites for Fitting GEE">
+        <span class="nav-page-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Practical Prerequisites for Fitting GEE</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

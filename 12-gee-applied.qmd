@@ -1,0 +1,634 @@
+---
+title: "Applying GEE to Birth Cohort Studies"
+execute:
+  echo: true
+  eval: true
+  warning: false
+  message: false
+  error: false
+  include: true
+---
+
+# Applying GEE to Birth Cohort Studies
+
+::: callout-note
+## Learning objectives
+
+By the end of this chapter, you will be able to:
+
+- Recognize the birth cohort as a paradigmatic setting for GEE analysis.
+- Distinguish time-invariant perinatal exposures from time-varying covariates and model each appropriately.
+- Fit GEE models for continuous and binary outcomes across multiple follow-up waves.
+- Compare GEE results with the alternative analytical strategies commonly used in birth cohort papers — separate wave-by-wave regressions, wide-format change scores, and pooled analyses that ignore clustering — and articulate the specific gains from GEE.
+- Handle attrition and the retrospective component of a follow-up wave through appropriate stratification and sensitivity analyses.
+- Report a GEE analysis of a birth cohort in a manuscript, meeting STROBE standards.
+:::
+
+Birth cohorts are the archetypal setting for GEE. They combine three features that GEE was designed to handle: a fixed set of individuals followed over time, a strong within-person correlation that persists across decades, and a range of outcomes — continuous, binary, count — that require different link functions but share the same analytical infrastructure. This chapter takes a simulated four-wave birth cohort and walks through two full GEE analyses on it — one for a continuous outcome, one for a binary outcome — comparing each with the alternative analytical strategies that appear routinely in the birth cohort literature and showing what GEE adds.
+
+## The birth cohort as a longitudinal design
+
+A birth cohort recruits a fixed set of individuals at (or near) birth and follows them at intervals across the life course. The temporal skeleton varies between cohorts but typically includes some combination of:
+
+- A **perinatal baseline** capturing pregnancy, delivery, and neonatal characteristics.
+- One or more **childhood follow-ups**, usually between ages 5 and 12.
+- One or more **adolescent follow-ups**, around ages 15 to 20.
+- One or more **adult follow-ups**, from the third decade onward.
+
+Between waves, exposures accumulate and outcomes emerge. The analytical question is almost always some version of: *how do early-life factors — measured at baseline — shape health outcomes measured later, and how do these effects evolve over time?* This is not a single-outcome question. It is a family of questions, indexed by the wave at which the outcome is measured. GEE fits this structure naturally.
+
+Three features of birth cohorts make GEE especially well-suited:
+
+- **The number of waves is small** (typically 3 to 6). This is the regime where working correlation structures are estimable and comparable, and where the choice between exchangeable, AR(1), and unstructured has real consequences.
+- **The gaps between waves are large and irregular** (years to decades). This breaks the AR(1) assumption of geometric decay with equal spacing, and often makes exchangeable or unstructured more appropriate.
+- **Attrition and the retrospective component of some waves** create a missing data problem that is rarely MCAR and that requires explicit sensitivity analyses. Standard GEE has known limitations here, which we address in the second half of the chapter.
+
+## Choosing the cluster
+
+The natural clustering unit in a birth cohort is the **child** — one row per child-wave, with the child ID serving as the cluster identifier in the GEE call. Within-child measurements across waves are correlated; measurements from different children are treated as independent.
+
+Two exceptions where a different cluster is appropriate:
+
+- When the outcome is a **maternal characteristic** (maternal BMI, maternal blood pressure across pregnancies), the mother is the cluster.
+- When the study includes **siblings** or **household-nested designs**, the mother or household becomes a higher-level cluster, and either a multilevel GEE or a GLMM is preferable.
+
+In this chapter we consider a design without siblings and with all outcomes measured on the child, so the child ID is the cluster. The mother's characteristics (age at birth, education, income at baseline) are covariates that are constant within a child but vary between children.
+
+## Time-invariant vs. time-varying variables
+
+A birth cohort's variables fall into two categories:
+
+**Time-invariant** variables are fixed at birth and enter the model as constants. Perinatal exposures like birth weight, gestational age, mode of delivery, and maternal characteristics at delivery all belong here. Their effects can vary over time (a birth weight effect on BMI at age 7 need not equal the effect on BMI at age 30), and this is modeled by including interactions with wave.
+
+**Time-varying** variables update at each wave. Current family income, current maternal education (if she continues studying), and current household composition are examples. These enter the model as one value per wave for each child. In birth cohorts, time-varying covariates are relatively few because most exposures of interest are measured at baseline.
+
+The distinction matters for how the coefficients are interpreted. A birth weight coefficient in a GEE with four waves represents the *marginal effect* of birth weight on the outcome, averaged over the population and over the follow-up period. A current income coefficient represents the marginal effect of a change in current income at any given wave. When an exposure is time-invariant, its coefficient describes a lifelong effect; when it is time-varying, its coefficient describes a contemporaneous effect.
+
+## Simulating a four-wave birth cohort dataset
+
+We simulate a cohort of 2,000 children measured at four waves: perinatal baseline (Wave 0), childhood at \~7 years (Wave 1), adolescence at \~18 years (Wave 2), and young adulthood at \~30 years (Wave 3). The variable names are generic and do not correspond to any real cohort.
+
+```{r}
+#| label: setup-cohort
+#| message: false
+
+pacman::p_load(
+  tidyverse,       # dplyr, ggplot2, tibble, tidyr
+  MASS,            # mvrnorm() for correlated errors
+  geepack,         # geeglm() for GEE
+  gtsummary,       # publication-ready tables
+  broom,           # tidy() for model output
+  patchwork,       # combining plots
+  sandwich,        # cluster-robust SEs for the naïve comparisons
+  lmtest           # coeftest() with robust SE
+)
+
+set.seed(20260718)
+```
+
+### Baseline covariates
+
+Each child has a set of perinatal and maternal characteristics measured at Wave 0. Distributions are calibrated to values plausible for a low- to middle-income setting.
+
+```{r}
+#| label: sim-baseline
+
+n_children <- 2000
+
+df_baseline <- tibble::tibble(
+  child_id                = seq_len(n_children),
+  sex                     = factor(rbinom(n_children, 1, 0.51),
+                                   levels = c(0, 1), labels = c("Male", "Female")),
+  birth_weight_kg         = pmax(rnorm(n_children, mean = 3.15, sd = 0.55), 1.0),
+  gestational_age_weeks   = pmin(pmax(round(rnorm(n_children, 39, 2)), 27), 42),
+  mode_of_delivery        = factor(rbinom(n_children, 1, 0.35),
+                                   levels = c(0, 1), labels = c("Vaginal", "Cesarean")),
+  maternal_age_baseline   = round(rnorm(n_children, 26, 6)),
+  maternal_edu_baseline   = factor(sample(c("Low", "Medium", "High"),
+                                          n_children, replace = TRUE,
+                                          prob = c(0.35, 0.50, 0.15)),
+                                   levels = c("Low", "Medium", "High")),
+  family_income_baseline  = pmax(rlnorm(n_children, meanlog = 0.7, sdlog = 0.7), 0.3)
+) |>
+  dplyr::mutate(
+    low_birth_weight = as.integer(birth_weight_kg < 2.5),
+    preterm          = as.integer(gestational_age_weeks < 37)
+  )
+
+df_baseline |> dplyr::glimpse()
+```
+
+### Follow-up waves
+
+Waves 1, 2, and 3 contain the time-varying variables: current family income, BMI z-score, and its dichotomization into overweight. We generate the outcome with an underlying data-generating process that includes (i) an effect of baseline family income on BMI z-score that accumulates over time, (ii) an effect of low birth weight that is largest in childhood and attenuates by adulthood, (iii) a general secular tendency for BMI z-score to increase with age, and (iv) a child-level random intercept that induces within-child correlation across waves.
+
+```{r}
+#| label: sim-followup
+
+set.seed(20260718)
+
+# Wave-specific child-level intercepts (induce within-child correlation)
+u_i <- rnorm(n_children, mean = 0, sd = 0.40)
+
+# Wave-specific time shocks (mean of overweight increases from childhood to adulthood)
+wave_shift <- c("1" = 0, "2" = 0.25, "3" = 0.50)
+
+df_followup <- tidyr::expand_grid(
+  child_id = seq_len(n_children),
+  wave     = c(1, 2, 3)
+) |>
+  dplyr::left_join(df_baseline, by = "child_id") |>
+  dplyr::mutate(
+    # Time-varying: current family income shifts with wave and baseline income
+    family_income_current = pmax(
+      family_income_baseline * exp(0.1 * (wave - 1)) *
+        exp(rnorm(dplyr::n(), 0, 0.15)),
+      0.3
+    ),
+    # BMI z-score: linear combination of baseline exposures + wave + random intercept
+    bmi_z = 0.15 * (wave - 2) +                                        # secular increase
+            (-0.10) * (family_income_baseline - 2) +                   # low income -> higher BMI
+            (-0.05) * (family_income_current - 2) +                    # small contemporaneous effect
+            0.25 * low_birth_weight * (wave <= 2) +                    # LBW effect early
+            0.10 * (mode_of_delivery == "Cesarean") +                  # cesarean effect
+            ifelse(maternal_edu_baseline == "Low", 0.15,
+                   ifelse(maternal_edu_baseline == "Medium", 0.05, 0)) +
+            wave_shift[as.character(wave)] +
+            u_i[child_id] +
+            rnorm(dplyr::n(), 0, 0.75),
+    # Overweight: dichotomized at +1 SD
+    overweight = as.integer(bmi_z >= 1.0),
+    # Systolic BP: only measured in adolescence and adulthood
+    sbp_mmhg = ifelse(wave >= 2,
+                      110 + 4 * (wave - 2) +                            # rises with age
+                        2.5 * (bmi_z) +                                 # BMI effect
+                        0.8 * (mode_of_delivery == "Cesarean") +
+                        rnorm(dplyr::n(), 0, 8),
+                      NA)
+  ) |>
+  dplyr::select(child_id, wave, family_income_current, bmi_z, overweight, sbp_mmhg)
+
+df_followup |> dplyr::glimpse()
+```
+
+### Introducing attrition and the retrospective wave 2 component
+
+Real birth cohorts do not deliver all children at every wave. We simulate two features: differential attrition across waves, and a retrospective component at Wave 2 in which some participants who were lost to follow-up are recovered through record linkage.
+
+```{r}
+#| label: sim-attrition
+
+set.seed(1)
+
+# Attrition probability increases with low baseline income and low maternal education
+attrition_prob <- with(df_baseline,
+  plogis(-1.5 +
+         (-0.5) * (family_income_baseline - 2) +
+         0.4 * (maternal_edu_baseline == "Low") +
+         (-0.3) * (maternal_edu_baseline == "High"))
+)
+
+# Independent draws for each wave
+lost_wave1 <- rbinom(n_children, 1, attrition_prob * 0.5) == 1
+lost_wave2 <- rbinom(n_children, 1, attrition_prob)       == 1
+lost_wave3 <- rbinom(n_children, 1, attrition_prob * 1.2) == 1
+
+# Retrospective recovery at Wave 2: 30% of those lost at Wave 2 are recovered
+recovered_wave2 <- lost_wave2 & (rbinom(n_children, 1, 0.30) == 1)
+
+# Wave 2 source indicator: "native" if not lost, "retrospective" if recovered
+df_followup <- df_followup |>
+  dplyr::mutate(
+    lost = dplyr::case_when(
+      wave == 1 & lost_wave1[child_id] ~ TRUE,
+      wave == 2 & lost_wave2[child_id] & !recovered_wave2[child_id] ~ TRUE,
+      wave == 3 & lost_wave3[child_id] ~ TRUE,
+      TRUE ~ FALSE
+    ),
+    wave2_source = dplyr::case_when(
+      wave != 2 ~ NA_character_,
+      recovered_wave2[child_id] ~ "Retrospective",
+      TRUE ~ "Native"
+    )
+  ) |>
+  dplyr::filter(!lost) |>
+  dplyr::select(-lost)
+
+# Merge with baseline for the analytic dataset
+df_cohort <- df_followup |>
+  dplyr::left_join(df_baseline, by = "child_id")
+
+df_cohort |> dplyr::glimpse()
+```
+
+### Sample sizes across waves
+
+```{r}
+#| label: n-per-wave
+
+df_cohort |>
+  dplyr::group_by(wave) |>
+  dplyr::summarise(
+    n_children = dplyr::n_distinct(child_id),
+    n_with_bmi = sum(!is.na(bmi_z))
+  )
+```
+
+The three follow-up waves each retain a large majority of the original 2,000 children, with attrition concentrated in Wave 3 as expected.
+
+## Application 1: BMI z-score across three follow-up waves
+
+The first analysis models BMI z-score across Waves 1, 2, and 3 as a function of baseline perinatal and maternal exposures. This is a canonical birth cohort analysis: the exposures are fixed at birth, the outcome is measured repeatedly, and the question is *how much of the variation in BMI over the life course is attributable to early-life factors?*
+
+### The mean model
+
+$$E[\text{BMI z}_{ij}] = \beta_0 + \beta_1 \, \text{wave}_{ij} + \beta_2 \, \text{LBW}_{i} + \beta_3 \, \text{cesarean}_{i} + \beta_4 \, \text{mat\_edu}_{i} + \beta_5 \, \text{income}_{i} + \beta_6 \, \text{sex}_{i}$$
+
+Wave is included as a categorical predictor because the trajectory is not necessarily linear. Time-invariant exposures (birth weight, mode of delivery, maternal education, baseline family income, sex) enter as constants. All coefficients are marginal effects — averaged over the population and, for time-invariant exposures, over the follow-up window.
+
+### Choosing the working correlation
+
+With four waves, unstructured is estimable but has 6 parameters — worth trying, but potentially unstable. AR(1) assumes geometric decay with equal spacing, which is unreasonable for waves separated by 5, 10, and 12 years. Exchangeable assumes constant correlation across all pairs, which is a defensible first approximation for widely-spaced waves.
+
+We fit two structures and compare.
+
+```{r}
+#| label: gee-bmi-exch
+
+gee_bmi_exch <- geepack::geeglm(
+  bmi_z ~ factor(wave) + low_birth_weight + mode_of_delivery +
+          maternal_edu_baseline + family_income_baseline + sex,
+  id      = child_id,
+  data    = df_cohort,
+  family  = gaussian,
+  corstr  = "exchangeable"
+)
+
+summary(gee_bmi_exch)
+```
+
+```{r}
+#| label: gee-bmi-unstr
+
+gee_bmi_unstr <- geepack::geeglm(
+  bmi_z ~ factor(wave) + low_birth_weight + mode_of_delivery +
+          maternal_edu_baseline + family_income_baseline + sex,
+  id      = child_id,
+  data    = df_cohort,
+  family  = gaussian,
+  corstr  = "unstructured"
+)
+
+summary(gee_bmi_unstr)
+```
+
+The estimated coefficients from the two structures are essentially identical, as expected from the robustness of GEE. The unstructured version reveals the actual correlation pattern (the three off-diagonal parameters), which we can compare with the exchangeable assumption. If the three unstructured correlations are all similar in magnitude, exchangeable is a reasonable simplification. If they differ substantially, unstructured is preferable.
+
+### Interpretation
+
+```{r}
+#| label: gee-bmi-table
+#| tbl-cap: "GEE estimates for BMI z-score across three follow-up waves (exchangeable working correlation)."
+
+gee_bmi_exch |>
+  gtsummary::tbl_regression(
+    label = list(
+      `factor(wave)`         ~ "Wave (vs. Wave 1)",
+      low_birth_weight       ~ "Low birth weight",
+      mode_of_delivery       ~ "Mode of delivery (vs. vaginal)",
+      maternal_edu_baseline  ~ "Maternal education (vs. Low)",
+      family_income_baseline ~ "Baseline family income",
+      sex                    ~ "Sex (vs. male)"
+    )
+  )
+```
+
+The coefficient on `low_birth_weight` represents the average difference in BMI z-score between children born low birth weight and those not, averaged over the three follow-up waves. The coefficient on `family_income_baseline` represents the marginal effect of one additional unit of baseline income on BMI z-score across waves. The wave coefficients capture the secular trend.
+
+## Comparison with alternative analytical strategies
+
+Birth cohort papers often use one of several analytical shortcuts instead of GEE. Each of these approaches has different tradeoffs. We fit three alternatives to the same question and compare.
+
+### Approach 1: separate wave-by-wave linear regressions
+
+The most common approach in older birth cohort papers is to fit a separate linear regression at each wave, treating each wave as a cross-section. This produces one set of coefficients per wave, and the analyst inspects whether the direction and magnitude of effects change over time.
+
+```{r}
+#| label: wave-by-wave
+
+wave_by_wave <- df_cohort |>
+  dplyr::group_by(wave) |>
+  dplyr::group_split() |>
+  purrr::map_dfr(function(d) {
+    fit <- lm(
+      bmi_z ~ low_birth_weight + mode_of_delivery +
+              maternal_edu_baseline + family_income_baseline + sex,
+      data = d
+    )
+    broom::tidy(fit) |>
+      dplyr::mutate(wave = unique(d$wave))
+  }) |>
+  dplyr::select(wave, term, estimate, std.error, p.value) |>
+  dplyr::filter(term != "(Intercept)")
+
+wave_by_wave |>
+  dplyr::filter(term == "low_birth_weight") |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) round(x, 3)))
+```
+
+The wave-by-wave estimates for `low_birth_weight` differ across waves — an artifact of the data-generating process, where we specified that LBW affects BMI z-score only at Waves 1 and 2. The wave-by-wave approach detects this pattern, but at a cost:
+
+- Each regression uses only the observations from one wave, throwing away 2/3 of the information about time-invariant exposures.
+- The standard errors are computed independently at each wave, and the analyst has no principled way to combine them.
+- Testing whether the effect changes across waves requires an ad hoc comparison of confidence intervals, which is not a valid statistical test.
+
+**Gain from GEE**: pooling all waves in a single model, with wave interactions when the effect is expected to vary. GEE gives more precise estimates and enables formal tests of effect modification by wave.
+
+### Approach 2: change-score analysis on wide format
+
+A second common strategy is to compute a change score — the difference in the outcome between two waves — and regress it on baseline exposures. This works only for two waves at a time, and it requires the data in wide format.
+
+```{r}
+#| label: change-score
+
+df_wide <- df_cohort |>
+  dplyr::select(child_id, wave, bmi_z) |>
+  tidyr::pivot_wider(names_from = wave, values_from = bmi_z,
+                     names_prefix = "bmi_z_w") |>
+  dplyr::left_join(df_baseline, by = "child_id") |>
+  dplyr::mutate(bmi_change_w1_w3 = bmi_z_w3 - bmi_z_w1)
+
+fit_change <- lm(
+  bmi_change_w1_w3 ~ low_birth_weight + mode_of_delivery +
+                     maternal_edu_baseline + family_income_baseline + sex,
+  data = df_wide
+)
+
+broom::tidy(fit_change) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) round(x, 3)))
+```
+
+The change-score approach:
+
+- Uses only children with observations at both Wave 1 and Wave 3, discarding those observed at only one of the two.
+- Estimates a single scalar summary of the trajectory (Wave 3 minus Wave 1) and loses the information from Wave 2 entirely.
+- Assumes the between-wave difference is the correct summary of the exposure effect, when in reality the effect may be present at Wave 2 and reverse by Wave 3.
+
+**Gain from GEE**: retaining all observations, using Wave 2 as intermediate information, and estimating the full trajectory rather than a single change.
+
+### Approach 3: pooled linear regression ignoring clustering
+
+The simplest — and worst — approach is to pool all wave-specific observations into a single regression, treating them as independent. This ignores the within-child correlation entirely.
+
+```{r}
+#| label: pooled-naive
+
+fit_pooled <- lm(
+  bmi_z ~ factor(wave) + low_birth_weight + mode_of_delivery +
+          maternal_edu_baseline + family_income_baseline + sex,
+  data = df_cohort
+)
+
+broom::tidy(fit_pooled) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) round(x, 3))) |>
+  dplyr::filter(term %in% c("low_birth_weight",
+                            "maternal_edu_baselineHigh",
+                            "family_income_baseline"))
+```
+
+The point estimates from the pooled regression are close to those from the GEE, but the standard errors are much smaller. This is the same anti-conservative pattern we saw in Chapter 8: treating 6,000 correlated observations as if they were 6,000 independent observations dramatically overstates the effective sample size.
+
+We can partially rescue the pooled regression by applying **cluster-robust standard errors** — the same sandwich estimator that GEE uses internally.
+
+```{r}
+#| label: pooled-robust
+
+vcov_cluster <- sandwich::vcovCL(fit_pooled, cluster = ~ child_id, type = "HC1")
+lmtest::coeftest(fit_pooled, vcov = vcov_cluster) |>
+  broom::tidy() |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) round(x, 3))) |>
+  dplyr::filter(term %in% c("low_birth_weight",
+                            "maternal_edu_baselineHigh",
+                            "family_income_baseline"))
+```
+
+With cluster-robust standard errors, the pooled regression standard errors become comparable to those from GEE. This shows something important: **a linear model with cluster-robust standard errors is, in the Gaussian case, essentially the same estimator as GEE with independence working correlation**. GEE with a non-trivial correlation structure (exchangeable, AR(1), unstructured) is what adds efficiency over this baseline.
+
+**Gain from GEE**: efficiency, through the explicit model of the correlation. The gain over cluster-robust pooled regression is small when the correlation is weak, and larger when it is strong.
+
+### Side-by-side comparison
+
+```{r}
+#| label: comparison-table
+#| tbl-cap: "Coefficient estimates and standard errors for `low_birth_weight` across five analytical strategies."
+
+get_lbw <- function(fit, se_type = "model", se_source = NULL) {
+  if (se_type == "cluster") {
+    vc <- sandwich::vcovCL(fit, cluster = ~ child_id, type = "HC1")
+    r  <- lmtest::coeftest(fit, vcov = vc)
+    tibble::tibble(
+      estimate = r["low_birth_weight", "Estimate"],
+      std_error = r["low_birth_weight", "Std. Error"]
+    )
+  } else {
+    r <- broom::tidy(fit)
+    tibble::tibble(
+      estimate  = r$estimate[r$term == "low_birth_weight"],
+      std_error = r$std.error[r$term == "low_birth_weight"]
+    )
+  }
+}
+
+tibble::tribble(
+  ~approach,                            ~estimate,                                                          ~std_error,
+  "Wave 1 only",                        wave_by_wave$estimate[wave_by_wave$term == "low_birth_weight" & wave_by_wave$wave == 1],
+                                                                                                             wave_by_wave$std.error[wave_by_wave$term == "low_birth_weight" & wave_by_wave$wave == 1],
+  "Wave 2 only",                        wave_by_wave$estimate[wave_by_wave$term == "low_birth_weight" & wave_by_wave$wave == 2],
+                                                                                                             wave_by_wave$std.error[wave_by_wave$term == "low_birth_weight" & wave_by_wave$wave == 2],
+  "Wave 3 only",                        wave_by_wave$estimate[wave_by_wave$term == "low_birth_weight" & wave_by_wave$wave == 3],
+                                                                                                             wave_by_wave$std.error[wave_by_wave$term == "low_birth_weight" & wave_by_wave$wave == 3],
+  "Change score (W3 - W1)",             coef(fit_change)["low_birth_weight"],
+                                                                                                             summary(fit_change)$coefficients["low_birth_weight", "Std. Error"],
+  "Pooled OLS (naïve SE)",              coef(fit_pooled)["low_birth_weight"],
+                                                                                                             summary(fit_pooled)$coefficients["low_birth_weight", "Std. Error"],
+  "Pooled OLS (cluster-robust SE)",     coef(fit_pooled)["low_birth_weight"],
+                                                                                                             sqrt(vcov_cluster["low_birth_weight", "low_birth_weight"]),
+  "GEE (exchangeable)",                 coef(gee_bmi_exch)["low_birth_weight"],
+                                                                                                             summary(gee_bmi_exch)$coefficients["low_birth_weight", "Std.err"]
+) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) round(x, 3)))
+```
+
+Reading this table: the point estimate of the LBW effect on BMI z-score is close to 0.25 in Waves 1 and 2 (where we simulated it to have an effect) and close to 0 in Wave 3 (where we simulated it to fade). The wave-by-wave approach detects this pattern but loses efficiency. The change-score approach compresses the whole trajectory into one number and misses the wave-2 peak. Pooled OLS averages across waves and gets a value between the three wave-specific estimates — but with catastrophically underestimated standard errors when clustering is ignored. Cluster-robust SEs correct the pooled OLS. GEE improves on cluster-robust pooled OLS by imposing an explicit correlation structure, gaining efficiency.
+
+## Application 2: overweight across three follow-up waves
+
+The second analysis models overweight (BMI z-score ≥ 1) as a binary outcome across the three follow-up waves. Because the outcome is common (\~15–30% depending on wave), we consider both odds ratios (logit link) and prevalence ratios (log link) and compare.
+
+### GEE with logit link
+
+```{r}
+#| label: gee-ow-logit
+
+gee_ow_logit <- geepack::geeglm(
+  overweight ~ factor(wave) + low_birth_weight + mode_of_delivery +
+               maternal_edu_baseline + family_income_baseline + sex,
+  id      = child_id,
+  data    = df_cohort,
+  family  = binomial(link = "logit"),
+  corstr  = "exchangeable"
+)
+
+gee_ow_logit |>
+  gtsummary::tbl_regression(
+    exponentiate = TRUE,
+    label = list(
+      `factor(wave)`         ~ "Wave (vs. Wave 1)",
+      low_birth_weight       ~ "Low birth weight",
+      mode_of_delivery       ~ "Mode of delivery (vs. vaginal)",
+      maternal_edu_baseline  ~ "Maternal education (vs. Low)",
+      family_income_baseline ~ "Baseline family income",
+      sex                    ~ "Sex (vs. male)"
+    )
+  )
+```
+
+The exponentiated coefficients are **marginal odds ratios**: the multiplicative change in the odds of overweight per unit change in the covariate, averaged over the population and over the follow-up window.
+
+### GEE with log link (prevalence ratios)
+
+When the outcome is common, the odds ratio overstates the ratio of probabilities. A GEE with log link on a binomial family returns **prevalence ratios** directly.
+
+```{r}
+#| label: gee-ow-poisson-robust
+
+# When log-binomial fails to converge, Poisson GEE with robust SEs is the standard
+# workaround (Zou 2004). It returns prevalence ratios equivalent asymptotically to
+# log-binomial, and it always converges.
+
+gee_ow_pr <- geepack::geeglm(
+  overweight ~ factor(wave) + low_birth_weight + mode_of_delivery +
+               maternal_edu_baseline + family_income_baseline + sex,
+  id      = child_id,
+  data    = df_cohort,
+  family  = poisson(link = "log"),
+  corstr  = "exchangeable"
+)
+
+gee_ow_pr |>
+  gtsummary::tbl_regression(
+    exponentiate = TRUE,
+    label = list(
+      `factor(wave)`         ~ "Wave (vs. Wave 1)",
+      low_birth_weight       ~ "Low birth weight",
+      mode_of_delivery       ~ "Mode of delivery (vs. vaginal)",
+      maternal_edu_baseline  ~ "Maternal education (vs. Low)",
+      family_income_baseline ~ "Baseline family income",
+      sex                    ~ "Sex (vs. male)"
+    )
+  )
+```
+
+The prevalence ratios are consistently closer to 1 than the odds ratios. For example, the LBW odds ratio might be 1.5 while the LBW prevalence ratio is 1.3. In manuscripts of birth cohorts, prevalence ratios are usually the more interpretable summary because they translate directly to changes in outcome prevalence. Odds ratios are appropriate when the outcome is rare, or in case-control designs, but should not be presented as approximations of prevalence ratios when the outcome is common.
+
+### Comparison with alternative strategies for the binary outcome
+
+The same comparison applies. A wave-by-wave logistic regression yields wave-specific ORs but loses efficiency and cannot test effect modification. A change-score analysis is undefined for binary outcomes. A pooled logistic regression ignoring clustering yields the same point estimates as GEE but drastically underestimates the standard errors. Adding cluster-robust standard errors to the pooled logistic gets you back to something close to GEE with independence working correlation — again showing that the marginal choice is between GEE with a non-trivial working correlation (efficient) or logistic regression with cluster-robust standard errors (simpler but less efficient).
+
+A comparison of **incidence rate ratios (IRRs) from Poisson with robust standard errors** — sometimes used in the birth cohort literature to approximate prevalence ratios — is left as an exercise. The Poisson-with-robust-SE approach is asymptotically equivalent to log-binomial GEE with independence working correlation, and offers computational stability when log-binomial fails to converge.
+
+## Handling attrition and the retrospective wave 2 component
+
+Attrition in birth cohorts is typically not MCAR. Children lost to follow-up differ systematically in socioeconomic characteristics from those retained, and the pattern of attrition changes across waves. Two considerations follow.
+
+### The retrospective wave 2 subgroup
+
+In our simulated cohort, some Wave 2 participants were recovered retrospectively — they were lost between Wave 1 and Wave 2 but re-identified through record linkage. This is a common practice in birth cohorts that have grown beyond their original resources. The retrospective subgroup has some characteristics different from the native follow-up subgroup:
+
+```{r}
+#| label: wave2-native-vs-retro
+
+df_cohort |>
+  dplyr::filter(wave == 2) |>
+  dplyr::group_by(wave2_source) |>
+  dplyr::summarise(
+    n              = dplyr::n(),
+    prop_low_edu   = mean(maternal_edu_baseline == "Low"),
+    mean_income    = mean(family_income_baseline),
+    mean_bmi_z     = mean(bmi_z, na.rm = TRUE),
+    prop_overweight= mean(overweight, na.rm = TRUE),
+    .groups        = "drop"
+  )
+```
+
+If the retrospective and native subgroups have systematically different characteristics — for example, retrospective participants are more socioeconomically disadvantaged — including them in the main GEE analysis without adjustment mixes two populations. A sensitivity analysis restricting to native participants only, and reporting how the coefficients change, is standard practice.
+
+```{r}
+#| label: sensitivity-native
+
+df_cohort_native <- df_cohort |>
+  dplyr::filter(is.na(wave2_source) | wave2_source == "Native")
+
+gee_bmi_native <- geepack::geeglm(
+  bmi_z ~ factor(wave) + low_birth_weight + mode_of_delivery +
+          maternal_edu_baseline + family_income_baseline + sex,
+  id      = child_id,
+  data    = df_cohort_native,
+  family  = gaussian,
+  corstr  = "exchangeable"
+)
+
+# Compare LBW coefficients from the main and the sensitivity analysis
+dplyr::bind_rows(
+  tibble::tibble(
+    analysis = "Main (native + retrospective)",
+    estimate = coef(gee_bmi_exch)["low_birth_weight"],
+    se       = summary(gee_bmi_exch)$coefficients["low_birth_weight", "Std.err"]
+  ),
+  tibble::tibble(
+    analysis = "Sensitivity (native only)",
+    estimate = coef(gee_bmi_native)["low_birth_weight"],
+    se       = summary(gee_bmi_native)$coefficients["low_birth_weight", "Std.err"]
+  )
+) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) round(x, 3)))
+```
+
+If the two estimates agree, the inclusion of the retrospective subgroup does not distort the main finding. If they differ, the manuscript must address the discrepancy — either by justifying the inclusion, by reporting only the native subset, or by using inverse probability weighting for the recovery mechanism.
+
+### General attrition and the MAR assumption
+
+More broadly, attrition in birth cohorts is typically MAR: it depends on observed baseline characteristics but not on the unobserved outcome. Under MAR, standard GEE is not consistent for the population-averaged effects, and inverse probability weighting is required. This is treated in the next chapter.
+
+## Reporting GEE in a birth cohort manuscript
+
+A GEE analysis in a manuscript should include the following elements. The list below maps to the STROBE checklist for cohort studies, with GEE-specific additions.
+
+- **Study design**: birth cohort with n waves at ages x, y, z, ....
+- **Analytical sample**: the subset of participants included, the reasons for exclusion, and the treatment of the retrospective subgroup if applicable.
+- **Model specification**: the outcome, the covariates, the family and link function, the working correlation structure, and the choice of cluster.
+- **Justification of the working correlation**: why exchangeable, or AR(1), or unstructured — grounded in the design (spacing between waves, expected pattern of within-child correlation).
+- **Software and version**: `geepack` version, R version.
+- **Sensitivity analyses**: alternative working correlations, restriction to native follow-up subgroups, exclusion of extreme observations.
+- **Interpretation**: coefficients as marginal effects, exponentiated when appropriate (OR, PR, IRR), with 95% CI from the sandwich variance.
+- **Limitations**: the MCAR assumption, potential residual confounding, and the specific vulnerabilities of the cohort (attrition, retrospective components, changes in measurement protocols across waves).
+
+A well-reported GEE analysis lets a reader reproduce the model call, understand the design decisions, and assess the credibility of the findings. This is what separates a routine longitudinal analysis from one that stands up to methodological scrutiny.
+
+## Exercises
+
+1.  Refit the BMI z-score model using AR(1) working correlation instead of exchangeable. Do the coefficient estimates change? Do the standard errors change? Which correlation structure is more defensible given that the waves are spaced 5, 10, and 12 years apart?
+
+2.  Fit a Poisson GEE with robust standard errors for the `overweight` outcome, and compare the IRRs with the prevalence ratios from the log-binomial GEE. Under what conditions are the two approaches asymptotically equivalent, and why is Poisson-with-robust-SE sometimes preferred?
+
+3.  Extend the analysis to include an interaction between `low_birth_weight` and `factor(wave)`. Interpret the resulting coefficients: what does the LBW × Wave 2 coefficient mean substantively? How would you present this in a manuscript?
+
+4.  Perform the sensitivity analysis in the section on the retrospective wave 2 component using the `overweight` outcome instead of `bmi_z`. Do the conclusions from the main and native-only analyses agree for both the odds ratio and the prevalence ratio scales?
+
+5.  Simulate a fifth wave at age 45 with additional attrition. Refit the BMI z-score model with the extended cohort. Which working correlation is most appropriate now, and why? How does the estimated LBW effect at Wave 5 compare with earlier waves?
+
+::: callout-important
+## Status
+
+Chapter draft for v1.0.
+:::

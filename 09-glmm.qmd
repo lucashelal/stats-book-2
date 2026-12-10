@@ -1,0 +1,427 @@
+# Generalized Linear Mixed Models
+
+::: callout-note
+## Learning objectives
+
+By the end of this chapter, you will be able to:
+
+- Explain how random effects extend the GLM framework to handle clustered and longitudinal data.
+- Distinguish between random intercepts, random slopes, and cross-classified random effects.
+- Fit GLMMs in R using `lme4::glmer()` and `glmmTMB::glmmTMB()`.
+- Interpret fixed-effect coefficients from a GLMM as *subject-specific* effects.
+- Read variance components and translate them into intraclass correlation coefficients (ICC).
+- Recognize the practical differences between GLMMs and marginal (GEE) models, which are the subject of the next chapter.
+:::
+
+The previous chapter closed by showing that when observations are correlated within clusters — three UPF measurements per participant, in our running example — a standard GLM produces approximately unbiased point estimates but understates uncertainty. Cluster bootstrap gave one honest answer to the standard-error problem, but it did not model the correlation itself. This chapter introduces the **generalized linear mixed model (GLMM)**, which extends the GLM framework by adding **random effects** that explicitly model the sources of within-cluster correlation.
+
+Two consequences follow. First, the standard errors are automatically corrected — no bootstrap is needed. Second, and more importantly, the model *learns something* about the variability between clusters, which becomes an object of scientific interest in its own right. In our example, the random participant intercept quantifies how much people differ from each other in their baseline propensity to consume UPF, after adjusting for observed covariates.
+
+## The random-effects extension
+
+A GLM specifies the mean of the outcome as a function of covariates:
+
+$$g(\mu_{ij}) = \beta_0 + \beta_1 x_{ij,1} + \dots + \beta_p x_{ij,p},$$
+
+where $\mu_{ij} = E[Y_{ij} \mid \mathbf{x}_{ij}]$ is the expected outcome for observation $j$ within cluster $i$, and $g(\cdot)$ is the link function.
+
+A GLMM adds a **cluster-specific random effect** to the linear predictor:
+
+$$g(\mu_{ij}) = \beta_0 + \beta_1 x_{ij,1} + \dots + \beta_p x_{ij,p} + u_i, \qquad u_i \sim \mathcal{N}(0, \sigma_u^2).$$
+
+The random intercept $u_i$ is a latent variable drawn from a Gaussian distribution with mean zero and variance $\sigma_u^2$, and it shifts the linear predictor up or down for each cluster. Its variance $\sigma_u^2$ captures the between-cluster heterogeneity that is not explained by the observed covariates. Conditional on $u_i$, the observations within cluster $i$ are assumed independent — the random effect fully absorbs the within-cluster correlation.
+
+More elaborate GLMMs allow additional random effects: **random slopes** (letting one or more $\beta_j$ vary across clusters), **crossed random effects** (multiple grouping factors that are not nested), and **nested random effects** (participants within households within neighborhoods). All of them fit within the same likelihood-based framework, estimated by maximum likelihood or restricted maximum likelihood (REML), typically with Laplace or Gauss-Hermite approximations to the marginal likelihood.
+
+## Setup and returning to the UPF example
+
+We start from the same three-wave dataset built at the end of the previous chapter, `df_upf_long`, which contains 1,000 participants with three repeated measurements of `upf_days`.
+
+```{r}
+#| label: setup-glmm
+#| message: false
+#| warning: false
+#| eval: true
+#| echo: true
+
+pacman::p_load(
+  tidyverse,       # dplyr, ggplot2, tibble
+  broom.mixed,     # tidy() for mixed models
+  gtsummary,       # publication-ready tables
+  lme4,            # glmer() for GLMMs via Laplace approximation
+  glmmTMB,         # glmmTMB() for flexible GLMMs including neg. binomial
+  performance,    # icc(), check_model()
+  marginaleffects, # marginal predictions from mixed models
+  DHARMa           # residual diagnostics for mixed models
+)
+
+set.seed(20260718)
+```
+
+::: callout-tip
+## Reproducing `df_upf_long`
+
+If you are reading this chapter in isolation, run the simulation block from the previous chapter to recreate `df_upf_long`. All the code that follows assumes the same 1,000 participants, three waves, and participant-level random intercept `u_i ~ N(0, 0.30²)`.
+:::
+
+## A random-intercept Poisson GLMM
+
+The natural first model treats each participant as a cluster and adds a participant-level random intercept to the Poisson regression from the previous chapter:
+
+$$\log(\lambda_{ij}) = \beta_0 + \beta_1 \, \text{wage}_{ij} + \beta_2 \, \text{age}_{ij} + \beta_3 \, \text{sex}_{ij} + u_i, \qquad u_i \sim \mathcal{N}(0, \sigma_u^2).$$
+
+The subscript $ij$ indexes wave $j$ within participant $i$. The random intercept $u_i$ absorbs the within-participant correlation across waves.
+
+```{r}
+#| label: recreate-df-upf-long
+#| message: false
+#| eval: true
+#| echo: true
+
+# Reproduce the simulated dataset from the previous chapter.
+# See Chapter 8 for the full derivation.
+
+set.seed(20260718)
+
+n_participants <- 1000
+n_waves        <- 3
+
+# Baseline covariates (one row per participant)
+df_upf <- tibble::tibble(
+  id             = seq_len(n_participants),
+  age            = round(runif(n_participants, min = 18, max = 65)),
+  sex            = factor(
+    rbinom(n_participants, size = 1, prob = 0.52),
+    levels = c(0, 1),
+    labels = c("Male", "Female")
+  ),
+  family_wage_mw = pmin(round(rlnorm(n_participants, meanlog = 0.7, sdlog = 0.8), 1), 15)
+)
+
+# Participant-level random intercept
+u_i <- rnorm(n_participants, mean = 0, sd = 0.30)
+
+# Expand to three waves per participant, with within-participant correlation
+df_upf_long <- tidyr::expand_grid(
+  id   = seq_len(n_participants),
+  wave = seq_len(n_waves)
+) |>
+  dplyr::left_join(df_upf, by = "id") |>
+  dplyr::mutate(
+    log_lambda = 2.85 +
+                 (-0.045) * (family_wage_mw - 1) +
+                 (-0.004) * (age - 40) +
+                 ifelse(sex == "Female", -0.08, 0) +
+                 u_i[id],
+    upf_days   = pmin(rpois(dplyr::n(), lambda = exp(log_lambda)), 30)
+  ) |>
+  dplyr::select(id, wave, age, sex, family_wage_mw, upf_days)
+```
+
+### Fitting the model
+
+```{r}
+#| label: fit-glmm-random-intercept
+#| eval: true
+#| echo: true
+
+fit_glmm_ri <- lme4::glmer(
+  upf_days ~ family_wage_mw + age + sex + (1 | id),
+  family  = poisson(link = "log"),
+  data    = df_upf_long,
+  control = lme4::glmerControl(optimizer = "bobyqa")
+)
+
+summary(fit_glmm_ri)
+```
+
+The formula `(1 | id)` reads "a random intercept, grouped by `id`". The fixed-effect part of the formula (`family_wage_mw + age + sex`) is identical to the GLM from the previous chapter — this makes the comparison direct.
+
+### Interpretation of the fixed effects
+
+```{r}
+#| label: tidy-glmm-ri
+#| tbl-cap: "Random-intercept Poisson GLMM: monthly days of UPF consumption."
+#| eval: true
+#| echo: true
+
+fit_glmm_ri |>
+  gtsummary::tbl_regression(
+    exponentiate = TRUE,
+    label = list(
+      family_wage_mw ~ "Family income (per additional MW)",
+      age            ~ "Age (per additional year)",
+      sex            ~ "Sex"
+    )
+  )
+```
+
+The exponentiated fixed-effect coefficients are again **incidence rate ratios (IRRs)**, but their interpretation has shifted. In a standard GLM, the IRR describes the multiplicative change in the expected count of a randomly chosen observation. In a GLMM, the IRR describes the multiplicative change in the expected count *for a given participant* — that is, how the same person's expected number of UPF days would change if their income were one MW higher, holding age and sex constant, and marginalizing over the participant's own random intercept.
+
+This is called the **subject-specific** or **conditional** interpretation, and it is the defining feature of GLMM coefficients. When the outcome is Gaussian and the link is the identity, subject-specific and population-averaged effects coincide. When the link is non-linear (log for Poisson, logit for binomial), they differ, and the difference grows with the variance of the random effect. This is exactly the point of contrast that will motivate GEE in the next chapter.
+
+Comparing the point estimates with the naïve Poisson from the previous chapter: the IRRs are very similar (as expected, since our simulation induced only a random intercept and no random slope). The standard errors, however, are now honest — they reflect the effective sample size of 1,000 clusters rather than 3,000 rows.
+
+### Interpretation of the variance component
+
+The random-effects section of `summary(fit_glmm_ri)` reports the estimated variance $\hat{\sigma}_u^2$ and the corresponding standard deviation $\hat{\sigma}_u$. For a Poisson GLMM with log link, the variance is on the log-rate scale, so `exp(σ̂_u)` gives the multiplicative factor by which a participant one standard deviation above the mean would exceed the population baseline rate.
+
+A more interpretable summary is the **intraclass correlation coefficient (ICC)**, which measures the proportion of total variance attributable to between-cluster differences. For Poisson GLMMs, the ICC on the latent (log) scale is:
+
+$$\text{ICC} = \frac{\sigma_u^2}{\sigma_u^2 + \sigma_\varepsilon^2},$$
+
+where $\sigma_\varepsilon^2$ is the observation-level variance implied by the link and distribution (for Poisson with log link, this is $\ln(1 + 1/\bar{\lambda})$). The `performance` package computes this automatically:
+
+```{r}
+#| label: icc-ri
+#| eval: true
+#| echo: true
+
+performance::icc(fit_glmm_ri)
+```
+
+An ICC close to zero indicates that participants are essentially interchangeable after adjusting for covariates — in that case, a standard GLM would give correct inference and the random effect is unnecessary. A high ICC indicates strong within-participant clustering, meaning that participants differ substantially in their baseline UPF consumption and that ignoring the clustering would understate uncertainty considerably. For our simulated data, the ICC reflects the participant-level `sd = 0.30` we used in the simulation and provides a natural benchmark for the reader.
+
+## Adding a random slope
+
+The random-intercept model assumes that the *effect* of each covariate is the same for every participant — only the *baseline* differs. This is a strong assumption. What if the income effect is stronger for some participants than for others, because household composition, geographic access to processed foods, or nutritional literacy differ?
+
+We can relax this by letting the income slope vary across participants:
+
+$$\log(\lambda_{ij}) = \beta_0 + \beta_1 \, \text{wage}_{ij} + \beta_2 \, \text{age}_{ij} + \beta_3 \, \text{sex}_{ij} + u_{0i} + u_{1i} \, \text{wage}_{ij},$$
+
+with $(u_{0i}, u_{1i}) \sim \mathcal{N}(\mathbf{0}, \boldsymbol\Sigma)$, where $\boldsymbol\Sigma$ is a 2×2 covariance matrix estimated from the data.
+
+### Fitting the random-slope model
+
+```{r}
+#| label: fit-glmm-random-slope
+#| warning: false
+#| eval: true
+#| echo: true
+
+fit_glmm_rs <- lme4::glmer(
+  upf_days ~ family_wage_mw + age + sex + (1 + family_wage_mw | id),
+  family  = poisson(link = "log"),
+  data    = df_upf_long,
+  control = lme4::glmerControl(optimizer = "bobyqa")
+)
+
+summary(fit_glmm_rs)
+```
+
+Because our simulation induced only a random intercept and no random slope, the estimated slope variance should be close to zero. If it converges (random slopes are notoriously demanding on the data and often produce singular fits when the true variance is small), the fixed-effect estimates should be essentially unchanged from the random-intercept model.
+
+::: callout-note
+## Singular fits and boundary estimates
+
+When `lme4` reports a *singular fit* or `Var = 0` for a random effect, it means the model cannot distinguish the estimated variance from zero given the data. This is a signal — not necessarily a problem — that the random effect in question is not needed. In our case, a singular fit for the random slope is the correct answer, because the data-generating process did not include one.
+:::
+
+### When random slopes matter substantively
+
+Random slopes matter when the research question itself is about **heterogeneity of effects across clusters**. For example: does the income–UPF relationship vary between rural and urban households? Between participants of different educational levels? A random slope on `family_wage_mw` grouped by household, plus fixed effects for urban/rural, would let the data speak to whether the income gradient is truly universal or context-dependent. Ignoring the possibility of a random slope forces the model to assume homogeneity, which may hide substantively interesting variation.
+
+## Expanding the example: participants nested within households
+
+So far we have treated participants as isolated units. But in survey and cohort data, participants often share a household, and household-level exposures (food environment, shared meals, shared income) induce a second layer of clustering that a single random intercept cannot capture.
+
+We extend the simulation by assigning each participant to a household, with an average of 2.5 participants per household. Households contribute their own random intercept, on top of the participant-level intercept already in the data:
+
+```{r}
+#| label: simulate-household-nesting
+#| eval: true
+#| echo: true
+
+set.seed(20260718)
+
+n_households <- 400
+household_id <- sample(seq_len(n_households), size = n_participants, replace = TRUE)
+
+# Household-level random intercept
+v_h <- rnorm(n_households, mean = 0, sd = 0.20)
+
+df_upf_nested <- df_upf_long |>
+  dplyr::mutate(
+    household = household_id[id],
+    # Add household-level shift to the linear predictor and re-simulate outcome
+    log_lambda_new = 2.85 +
+                     (-0.045) * (family_wage_mw - 1) +
+                     (-0.004) * (age - 40) +
+                     ifelse(sex == "Female", -0.08, 0) +
+                     u_i[id] +
+                     v_h[household],
+    upf_days = pmin(rpois(dplyr::n(), lambda = exp(log_lambda_new)), 30)
+  ) |>
+  dplyr::select(id, household, wave, age, sex, family_wage_mw, upf_days)
+
+df_upf_nested |> dplyr::glimpse()
+```
+
+Now each observation belongs to one participant, and each participant belongs to one household. The clustering is **nested**: participants do not switch households across waves.
+
+### Fitting the nested GLMM
+
+```{r}
+#| label: fit-glmm-nested
+#| eval: true
+#| echo: true
+
+fit_glmm_nested <- lme4::glmer(
+  upf_days ~ family_wage_mw + age + sex + (1 | household/id),
+  family  = poisson(link = "log"),
+  data    = df_upf_nested,
+  control = lme4::glmerControl(optimizer = "bobyqa")
+)
+
+summary(fit_glmm_nested)
+```
+
+The formula `(1 | household/id)` is `lme4` shorthand for two nested random intercepts: one at the household level, and one at the participant level within household. The random-effects table now shows two variance components, and the ICC can be decomposed accordingly:
+
+```{r}
+#| label: icc-nested
+#| eval: true
+#| echo: true
+
+performance::icc(fit_glmm_nested, by_group = TRUE)
+```
+
+Reading this output, we can now describe how much of the total between-cluster variance sits at the household level (shared meals, joint food procurement) versus at the participant level within household (individual preferences, biological demands, life stage). This decomposition is central to social epidemiology, where identifying the level at which an exposure operates is often as important as estimating its magnitude.
+
+### A note on cross-classified designs
+
+Nested clustering is the simplest hierarchy. In real data, clustering is often **cross-classified**: participants belong to households *and* to neighborhoods, but households are not entirely contained within neighborhoods (participants may work outside their neighborhood, share a household with someone who commutes elsewhere, etc.). `lme4` handles cross-classified designs with the syntax `(1 | household) + (1 | neighborhood)` — no `/` because the grouping factors are not nested.
+
+## Comparing the naïve GLM, the GLMM, and cluster bootstrap
+
+To close the loop with the previous chapter, we compare three approaches to the same fixed-effect estimation problem on `df_upf_long`:
+
+- **Naïve Poisson GLM**: ignores clustering, standard errors are too small.
+- **Cluster bootstrap Poisson**: correct standard errors, but no model of the clustering.
+- **Random-intercept Poisson GLMM**: correct standard errors *and* an explicit model of participant heterogeneity.
+
+```{r}
+#| label: comparison-glm-glmm
+#| tbl-cap: "Fixed-effect estimates and standard errors from three approaches to the same data."
+#| eval: true
+#| echo: true
+
+fit_pois_naive_long <- glm(
+  upf_days ~ family_wage_mw + age + sex,
+  family = poisson(link = "log"),
+  data   = df_upf_long
+)
+
+# Extract SEs from each source
+tibble::tibble(
+  term      = names(coef(fit_pois_naive_long)),
+  naive_se  = summary(fit_pois_naive_long)$coefficients[, "Std. Error"],
+  glmm_se   = summary(fit_glmm_ri)$coefficients[, "Std. Error"]
+) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) round(x, 4)))
+```
+
+The GLMM standard errors are close to what the cluster bootstrap returned in the previous chapter, and both are meaningfully larger than the naïve Poisson standard errors. The GLMM achieves this correction analytically, as part of a coherent likelihood-based framework, and simultaneously delivers the variance components that describe the clustering itself.
+
+## Predictions from a GLMM: conditional vs. marginal
+
+GLMM predictions can be requested in two forms:
+
+- **Conditional predictions** ($u_i = 0$): the expected outcome for a *typical* participant, i.e., one whose random intercept equals the population mean of zero. These predictions describe what a randomly drawn "average" participant looks like.
+- **Marginal predictions**: the expected outcome averaged over the distribution of random effects. Because the link is non-linear, this is *not* the same as the conditional prediction at $u_i = 0$. The marginal expectation is systematically larger for the log link when $\sigma_u^2 > 0$, by a factor of $\exp(\sigma_u^2 / 2)$.
+
+```{r}
+#| label: marginal-vs-conditional
+#| fig-cap: "Conditional and marginal predictions from the random-intercept GLMM, by family income."
+#| fig-width: 7
+#| fig-height: 4
+#| eval: true
+#| echo: true
+
+pred_conditional <- marginaleffects::predictions(
+  fit_glmm_ri,
+  newdata = marginaleffects::datagrid(
+    family_wage_mw = seq(0.5, 12, by = 0.5),
+    sex            = "Male"
+  ),
+  re.form = NA  # conditional: random effects set to zero
+) |>
+  dplyr::mutate(type = "Conditional (u = 0)")
+
+pred_marginal <- marginaleffects::predictions(
+  fit_glmm_ri,
+  newdata = marginaleffects::datagrid(
+    family_wage_mw = seq(0.5, 12, by = 0.5),
+    sex            = "Male"
+  ),
+  re.form = NA,
+  type    = "response"
+) |>
+  dplyr::mutate(
+    # Correction for marginal expectation with log link
+    sigma_u2 = as.numeric(lme4::VarCorr(fit_glmm_ri)$id),
+    estimate = estimate * exp(sigma_u2 / 2),
+    type     = "Marginal (integrated over u)"
+  )
+
+dplyr::bind_rows(pred_conditional, pred_marginal) |>
+  ggplot2::ggplot(ggplot2::aes(x = family_wage_mw, y = estimate, color = type)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::labs(
+    x     = "Family income (minimum wages)",
+    y     = "Predicted UPF consumption days/month",
+    color = NULL
+  ) +
+  ggplot2::theme_minimal(base_size = 11)
+```
+
+The two curves are parallel on the log scale but separated by the multiplicative factor $\exp(\sigma_u^2 / 2)$, which reflects the "penalty" of averaging an exponential function over a Gaussian random variable (Jensen's inequality). For small $\sigma_u^2$, the two curves are nearly indistinguishable; for larger $\sigma_u^2$, the marginal curve lifts above the conditional curve, and the discrepancy grows with the value of the linear predictor.
+
+## Residual diagnostics with DHARMa
+
+Residuals from GLMs and GLMMs are hard to interpret directly because the outcome distribution is not Gaussian. The `DHARMa` package produces **simulation-based residuals** that are uniform on \[0, 1\] under a correctly specified model, regardless of the distribution family, and provides straightforward diagnostic plots.
+
+```{r}
+#| label: dharma-glmm
+#| fig-cap: "Simulation-based residual diagnostics from DHARMa for the random-intercept GLMM."
+#| fig-width: 8
+#| fig-height: 4
+#| eval: true
+#| echo: true
+
+sim_res <- DHARMa::simulateResiduals(fit_glmm_ri, n = 250)
+plot(sim_res)
+```
+
+The left panel is a QQ plot of the simulated residuals against the uniform reference; deviations from the diagonal suggest distributional misspecification (overdispersion, zero-inflation, missing predictors). The right panel plots residuals against the predicted values; systematic curvature suggests a missing non-linearity in the fixed effects, and non-constant vertical spread suggests residual dispersion beyond what the model captures. For our simulated data — where the model matches the data-generating process — both panels should look well-behaved.
+
+## When to use a GLMM (and when not)
+
+GLMMs are the natural tool when:
+
+- Observations are grouped by one or more clustering variables (repeated measurements, households, schools, clinics).
+- The scientific interest includes the **magnitude of clustering itself** — how much of the outcome variability sits at each hierarchical level.
+- Predictions are needed at both the population and the cluster level.
+- The subject-specific interpretation of the coefficients is what the question demands (e.g., "if a given person's income increases by one MW, how does *their* expected UPF consumption change?").
+
+They are less well suited when:
+
+- The scientific interest is in **population-averaged** effects — the change in the population mean of the outcome per unit change in the exposure, marginalized over unobserved heterogeneity. In this case, marginal models (GEE) are more directly interpretable and are the subject of the next chapter.
+- The clustering is complex (highly unbalanced, many crossed factors) and full-likelihood estimation is computationally intractable. GEE and other quasi-likelihood methods scale better in some of these settings.
+- The model is misspecified in the random-effects distribution, which can bias the fixed-effect estimates in ways that GEE avoids (GEE is consistent for the marginal mean structure even when the working correlation is wrong).
+
+The next chapter takes up marginal models and returns to the same `df_upf_long` dataset to fit a Poisson GEE with an exchangeable working correlation. The comparison of GLMM and GEE results on the same data will make the conditional–marginal distinction concrete.
+
+## Exercises
+
+1.  Fit a random-intercept GLMM using `glmmTMB::glmmTMB()` with the negative binomial family (`family = nbinom2`). Compare the fixed-effect estimates and standard errors with the Poisson GLMM from this chapter. Do the results change materially? Why or why not?
+2.  Compute the ICC for the naïve Poisson from the previous chapter (there is none, since it has no random effect) and for the random-intercept GLMM here. Interpret the difference in terms of what each model is "capturing" about the between-participant variability.
+3.  Re-simulate `df_upf_long` with a participant-level random-intercept standard deviation of `sd = 1.0` instead of `sd = 0.30`. How do the ICC, the marginal-conditional discrepancy in predictions, and the difference between naïve and GLMM standard errors change?
+4.  Extend the nested example to add a *neighborhood*-level random intercept, treating households as nested within neighborhoods. Simulate the data yourself, fit the three-level model, and decompose the total variance into neighborhood, household, and participant contributions. What does this tell you about the level at which UPF exposure is most strongly clustered?
+
+::: callout-important
+## Status
+
+Chapter draft for v1.0.
+:::

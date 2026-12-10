@@ -1,0 +1,101 @@
+# Introduction to Epidemiology
+
+Epidemiology is the science that studies the distribution and determinants of health-related states/events in specified populations to foster the application of this knowledge to control health problems. Epidemiology is a cornerstone of public health, and it informs policy decisions and evidence-based practice by identifying risk factors for disease and targets for preventive healthcare [@gordis2020].
+
+On the other hand, (bio)statistics is the science of collecting and analyzing data to make descriptive and inferential conclusions given the data. In the context of epidemiology, biostatistics provides the tools and methods to analyze health data and should therefore not be considered a separate discipline [@james2021]. It is a very common misconception that epidemiological information can only be provided through statistical methods. Recently, the use of acyclic causal diagrams popularized the notion that epidemiology is a science of causal inference [@hernan2020]. However, the use of causal diagrams is not a requirement for epidemiological research, and many epidemiological studies do not use them [@hernan2020]; and, from the very beginning of epidemiology, causal criteria have been used to assess the plausibility of causal relationships [@hill1965]. We should not forget the benchmark case of John Snow and the cholera outbreak in London, which is considered one of the founding events of modern epidemiology in the 19th century.
+
+## John Snow and the Cholera Outbreak
+
+During the 19th century, London faced a severe cholera outbreak that claimed thousands of lives. John Snow, a physician, is often credited with pioneering the field of epidemiology through his investigation of this outbreak. By meticulously mapping the cases of cholera and analyzing the patterns of disease spread, Snow was able to identify contaminated water sources as the primary cause of the epidemic. His work not only provided critical insights into the transmission of cholera but also laid the groundwork for modern epidemiological methods, emphasizing the importance of data collection, analysis, and evidence-based interventions in public health. **He determined the cause of the outbreak using only descriptive statistics and spatial analysis, without the use of causal diagrams.** This historical example underscores the significance of observational studies and statistical reasoning in understanding and controlling disease outbreaks.
+
+@fig-john-snow-map is an interactive reconstruction of the cholera deaths (red dots) and the locations of water pumps (blue icons) in Soho, London, during the 1854 outbreak. This visualization illustrates how Snow's spatial analysis led to the identification of contaminated water sources as the cause of the epidemic.
+
+```{r}
+#| label: fig-john-snow-map
+#| fig-cap: "John Snow's reconstruction of the 1854 Soho cholera outbreak: cholera deaths (red) and water pumps (blue). The map is interactive in the HTML version and static in the PDF/print version."
+
+# 1. Load the original data mapped by John Snow
+if (!requireNamespace("HistData", quietly = TRUE)) install.packages("HistData")
+library(HistData)
+
+data("Snow.deaths", package = "HistData")
+data("Snow.pumps", package = "HistData")
+
+# 2. Render an interactive map for HTML and a static map for PDF/Word.
+#    knitr::is_html_output() is TRUE only when rendering to HTML, so the
+#    HTML widget (leaflet) is never produced when targeting PDF — which is
+#    what caused the "HTML output found in document targeting pdf" error.
+if (knitr::is_html_output()) {
+
+  # ---- Interactive version (HTML) ----
+  if (!requireNamespace("leaflet", quietly = TRUE)) install.packages("leaflet")
+  library(leaflet)
+
+  # HistData provides coordinates relative to the original map; a simple linear
+  # transformation overlays them onto real OpenStreetMap tiles near Broad Street.
+  lat_center   <- 51.5132
+  lon_center   <- -0.1367
+  scale_factor <- 0.00015
+
+  Snow.deaths$lat <- lat_center + (Snow.deaths$y - 12) * scale_factor
+  Snow.deaths$lon <- lon_center + (Snow.deaths$x - 12) * scale_factor
+  Snow.pumps$lat  <- lat_center + (Snow.pumps$y - 12) * scale_factor
+  Snow.pumps$lon  <- lon_center + (Snow.pumps$x - 12) * scale_factor
+
+  leaflet() |>
+    addProviderTiles(providers$CartoDB.Positron) |>
+    addCircleMarkers(
+      data = Snow.deaths,
+      lng = ~lon, lat = ~lat,
+      radius = 3, color = "#9A1D21", fillOpacity = 0.5,
+      stroke = FALSE, popup = "Death"
+    ) |>
+    addMarkers(
+      data = Snow.pumps,
+      lng = ~lon, lat = ~lat,
+      popup = ~paste("Water Pump ID:", label)
+    )
+
+} else {
+
+  # ---- Static version (PDF / Word / any non-HTML format) ----
+  if (!requireNamespace("ggplot2", quietly = TRUE)) install.packages("ggplot2")
+  library(ggplot2)
+
+  ggplot() +
+    geom_point(
+      data = Snow.deaths, aes(x = x, y = y),
+      color = "#9A1D21", alpha = 0.6, size = 1.6
+    ) +
+    geom_point(
+      data = Snow.pumps, aes(x = x, y = y),
+      shape = 24, fill = "#1F6FB2", color = "black", size = 3
+    ) +
+    coord_equal() +
+    labs(
+      x = NULL, y = NULL,
+      caption = "Red points = cholera deaths; blue triangles = water pumps (Broad Street pump at the centre)."
+    ) +
+    theme_minimal() +
+    theme(
+      axis.text  = element_blank(),
+      axis.ticks = element_blank(),
+      panel.grid = element_blank()
+    )
+}
+```
+
+::: {.callout-tip}
+## Take-home message 1
+
+Epidemiology does not necessarily require statistical methods to determine **causes**, nor inferential statistics as a condition to do so. This means researchers should be parsimonious, choosing the correct tools to answer the research question given the epidemiological model.
+:::
+
+
+## Where This Book Goes Next
+
+Snow's investigation raises the question that organises the rest of this book: when are we entitled to call an association *causal*? That question — and the formal tools epidemiologists use to answer it (Hill's viewpoints, the sufficient-component cause model, the counterfactual framework, and directed acyclic graphs) — is the subject of @sec-causality in the next part. From there we build toward the analytical core of the book: modelling longitudinal and repeated-measures data while keeping causal reasoning explicit.
+
+## Conclusions on Epidemiology
+
+In this chapter we introduced epidemiology and its relationship with biostatistics, and we used John Snow's investigation of the 1854 cholera outbreak to show how descriptive and spatial analysis can yield decisive public-health conclusions without any modern causal machinery. We deliberately postponed the formal treatment of causation: rather than scatter Hill's criteria, confounding, and causal diagrams across this introduction, we collect them in a dedicated part on causality (@sec-causality), where they can be compared as competing answers to the same question. This sets the stage for the methods that follow.

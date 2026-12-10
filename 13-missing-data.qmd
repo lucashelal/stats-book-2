@@ -1,0 +1,53 @@
+# 
+
+---
+title: "Missing Data and Attrition"
+execute:
+  echo: true
+  eval: true
+  warning: false
+  message: false
+  error: false
+  include: true
+---
+
+# Missing Data and Attrition
+
+::: callout-note
+## Learning objectives
+
+By the end of this chapter, you will be able to: - Distinguish MCAR, MAR, and MNAR mechanisms. - Assess differential attrition in a longitudinal cohort. - Apply inverse-probability weighting and multiple imputation. - Understand how the missingness mechanism interacts with GEE estimation.
+:::
+
+Attrition is the rule, not the exception, in birth cohorts. This chapter covers how missingness arises, how to characterise it (including socioeconomically patterned, non-random attrition), and how to handle it so that longitudinal estimates remain valid.
+
+## Missingness mechanisms: MCAR, MAR, MNAR
+
+::: callout-important
+## Status
+
+Under development for v1.0.
+:::
+
+## Characterising differential attrition
+
+## Inverse-probability weighting
+
+## Multiple imputation
+
+## Missingness and GEE
+
+## Key terms
+
+MAR (missing at random)
+
+:   Missingness depends on observed data only.
+
+Differential attrition
+
+:   Loss to follow-up that varies systematically across subgroups.
+
+## Exercises
+
+1.  Compare baseline characteristics of those retained vs lost by the 2015 wave and interpret the standardized mean differences.
+2.  Re-fit a GEE model with inverse-probability-of-attrition weights and compare with the complete-case analysis.

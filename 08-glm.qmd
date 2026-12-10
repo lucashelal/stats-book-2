@@ -1,0 +1,624 @@
+# Generalized Linear Models
+
+::: callout-note
+## Learning objectives
+
+By the end of this chapter, you will be able to:
+
+- Describe the three components of a GLM: random component, systematic component, and link function.
+- Place common models (linear, logistic, Poisson, log-binomial, negative binomial) within the exponential family within the context of applied epidemiology.
+- Choose an appropriate link for binary, count, and rate outcomes.
+- Fit and interpret GLMs in R with `glm()` and `MASS::glm.nb()`.
+- Compare model fit and interpret predictions on the natural scale of the outcome.
+:::
+
+Generalized linear models (GLMs) are a family of regression models that extends the linear regression framework — restricted to continuous outcomes with Gaussian errors — to a wider range of outcome types such as counts, rates, and binary variables.
+
+Common GLMs used in epidemiology include the logistic regression model, the Poisson regression model, the log-binomial model, and the negative binomial regression model. This chapter focuses on these models using examples from nutritional epidemiology and public health, together with a brief overview of the underlying theory.
+
+The essential difference between a GLM and an ordinary linear model lies in two components: the assumed conditional distribution of the outcome, and the link function that connects the linear predictor to the mean of that distribution. The outcome retains its native distribution — Bernoulli or binomial for binary data, Poisson or negative binomial for counts — but the link function maps the mean of the outcome onto a scale where the linear predictor $\eta = \beta_0 + \beta_1 X_1 + \dots + \beta_p X_p$ can range freely over the real line. That is why the estimated coefficients $\hat{\beta}_j$ can take any real value even when the outcome itself is bounded.
+
+## Random, systematic, and link components
+
+Every GLM has three components:
+
+- **Random component**: the assumed conditional distribution of the outcome $Y$ given the covariates, from the exponential family (Gaussian, binomial, Poisson, gamma, etc.).
+- **Systematic component**: the linear predictor $\eta = \beta_0 + \beta_1 X_1 + \dots + \beta_p X_p$, a linear combination of the covariates on the scale of the predictor.
+- **Link function** $g(\cdot)$: the function that connects the mean of the outcome $\mu = E[Y \mid X]$ to the linear predictor, such that $g(\mu) = \eta$.
+
+The choice of link function is guided by the range of the outcome and the interpretation of the coefficients. For binary outcomes, the logit link produces odds ratios; the log link produces risk ratios or prevalence ratios; the probit link produces effects on a latent Gaussian scale. For count outcomes, the log link produces incidence rate ratios (IRRs). The canonical link for each distribution — the one that arises naturally from the exponential-family formulation — is the most numerically stable choice, but non-canonical links are used routinely when interpretation demands them (log-binomial for prevalence ratios is the classical example).
+
+## An example in nutritional epidemiology
+
+Let us estimate the association between family income and the number of days of ultra-processed food (UPF) consumption in the previous 30 days, in a hypothetical sample of 1,000 adults. The outcome is a non-negative integer bounded above by 30 (the number of days in a month), so a Poisson model with a log link is a natural starting point. Age and sex are included as adjustment covariates.
+
+```{r}
+#| label: setup-upf-poisson
+#| message: false
+#| warning: false
+#| eval: true
+#| echo: true
+
+pacman::p_load(
+  tidyverse,      # dplyr, ggplot2, tibble
+  broom,          # tidy() for clean model output
+  gtsummary,      # publication-ready tables
+  performance,    # check_overdispersion(), check_model()
+  marginaleffects,# marginal predictions
+  MASS            # glm.nb() for negative binomial
+)
+
+set.seed(20260718)  # reproducibility
+```
+
+### Simulating the dataset
+
+```{r}
+#| label: simulate-upf-data
+#| eval: true
+#| echo: true
+
+n <- 1000
+
+# --- Independent predictors ---
+# Age: uniform distribution between 18 and 65 years (Brazilian adult population)
+age <- round(runif(n, min = 18, max = 65))
+
+# Sex: 52% female, consistent with Brazilian adult age structure
+sex <- factor(
+  rbinom(n, size = 1, prob = 0.52),
+  levels = c(0, 1),
+  labels = c("Male", "Female")
+)
+
+# Family income in minimum wages: truncated log-normal distribution,
+# calibrated to a median of ~2 MW with a long tail up to ~15 MW
+# (northeastern Brazilian profile)
+family_wage_mw <- pmin(round(rlnorm(n, meanlog = 0.7, sdlog = 0.8), 1), 15)
+
+# --- Expected rate structure (log-linear) ---
+# Outcome: number of days consuming ultra-processed foods in the last 30 days
+# (range 0 to 30). Intercept represents a male, 40 years old, earning 1 MW.
+# Effects calibrated to produce plausible means (~15-20 days/month) and a
+# clear social gradient: lower income -> more days of UPF consumption.
+
+log_lambda <-
+  2.85 +                                              # intercept (~ exp(2.85) = 17 days)
+  (-0.045) * (family_wage_mw - 1) +                   # -4.5% per additional MW
+  (-0.004) * (age - 40) +                             # small decrease with age
+  ifelse(sex == "Female", -0.08, 0)                   # women consume ~8% fewer days
+
+lambda <- exp(log_lambda)
+
+# Count: Poisson truncated at 30 (biological ceiling: days in a month)
+upf_days <- pmin(rpois(n, lambda = lambda), 30)
+
+# --- Final dataset ---
+df_upf <- tibble::tibble(
+  id             = seq_len(n),
+  age            = age,
+  sex            = sex,
+  family_wage_mw = family_wage_mw,
+  upf_days       = upf_days
+)
+
+df_upf |> dplyr::glimpse()
+```
+
+### Distribution of the exposure
+
+```{r}
+#| label: hist-family-wage
+#| fig-cap: "Distribution of family income (in minimum wages) in the simulated sample."
+#| fig-width: 6
+#| fig-height: 4
+#| eval: true
+#| echo: true
+
+ggplot2::ggplot(df_upf, ggplot2::aes(x = family_wage_mw)) +
+  ggplot2::geom_histogram(binwidth = 1, fill = "steelblue", color = "black") +
+  ggplot2::labs(
+    x = "Family income (minimum wages)",
+    y = "Frequency"
+  ) +
+  ggplot2::theme_minimal(base_size = 11)
+```
+
+The exposure is right-skewed, which is typical for income variables. Because the Poisson model uses a log link, the covariate itself does not need to be normally distributed for the model to be well-specified; what matters is that the log of the conditional mean of the outcome is linear in the covariates.
+
+### Descriptive statistics
+
+```{r}
+#| label: descriptive-upf
+#| tbl-cap: "Descriptive statistics of the simulated sample (n = 1000)."
+#| eval: true
+#| echo: true
+
+df_upf |>
+  dplyr::select(-id) |>
+  gtsummary::tbl_summary(
+    statistic = list(
+      gtsummary::all_continuous()  ~ "{mean} ({sd})",
+      gtsummary::all_categorical() ~ "{n} ({p}%)"
+    ),
+    label = list(
+      age            ~ "Age (years)",
+      sex            ~ "Sex",
+      family_wage_mw ~ "Family income (minimum wages)",
+      upf_days       ~ "UPF consumption days (last 30)"
+    )
+  )
+```
+
+## Poisson regression
+
+The canonical model for count data with no overdispersion is the Poisson regression. It assumes that the outcome follows a Poisson distribution and uses a log link to relate the linear predictor to the mean:
+
+$$P(Y = k \mid X) = \frac{e^{-\lambda(X)}\,\lambda(X)^{k}}{k!}, \quad k = 0, 1, 2, \dots$$
+
+$$\log\bigl(\lambda(X)\bigr) = \beta_0 + \beta_1 X_1 + \beta_2 X_2 + \dots + \beta_p X_p$$
+
+or equivalently
+
+$$\lambda(X) = \exp\bigl(\beta_0 + \beta_1 X_1 + \beta_2 X_2 + \dots + \beta_p X_p\bigr).$$
+
+The Poisson distribution has the property that its mean equals its variance ($E[Y] = \operatorname{Var}(Y) = \lambda$), a property known as *equidispersion*. When this assumption fails — typically because the data are overdispersed — a Poisson model still returns unbiased point estimates for the mean structure, but underestimates the standard errors, inflating type I error rates.
+
+### Fitting the model
+
+```{r}
+#| label: fit-poisson-upf
+#| eval: true
+#| echo: true
+
+fit_pois <- glm(
+  upf_days ~ family_wage_mw + age + sex,
+  family = poisson(link = "log"),
+  data   = df_upf
+)
+
+summary(fit_pois)
+```
+
+```{r}
+#| label: tidy-poisson-upf
+#| tbl-cap: "Poisson regression model: monthly days of UPF consumption."
+#| eval: true
+#| echo: true
+
+fit_pois |>
+  gtsummary::tbl_regression(
+    exponentiate = TRUE,
+    label = list(
+      family_wage_mw ~ "Family income (per additional MW)",
+      age            ~ "Age (per additional year)",
+      sex            ~ "Sex"
+    )
+  ) |>
+  gtsummary::add_glance_source_note(
+    include = c(nobs, AIC, deviance, df.residual)
+  )
+```
+
+### Interpretation
+
+The Poisson regression modeled the number of days of UPF consumption in the past 30 days as a function of family income, age, and sex. Coefficients in the raw output are on the log scale and were exponentiated to yield incidence rate ratios (IRRs), which represent the multiplicative change in the expected count per unit change in each predictor.
+
+**Family income.** Each additional minimum wage of family income was associated with an IRR of approximately 0.96 (95% CI: 0.95 to 0.96, p \< 0.001), meaning that the expected number of UPF consumption days decreased by about 4% per additional MW, adjusting for age and sex. Over a realistic income range — from 1 to 8 minimum wages, for example — this compounds to roughly a 25% lower expected consumption at the higher end, consistent with a social gradient in which higher-income participants report fewer days of UPF intake.
+
+**Age.** Each additional year of age was associated with an IRR of approximately 0.996 (95% CI: 0.995 to 0.997, p \< 0.001). Although statistically significant, the magnitude is small: a 20-year age difference translates to approximately an 8% lower expected count. Age is therefore a weak but discernible predictor here.
+
+**Sex.** Female participants had an IRR of approximately 0.92 (95% CI: 0.90 to 0.94, p \< 0.001) relative to male participants, indicating that women reported about 8% fewer days of UPF consumption per month than men, holding income and age constant.
+
+### Checking the equidispersion assumption
+
+```{r}
+#| label: check-overdispersion-upf
+#| eval: true
+#| echo: true
+
+performance::check_overdispersion(fit_pois)
+```
+
+The formal test does not reject equidispersion (dispersion ratio near 1, p \> 0.05), supporting the Poisson likelihood over a negative binomial or quasi-Poisson alternative for these data. In empirical settings this assumption must always be verified: overdispersion inflates the false-positive rate by biasing standard errors downward.
+
+### Marginal predictions
+
+Coefficient tables convey effect sizes on the multiplicative scale, but they leave the shape of the fitted surface implicit. Marginal predictions translate model coefficients into expected counts on the natural scale of the outcome, which is often more informative for audiences and for policy interpretation.
+
+```{r}
+#| label: marginal-effects-upf
+#| fig-cap: "Predicted UPF consumption days per month by family income, adjusted for age and sex."
+#| fig-width: 7
+#| fig-height: 4
+#| eval: true
+#| echo: true
+
+marginaleffects::predictions(
+  fit_pois,
+  newdata = marginaleffects::datagrid(
+    family_wage_mw = seq(0.5, 12, by = 0.5),
+    sex            = c("Male", "Female")
+  )
+) |>
+  ggplot2::ggplot(ggplot2::aes(x = family_wage_mw, y = estimate, color = sex, fill = sex)) +
+  ggplot2::geom_ribbon(
+    ggplot2::aes(ymin = conf.low, ymax = conf.high),
+    alpha = 0.15, color = NA
+  ) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::labs(
+    x     = "Family income (minimum wages)",
+    y     = "Predicted UPF consumption days/month",
+    color = "Sex",
+    fill  = "Sex"
+  ) +
+  ggplot2::theme_minimal(base_size = 11)
+```
+
+Three features of the figure are worth noting.
+
+First, both curves show a monotonic downward trend across the income range, consistent with the estimated IRR for family income. At the lower end of the income distribution (0.5 MW), the expected UPF consumption is approximately 18 days per month for men and 16 days for women. At the upper end (12 MW), these values decline to approximately 12 and 11 days per month, respectively — a difference of roughly 6 days between the poorest and wealthiest strata.
+
+Second, the curves are not linear but exponentially decaying. This is a direct consequence of the log link: constant proportional changes in the expected count produce concave curves on the natural scale of the outcome. An additional minimum wage of income yields a larger absolute reduction in UPF days for a low-income participant than for a high-income one — an epidemiologically informative pattern that would be invisible from the coefficient table alone.
+
+Third, the two curves are approximately parallel on the log scale but separated by a constant multiplicative factor (the IRR for sex, ≈ 0.92). On the natural scale shown in the figure, this parallel relationship is preserved as a consistent vertical gap between the male and female curves across the income range.
+
+## Negative binomial regression
+
+When count data are overdispersed — variance greater than the mean, often due to unobserved heterogeneity or clustering — the Poisson model is no longer adequate. The negative binomial model generalizes the Poisson by adding a dispersion parameter $\theta$ that allows the variance to exceed the mean:
+
+$$\operatorname{Var}(Y \mid X) = \mu + \frac{\mu^{2}}{\theta}.$$
+
+As $\theta \to \infty$, the negative binomial converges to the Poisson. In practice, one fits the negative binomial whenever the Poisson dispersion test rejects equidispersion, or as a robustness check.
+
+Here, our simulated data are equidispersed by construction, so fitting a negative binomial should return estimates nearly identical to those from the Poisson model, with a large $\theta$. This provides a useful sanity check for the reader: when the Poisson assumption holds, the negative binomial does not distort inference.
+
+### Fitting the model
+
+```{r}
+#| label: fit-nb-upf
+#| eval: true
+#| echo: true
+
+fit_nb <- MASS::glm.nb(
+  upf_days ~ family_wage_mw + age + sex,
+  data = df_upf
+)
+
+summary(fit_nb)
+```
+
+```{r}
+#| label: tidy-nb-upf
+#| tbl-cap: "Negative binomial regression model: monthly days of UPF consumption."
+#| eval: true
+#| echo: true
+
+fit_nb |>
+  gtsummary::tbl_regression(
+    exponentiate = TRUE,
+    label = list(
+      family_wage_mw ~ "Family income (per additional MW)",
+      age            ~ "Age (per additional year)",
+      sex            ~ "Sex"
+    )
+  ) |>
+  gtsummary::add_glance_source_note(
+    include = c(nobs, AIC, deviance, df.residual)
+  )
+```
+
+### Interpretation
+
+The point estimates and IRRs from the negative binomial model are essentially identical to those from the Poisson model, as expected for equidispersed data. The dispersion parameter $\theta$ is estimated at a large value, and its inverse — the overdispersion parameter — is close to zero, confirming that no additional dispersion beyond Poisson is needed. Confidence intervals are slightly wider than in the Poisson model, reflecting the additional uncertainty introduced by estimating $\theta$ from the data. Substantively, the conclusions are unchanged: a clear inverse gradient of UPF consumption with family income, a small negative effect of age, and lower consumption among women.
+
+The negative binomial model becomes materially useful when overdispersion is present. A common exercise for readers is to re-simulate the outcome with `MASS::rnegbin(n, mu = lambda, theta = 2)` in place of the Poisson draw, refit both models, and observe how the Poisson standard errors shrink relative to the negative binomial ones. In real data, choosing between the two should be guided by the dispersion test and by comparing AIC.
+
+## Logistic regression
+
+Not every question of interest involves counts. Suppose we redefine the outcome as a binary variable — *frequent* UPF consumption, defined here as consuming UPF on at least 20 of the last 30 days. We want to estimate how family income, age, and sex predict the probability of frequent UPF consumption.
+
+For a binary outcome $Y \in \{0, 1\}$, the natural distribution is Bernoulli, with $\Pr(Y = 1 \mid X) = \pi(X)$. Logistic regression uses the logit link:
+
+$$\operatorname{logit}\bigl(\pi(X)\bigr) = \log\left(\frac{\pi(X)}{1 - \pi(X)}\right) = \beta_0 + \beta_1 X_1 + \dots + \beta_p X_p.$$
+
+Exponentiated coefficients from this model are **odds ratios (ORs)**: the multiplicative change in the odds of the outcome per unit change in the predictor, holding the other predictors constant.
+
+### Deriving the binary outcome
+
+```{r}
+#| label: derive-binary-upf
+#| eval: true
+#| echo: true
+
+df_upf <- df_upf |>
+  dplyr::mutate(
+    upf_frequent = dplyr::if_else(upf_days >= 20, 1L, 0L)
+  )
+
+df_upf |> dplyr::count(upf_frequent) |> dplyr::mutate(prop = n / sum(n))
+```
+
+Roughly one in three participants meets the "frequent UPF" definition, which gives adequate power to estimate the exposures of interest.
+
+### Fitting the model
+
+```{r}
+#| label: fit-logit-upf
+#| eval: true
+#| echo: true
+
+fit_logit <- glm(
+  upf_frequent ~ family_wage_mw + age + sex,
+  family = binomial(link = "logit"),
+  data   = df_upf
+)
+
+summary(fit_logit)
+```
+
+```{r}
+#| label: tidy-logit-upf
+#| tbl-cap: "Logistic regression model: probability of frequent UPF consumption (≥20 days/month)."
+#| eval: true
+#| echo: true
+
+fit_logit |>
+  gtsummary::tbl_regression(
+    exponentiate = TRUE,
+    label = list(
+      family_wage_mw ~ "Family income (per additional MW)",
+      age            ~ "Age (per additional year)",
+      sex            ~ "Sex"
+    )
+  ) |>
+  gtsummary::add_glance_source_note(
+    include = c(nobs, AIC, deviance, df.residual)
+  )
+```
+
+### Interpretation
+
+**Family income.** Each additional minimum wage of family income was associated with an odds ratio of approximately 0.85 (interpretation on the odds scale, not the risk scale), meaning that the odds of frequent UPF consumption decrease by about 15% per additional MW, adjusting for age and sex. Because the outcome is common (\~30% prevalence), the OR is not a good approximation of the prevalence ratio and should not be reported as one.
+
+**Age and sex** show effects in the same direction as in the Poisson model, but attenuated on the odds scale. This is expected: when a continuous count is dichotomized at a threshold, statistical power is reduced and the multiplicative interpretation shifts from a rate scale to an odds scale.
+
+### On odds ratios and prevalence ratios
+
+When the outcome is common (say, prevalence above 10%), the odds ratio systematically overstates the ratio of probabilities (the prevalence ratio or risk ratio). For prevalence questions, epidemiologists often prefer the **log-binomial** model — a GLM with a Bernoulli random component and a **log link** — which returns prevalence ratios directly:
+
+```{r}
+#| label: fit-logbin-upf
+#| warning: false
+#| eval: true
+#| echo: true
+
+fit_logbin <- glm(
+  upf_frequent ~ family_wage_mw + age + sex,
+  family = binomial(link = "log"),
+  data   = df_upf
+)
+
+fit_logbin |>
+  gtsummary::tbl_regression(
+    exponentiate = TRUE,
+    label = list(
+      family_wage_mw ~ "Family income (per additional MW)",
+      age            ~ "Age (per additional year)",
+      sex            ~ "Sex"
+    )
+  ) |>
+  gtsummary::add_glance_source_note(
+    include = c(nobs, AIC, deviance, df.residual)
+  )
+```
+
+The log-binomial model can fail to converge when predicted probabilities approach 1, in which case Poisson regression with robust (sandwich) standard errors is used as a computationally stable alternative that also returns prevalence ratios. This approach is discussed in the exercises.
+
+## Comparison of GLMs
+
+The four models fitted in this chapter — Poisson, negative binomial, logistic, and log-binomial — share the same three-component structure but differ in the assumed distribution of the outcome and in the link function. The table below summarizes the differences and the interpretation of the exponentiated coefficients under each specification.
+
+| Model | Outcome type | Distribution | Link | Exponentiated coefficient | Best when |
+|------------|------------|------------|------------|------------|------------|
+| Linear | Continuous | Gaussian | Identity | Mean difference (additive) | Continuous, approximately Gaussian residuals |
+| Poisson | Count | Poisson | Log | Incidence rate ratio (IRR) | Counts with variance ≈ mean |
+| Negative binomial | Count | NB | Log | Incidence rate ratio (IRR) | Overdispersed counts |
+| Logistic | Binary | Bernoulli | Logit | Odds ratio (OR) | Binary outcome; case-control studies |
+| Log-binomial | Binary | Bernoulli | Log | Prevalence / risk ratio (PR/RR) | Binary outcome with common prevalence |
+
+Fitted to the same data (with the outcome redefined as needed), the Poisson and negative binomial models return effectively identical estimates because the Poisson assumption holds by construction. The logistic model returns odds ratios that are farther from 1 than the corresponding prevalence ratios from the log-binomial model — the classic non-collapsibility issue with the odds ratio when the outcome is common.
+
+### Side-by-side estimates
+
+```{r}
+#| label: compare-glms
+#| tbl-cap: "Side-by-side comparison of exponentiated coefficients across four GLMs."
+#| eval: true
+#| echo: true
+
+tbl_pois <- fit_pois |>
+  gtsummary::tbl_regression(exponentiate = TRUE) |>
+  gtsummary::modify_column_hide(columns = p.value)
+
+tbl_nb <- fit_nb |>
+  gtsummary::tbl_regression(exponentiate = TRUE) |>
+  gtsummary::modify_column_hide(columns = p.value)
+
+tbl_logit <- fit_logit |>
+  gtsummary::tbl_regression(exponentiate = TRUE) |>
+  gtsummary::modify_column_hide(columns = p.value)
+
+tbl_logbin <- fit_logbin |>
+  gtsummary::tbl_regression(exponentiate = TRUE) |>
+  gtsummary::modify_column_hide(columns = p.value)
+
+gtsummary::tbl_merge(
+  tbls = list(tbl_pois, tbl_nb, tbl_logit, tbl_logbin),
+  tab_spanner = c("**Poisson (IRR)**", "**Neg. binomial (IRR)**",
+                  "**Logistic (OR)**", "**Log-binomial (PR)**")
+)
+```
+
+Note that the Poisson and negative binomial models operate on the raw count `upf_days`, whereas the logistic and log-binomial models operate on the dichotomized `upf_frequent`. The exponentiated coefficients therefore have different substantive meanings: IRRs describe the rate of days per month, and ORs/PRs describe the probability of being a frequent consumer. The comparison is instructive because it shows how the choice of outcome operationalization — count vs. binary — interacts with the choice of GLM to shape the substantive claim of the analysis.
+
+## When GLMs are not enough: repeated measurements
+
+The GLMs presented so far assume that observations are **independent** conditional on the covariates. This is a fundamental assumption of maximum likelihood estimation for GLMs, encoded in the factorization of the likelihood as a product over observations:
+
+$$\mathcal{L}(\boldsymbol\beta \mid \mathbf{y}) = \prod_{i=1}^{n} f(y_i \mid \mathbf{x}_i; \boldsymbol\beta).$$
+
+In many epidemiological designs — birth cohorts with repeated follow-up waves, longitudinal panels, clustered surveys, multi-site trials — this assumption is violated. Observations from the same participant, family, school, or clinic are correlated with one another. When we ignore this correlation and fit a standard GLM as if all observations were independent, the point estimates $\hat{\boldsymbol\beta}$ remain approximately unbiased, but the standard errors are estimated as if we had more independent information than we actually do. The result is that confidence intervals are too narrow and p-values are too small — inflating the type I error rate.
+
+To make this concrete, we extend the UPF example to three repeated measurements per participant.
+
+### Simulating three waves of UPF consumption
+
+We keep the same 1,000 participants and the same covariate structure, but now each participant contributes three measurements of `upf_days` — one per wave — with a positive within-participant correlation induced by a random intercept. Substantively: each person has a stable, unobserved tendency to consume UPF (dietary habits, taste preferences, food availability at home) that persists across waves.
+
+```{r}
+#| label: simulate-upf-repeated
+#| eval: true
+#| echo: true
+
+set.seed(20260718)
+
+n_participants <- 1000
+n_waves        <- 3
+
+# Participant-level random intercept (unobserved individual heterogeneity)
+u_i <- rnorm(n_participants, mean = 0, sd = 0.30)  # sd controls within-person correlation
+
+df_upf_long <- tidyr::expand_grid(
+  id   = seq_len(n_participants),
+  wave = seq_len(n_waves)
+) |>
+  dplyr::left_join(
+    dplyr::select(df_upf, id, age, sex, family_wage_mw),
+    by = "id"
+  ) |>
+  dplyr::mutate(
+    # Same linear predictor as before, plus the individual-level intercept
+    log_lambda = 2.85 +
+                 (-0.045) * (family_wage_mw - 1) +
+                 (-0.004) * (age - 40) +
+                 ifelse(sex == "Female", -0.08, 0) +
+                 u_i[id],
+    lambda     = exp(log_lambda),
+    upf_days   = pmin(rpois(dplyr::n(), lambda = lambda), 30)
+  ) |>
+  dplyr::select(id, wave, age, sex, family_wage_mw, upf_days)
+
+df_upf_long |> dplyr::glimpse()
+```
+
+Each row is now one participant-wave. We have $1000 \times 3 = 3000$ rows, but only 1000 independent participants. The correlation structure is entirely captured by `u_i`, which is common across the three rows of any given participant.
+
+### Naïve Poisson: ignoring the correlation
+
+If we fit the same Poisson model as before, treating each of the 3000 rows as an independent observation, we obtain the following:
+
+```{r}
+#| label: fit-poisson-naive
+#| eval: true
+#| echo: true
+
+
+fit_pois_naive <- glm(
+  upf_days ~ family_wage_mw + age + sex,
+  family = poisson(link = "log"),
+  data   = df_upf_long
+)
+
+summary(fit_pois_naive)$coefficients |>
+  round(4)
+```
+
+The point estimates are close to the true simulation values, as expected. But the standard errors are computed as if we had 3000 independent observations, when in reality we have 1000 participants with three correlated measurements each. The effective sample size is closer to 1000 than to 3000.
+
+### Cluster bootstrap: honest standard errors
+
+A simple way to obtain standard errors that respect the clustering is to resample participants (not rows) with replacement and refit the model on each bootstrap sample. This provides standard errors that reflect the effective sample size of independent clusters, without yet introducing the machinery of GLMMs or GEE.
+
+```{r}
+#| label: cluster-bootstrap
+#| eval: true
+#| echo: true
+
+
+set.seed(20260718)
+
+n_boot     <- 500
+ids_unique <- unique(df_upf_long$id)
+
+boot_coefs <- purrr::map_dfr(seq_len(n_boot), function(b) {
+  ids_boot <- sample(ids_unique, size = length(ids_unique), replace = TRUE)
+
+  df_boot <- purrr::map_dfr(seq_along(ids_boot), function(k) {
+    dplyr::mutate(
+      dplyr::filter(df_upf_long, id == ids_boot[k]),
+      id_new = k
+    )
+  })
+
+  fit_b <- glm(
+    upf_days ~ family_wage_mw + age + sex,
+    family = poisson(link = "log"),
+    data   = df_boot
+  )
+
+  tibble::tibble(
+    term     = names(coef(fit_b)),
+    estimate = coef(fit_b),
+    rep      = b
+  )
+})
+
+se_comparison <- boot_coefs |>
+  dplyr::group_by(term) |>
+  dplyr::summarise(
+    boot_se = sd(estimate),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    broom::tidy(fit_pois_naive) |>
+      dplyr::select(term, naive_se = std.error),
+    by = "term"
+  ) |>
+  dplyr::mutate(
+    ratio_boot_over_naive = boot_se / naive_se
+  )
+
+se_comparison |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) round(x, 4)))
+```
+
+The final column shows how much larger the honest (cluster bootstrap) standard errors are than the naïve ones. Ratios greater than 1 indicate that the standard GLM understates uncertainty. The magnitude of the ratio depends on both the within-cluster correlation (larger correlation → larger ratio) and the number of measurements per cluster (more measurements → larger ratio, for a given correlation).
+
+For this simulated dataset, the naïve Poisson standard errors are noticeably smaller than the cluster bootstrap ones — enough that some p-values that appear "highly significant" in the naïve output are, in reality, only marginally so.
+
+### What this means for practice
+
+This exercise illustrates a general principle: **when observations are correlated within clusters, GLMs are not wrong about the mean structure — they are wrong about the uncertainty**. The point estimates remain useful, but the confidence intervals and p-values cannot be trusted as reported by `glm()`.
+
+There are two principled ways to handle this properly, corresponding to two different questions:
+
+- If the scientific interest is in **individual-level effects** — how does one participant's UPF consumption change when their income changes, on average across the population of participants? — the appropriate tool is a **generalized linear mixed model (GLMM)**, which explicitly models the within-participant correlation through random effects. GLMMs return coefficients that have a *subject-specific* interpretation.
+
+- If the scientific interest is in **population-averaged effects** — how does the population mean of UPF consumption change when income changes, marginalized over the distribution of participant-level heterogeneity? — the appropriate tool is a **generalized estimating equation (GEE)** model. GEEs return coefficients that have a *marginal* (population-averaged) interpretation, and they rely on robust standard errors that are consistent under a broad class of correlation structures.
+
+GLMMs and GEEs are the subjects of the next two chapters. What the reader should take from the present chapter is that the GLM framework is powerful and interpretable, but its scope is limited to independent observations. Recognizing when this assumption is violated — and knowing that dedicated tools exist for the violation — is a prerequisite for applying GLMs responsibly in longitudinal, clustered, or hierarchical data.
+
+## Exercises
+
+1.  Refit the Poisson model with the outcome re-simulated as `MASS::rnegbin(n, mu = lambda, theta = 2)` (overdispersed counts) and compare the Poisson and negative binomial results. How much do the Poisson standard errors underestimate uncertainty?
+2.  Fit a log-binomial model to estimate a prevalence ratio and compare it with the odds ratio from logistic regression. Under what conditions does the OR approximate the PR?
+3.  Explain when a Poisson model with an offset is preferable to logistic regression. Give an example from your own field where the offset represents person-time rather than total events.
+4.  Using `marginaleffects::avg_slopes()`, compute average marginal effects (AMEs) on the natural scale of the outcome for the Poisson model, and compare them with the IRRs from the coefficient table.
+
+::: callout-important
+## Status
+
+Chapter draft for v1.0.
+:::

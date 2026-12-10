@@ -1,0 +1,190 @@
+---
+title: "Closing Thoughts"
+execute:
+  echo: false
+  include: false
+---
+
+# Closing Thoughts
+
+## What the book set out to do
+
+The intellectual arc of this book was to bring a reader from the basics of regression modeling to the confident, rigorous application of Generalized Estimating Equations in longitudinal and clustered data — with a specific emphasis on birth cohort studies and vulnerable-context epidemiology.
+
+We began with Generalized Linear Models as the alphabet: the exponential-family distributions, the link function, the interpretation of exponentiated coefficients as odds ratios, incidence rate ratios, and prevalence ratios. We then extended the framework to Generalized Linear Mixed Models, where random effects explicitly model within-cluster correlation and coefficients are given a subject-specific interpretation. We saw the working correlation matrix as the conceptual core of GEE — the object the analyst chooses before fitting — and walked through the five main structures with epidemiological examples.
+
+The middle of the book gave the historical and technical foundation of GEE itself: Liang and Zeger's 1986 breakthrough, the sandwich variance estimator, the robustness argument, and the practical prerequisites for fitting a valid GEE. We applied the framework to birth cohort studies with time-invariant baseline exposures and repeated outcomes, and compared GEE with the alternative analytical strategies commonly used — wave-by-wave regression, change-score analysis, pooled OLS with and without cluster-robust standard errors.
+
+The operational manual chapter and the missing data chapter closed the technical spine. The former distilled the R workflow into a copy-paste-ready template; the latter clarified the assumptions GEE makes about missingness (MCAR by default), the bias that arises under MAR, and the two principal corrections (multiple imputation and inverse probability weighting).
+
+The final chapters shifted from technique to infrastructure: the professional practices that surround analysis — folder structures, Git, GitHub, anonymization, checksums, documentation — and a case study that consolidated everything into an end-to-end pipeline on a simulated four-wave birth cohort.
+
+GEE is the destination. Every earlier chapter was preparation.
+
+## Take-home messages
+
+### On Generalized Linear Models
+
+- Coefficients live on the linear predictor scale. What they mean substantively depends on the link function you exponentiate: log link on binomial gives prevalence ratios, logit gives odds ratios, log on Poisson gives incidence rate ratios. Choose the link based on the interpretation you want to report.
+- The prevalence ratio is the correct measure of association for a common outcome. Odds ratios overstate it. When the outcome exceeds \~10% prevalence, present PRs (from log-binomial or Poisson with robust standard errors) instead of ORs.
+- Standard GLMs assume independent observations. Everything else in this book exists because that assumption fails in longitudinal, clustered, and hierarchical data.
+
+### On Generalized Linear Mixed Models
+
+- GLMM coefficients are subject-specific: they describe the change in outcome for a given cluster (participant, household), holding the cluster's random intercept constant.
+- The variance component of the random intercept, together with the intraclass correlation coefficient, is a scientific finding in its own right. It quantifies how much of the outcome variability sits between clusters.
+- Random slopes let effects vary across clusters. Their variance answers a question of substantive interest — whether the exposure effect is truly universal or depends on cluster-level context.
+- When your scientific question is about individual-level effects and you have the sample size for likelihood-based estimation, GLMM is the appropriate framework. When it is about population-averaged effects, or when the number of clusters is moderate and the correlation structure is what matters, GEE is preferable.
+
+### On working correlation matrices
+
+- The working correlation matrix is a modeling choice that determines the efficiency of the GEE estimator, but not its consistency. Under the correct mean model and any positive-definite working correlation, the point estimates converge to the true marginal parameters.
+- Match the structure to the study design: exchangeable for cross-sectional clustering with no natural ordering (households, clinics), AR(1) for evenly-spaced longitudinal follow-up, unstructured when the number of waves is small and the sample is large, M-dependent when substantive knowledge supports finite memory.
+- Independence with sandwich variance is a valid — if inefficient — first pass. It never delivers biased inference in the large-sample limit, and it always converges.
+- When in doubt, fit multiple working correlations and compare the coefficient estimates and QIC. If the estimates are stable across structures, the choice does not matter substantively. If they diverge, investigate why.
+
+### On GEE
+
+- GEE targets the marginal mean of the outcome. Its coefficients answer "how does the population mean change with the covariate", not "how does an individual respond to the covariate".
+- The sandwich variance estimator is the mechanism that makes GEE robust to working correlation misspecification. It uses the empirical variability of the residuals rather than the model's assumed variance.
+- GEE requires the mean model to be correctly specified. This is the one assumption that no amount of robustness can save you from. Plot outcomes against covariates before fitting; include the necessary polynomial, spline, or interaction terms.
+- Between-cluster independence is the non-negotiable structural assumption. GEE cannot rescue you from clustered clusters (participants within households within neighborhoods). Multilevel extensions or hierarchical GEE are needed there.
+- Report the working correlation you chose, why you chose it, the QIC, and any sensitivity analyses across alternative structures. This is how the manuscript demonstrates that the correlation choice is not driving the conclusion.
+
+### On missing data
+
+- Missing data mechanisms cannot generally be tested from the observed data alone. Little's test can reject MCAR but cannot distinguish MAR from MNAR. Substantive judgment about the mechanism is unavoidable.
+- Standard GEE assumes MCAR. Under MAR — the most common scenario in real cohorts — naive GEE is biased. The direction of bias depends on the covariates that drive missingness.
+- Multiple imputation with `mice`, followed by pooling with Rubin's rules, is a general-purpose solution for MAR. Model the missing values conditional on all observed variables and the outcome.
+- Inverse probability weighting, applied through the `weights` argument of `geeglm()` or the dedicated `wgeesel::wgee()`, is the alternative for MAR unit missingness (dropout). Model the probability of being observed; upweight the observations that are present.
+- When suspicion of MNAR is strong, no single corrective method is definitive. Report sensitivity analyses under alternative assumptions.
+
+### On professional practices
+
+- The value of an analysis is proportional to its reproducibility. A `.Rproj` file, a `here()`-based script, an `renv.lock`, and a Git repository are the minimum modern standards.
+- Never commit raw data to Git. Use `.gitignore` from the first commit. Anonymize before sharing. Hash identifiers when linkage across files is needed.
+- Modular scripts numbered by execution order, with an orchestrator that runs them all, are the difference between a script that ran once and a pipeline that will run again in three years.
+- Quarto reports with embedded `sessionInfo()` are the modern manuscript. Parameterized reports let a single template generate wave-specific or subgroup-specific outputs.
+- SHA-256 checksums, stored in a manifest, catch silent data corruption. This is a five-minute practice that has saved many analyses from irreproducibility.
+
+## The philosophy of GEE
+
+GEE is a marginal, semi-parametric, population-averaged estimator that trades efficiency for robustness. Understanding its philosophy helps clarify when it is the right tool and when it is not.
+
+**GEE does well**:
+
+- Correlated non-Gaussian outcomes (binary, count, ordinal) where full-likelihood methods are computationally expensive or where the marginal interpretation is what the research question demands.
+- Longitudinal cohort studies with few waves and many participants, where the working correlation is estimable and the sandwich variance calibrates the inference.
+- Cluster-randomized trials and family studies where the population-averaged effect is the primary target of inference.
+- Situations where the analyst is uncertain about the true correlation structure and wants an estimator that remains consistent even under misspecification.
+
+**GEE does not do**:
+
+- Subject-specific inference. If you want to know how a particular participant would respond to a change in the exposure, GLMM (or a full Bayesian model) is the correct framework.
+- Causal inference in the presence of time-dependent confounding. Standard GEE requires that the mean model correctly captures all confounders, and it cannot handle mediators that are also confounders of a later outcome. For that, use marginal structural models or g-methods, which extend GEE with weighting for the confounding structure itself.
+- Complex missing data mechanisms beyond MAR. MNAR requires shared-parameter models, pattern-mixture models, or sensitivity analyses under explicit alternatives.
+- Small-cluster inference reliably. When the number of clusters drops below about 40, the sandwich variance is biased downward. Small-sample corrections (Mancl–DeRouen, Kauermann–Carroll, available via `saws`) become necessary.
+
+**When to reach for something else**:
+
+- **Bayesian GLMM or Bayesian GEE-analog** (`brms`, `rstanarm`) when you want to quantify uncertainty about the variance components themselves, incorporate prior information, or handle non-standard likelihoods elegantly.
+- **Marginal structural models** when the causal question involves time-dependent confounding.
+- **Joint models for longitudinal and time-to-event outcomes** (via `JM`, `joineR`) when the longitudinal outcome and a survival outcome must be modeled together, particularly when informative dropout is driven by the survival process itself.
+- **Quadratic inference functions** as an alternative to GEE that avoids explicit estimation of the correlation parameters and can be more efficient when the working correlation is misspecified.
+
+The book has given you GEE deeply. These alternatives are the natural extensions to explore when the boundary of the framework is reached.
+
+## Where to go from here
+
+The following resources are the ones I have found most useful for continuing to learn longitudinal methods, epidemiological methodology, and R practice. This is not exhaustive — it is a starting point.
+
+### Books
+
+**On GEE and longitudinal analysis**:
+
+- Fitzmaurice, Laird, Ware (2011). *Applied Longitudinal Analysis* (2nd ed.). Wiley. The most comprehensive textbook on the topic. Chapters 12 and 13 are essential reading on GEE.
+- Diggle, Heagerty, Liang, Zeger (2013). *Analysis of Longitudinal Data* (2nd ed.). Oxford. The classic reference, written by the authors who developed much of the framework.
+- Hardin, Hilbe (2013). *Generalized Estimating Equations* (2nd ed.). CRC Press. Focused entirely on GEE, with extensive treatment of software.
+
+**On mixed models**:
+
+- Pinheiro, Bates (2000). *Mixed-Effects Models in S and S-PLUS*. Springer. The classical R-focused reference, still relevant.
+- Zuur, Ieno, Walker, Saveliev, Smith (2009). *Mixed Effects Models and Extensions in Ecology with R*. Springer. Practical, accessible, and directly applicable outside ecology.
+
+**On causal inference for longitudinal data**:
+
+- Hernán, Robins (2020). *Causal Inference: What If*. CRC. Freely available online at <https://www.hsph.harvard.edu/miguel-hernan/causal-inference-book/>. Chapters on marginal structural models and g-methods are essential extensions to what this book covers.
+
+**On missing data**:
+
+- Little, Rubin (2019). *Statistical Analysis with Missing Data* (3rd ed.). Wiley. The reference.
+- Molenberghs, Kenward (2007). *Missing Data in Clinical Studies*. Wiley. Focused on missing data in longitudinal and clinical settings.
+
+**On R practice**:
+
+- Wickham, Grolemund (2023). *R for Data Science* (2nd ed.). O'Reilly. Freely available at <https://r4ds.hadley.nz>. The standard modern R text.
+- Bryan, Hester. *Happy Git with R*. Freely available at <https://happygitwithr.com>. The definitive guide to Git and GitHub for R users.
+- Wickham (2019). *Advanced R* (2nd ed.). Freely available at <https://adv-r.hadley.nz>. For readers who want to understand what R is doing under the hood.
+
+### Online courses
+
+- Coursera: *Statistical Analysis with Missing Data* (Johns Hopkins).
+- edX and various platforms host courses on longitudinal analysis, causal inference, and Bayesian methods that complement this book.
+- The Summer Institute in Statistics for Clinical Research (SISCR) at the University of Washington and the ICPSR Summer Program at the University of Michigan run advanced longitudinal methodology courses each year.
+
+### Communities
+
+- **RStudio Community** (<https://community.rstudio.com>) — friendly, well-moderated forum for R questions.
+- **Stack Overflow** (<https://stackoverflow.com/questions/tagged/r>) — the standard reference for R troubleshooting.
+- **CrossValidated** (<https://stats.stackexchange.com>) — the statistics-focused Stack Exchange site. Excellent for methodological questions about GEE, GLMM, and related topics.
+- **rOpenSci** (<https://ropensci.org>) — a community of R developers focused on scientific software. Contributes many of the packages used in this book.
+- **Twitter/X and Bluesky** — despite their volatility, active communities of epidemiologists, statisticians, and R developers share tools, papers, and discussions daily. Following key figures in longitudinal methodology, biostatistics, and R development yields a stream of ongoing learning.
+
+### Journals
+
+- *American Journal of Epidemiology* — publishes methodological papers alongside applications.
+- *Statistics in Medicine* — the standard biostatistical journal, with regular papers on GEE, GLMM, missing data, and related topics.
+- *Biometrics* — high-quality methodological work.
+- *European Journal of Epidemiology* — the target of many cohort profile papers, with methodological attention to design.
+- *International Journal of Epidemiology* — publishes both methodological papers and cohort profiles; the cohort profile format for the field.
+- *Journal of Statistical Software* — where new R packages are documented; often the primary reference for a package's methodology.
+
+### Conferences
+
+- **useR!** — the annual R conference, held in Europe and North America alternately. Attend at least once to see the breadth of the community.
+- **Joint Statistical Meetings (JSM)** — the annual meeting of the American Statistical Association. Sessions on longitudinal methods are consistently strong.
+- **Society for Epidemiologic Research (SER)** — annual meeting with methodological workshops.
+- **International Society for Clinical Biostatistics (ISCB)** — European-based, with strong focus on biostatistical methodology.
+- **International Epidemiological Association (IEA)** meetings — global perspective on epidemiology, including methodology in low- and middle-income settings.
+
+## Acknowledgments
+
+This book exists because of many people whose contributions are not listed on the title page.
+
+To the reviewers, formal and informal, who read chapters at various stages of completion and pushed back where the argument was weak or the code was fragile: this book is measurably better for your critique.
+
+To the students who used draft versions in courses and workshops, whose questions revealed which sections were unclear and whose bug reports caught errors I had missed: you shaped the pedagogy of the book more than you probably realize.
+
+To the collaborators in cohort studies and consortia over the years, whose data and methodological problems motivated many of the examples throughout the book: this book is a distillation of what we learned together.
+
+To the R community, particularly the maintainers of the packages that made every code chunk in this book possible — `geepack`, `lme4`, `mice`, `gtsummary`, `tidyverse`, `broom`, and many others — for the extraordinary generosity of open-source software.
+
+To my family, for the patience during long writing periods and the understanding that "just one more chapter" is a promise that usually stretches longer than intended: thank you.
+
+Any remaining errors, omissions, or clumsy passages in the book are entirely my own.
+
+## Final words
+
+This book has been about a specific tool — Generalized Estimating Equations — and the machinery required to use it correctly. But the deeper lesson, the one that outlasts any specific method, is that rigorous longitudinal analysis is a craft. It requires understanding the design of the study, the assumptions of the estimator, the mechanisms of missingness, the professional practices that make results reproducible, and the substantive knowledge to interpret the coefficients back into a story about the population under study.
+
+GEE, or any other method, is only a piece of that craft. What matters most is the disposition the analyst brings: curiosity about the data, humility about the assumptions, honesty about the uncertainties, and care for the participants whose lives the numbers represent.
+
+If this book has helped you approach your next longitudinal analysis with a little more of that disposition, it has done what it set out to do.
+
+The rest is your work.
+
+::: callout-important
+## Status
+
+Chapter draft for v1.0.
+:::

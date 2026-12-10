@@ -1,27 +1,69 @@
 project:
   type: book
 
-execute:
-  echo: false
+sidebar:
+  float: true
+  width: 300px
+  background: "#f8f9fa"
+  border: true
+
+html:
+  port: 3000
+  
+chunk-defaults:
+  echo: true
   warning: false
   message: false
   error: false
-  freeze: auto 
+  include: false
+
+execute:
+  echo: true
+  warning: false
+  message: false
+  error: false
+  freeze: auto
+ 
 
 book:
   title: "Epidemiology and Statistical Methods for Observational Studies: Repeated Measure Analysis"
-  author: 
+  author:
     name: "Lucas Helal, PhD"
     affiliation: "Universidade Federal do Maranhão (UFMA)"
-    orcid: "0000-0002-0781-0919"
+    orcid: "0000-0002-6900-7185"   # << CONFIRA o ORCID
   date: "6/25/2026"
   chapters:
     - index.qmd
-    - intro.qmd
-    - intro-2.qmd
-    - intro-3.qmd
-    - epidemiology-1.qmd
-    - summary.qmd
+    - part: "Part I — Foundations"
+      chapters:
+        - 01-epidemiology.qmd
+        - 02-probability-descriptive.qmd
+        - 03-inference.qmd
+    - part: "Part II — Causality and Causal Inference"
+      chapters:
+        - 04-causality.qmd
+        - 05-dags-covariate-selection.qmd
+    - part: "Part III — Study Designs"
+      chapters:
+        - 06-designs.qmd
+    - part: "Part IV — From Linear Models to GLMs"
+      chapters:
+        - 07-linear-models.qmd
+        - 08-glm.qmd
+        - 09-glmm.qmd
+    - part: "Part V — The GEE Model"
+      chapters:
+        - 10-correlation-structures.qmd
+        - 11-gee.qmd
+        - 12-gee-applied.qmd
+        - 13-missing-data.qmd
+    - part: "Part VI — Practice and Case Studies"
+      chapters:
+        - 14-professional-practices.qmd
+        - 15-case-studies.qmd
+    - part: "Part VII — Closing Thoughts"
+      chapters:
+        - 16-closing-thoughts.qmd
     - references.qmd
 
 bibliography: references.bib
@@ -35,3 +77,25 @@ format:
     documentclass: scrreprt
 
 editor: visual
+knitr:
+  opts_knit:
+    root.dir: "."
+
+babelquarto:
+  languagecodes:
+  - name: pt
+    text: "Português"
+  - name: es
+    text: "Español"
+  - name: en
+    text: "English"
+  mainlanguage: 'en'
+  languages: ['pt', 'es']
+title-pt: "Epidemiologia e Métodos Estatísticos para Estudos Observacionais: Análise de Medidas Repetidas"
+title-es: "Epidemiología y Métodos Estadísticos para Estudios Observacionales: Análisis de Medidas Repetidas"
+description-pt: "Livro-texto sobre modelos estatísticos aplicados a estudos observacionais com foco em medidas repetidas e Equações de Estimação Generalizada (GEE)."
+description-es: "Libro de texto sobre modelos estadísticos aplicados a estudios observacionales, con foco en medidas repetidas y Ecuaciones de Estimación Generalizada (GEE)."
+author-pt: "Lucas Helal, PhD"
+author-es: "Lucas Helal, PhD"
+lang: en
+

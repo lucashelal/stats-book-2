@@ -1,0 +1,45 @@
+# Causal Inference and Directed Acyclic Graphs
+
+::: {.callout-note}
+## Learning objectives
+
+By the end of this chapter, you will be able to:
+
+- Read and draw a directed acyclic graph (DAG) for an epidemiological question.
+- Distinguish confounding, mediation, effect modification, and collider bias.
+- Use `dagitty` and `ggdag` to identify minimal sufficient adjustment sets.
+- Explain why conditioning on a collider can *introduce* bias.
+:::
+
+This chapter develops the causal-inference framework that the rest of the book relies on. Building on the confounding example from @sec-types-of-association, we formalise causal structures as DAGs and use them to decide *what to adjust for* — and, just as importantly, *what not to adjust for*.
+
+## From associational to causal questions
+
+::: {.callout-important}
+## Status
+Under development for v1.0.
+:::
+
+## Building DAGs with `dagitty` and `ggdag`
+
+## Confounding, mediation, and effect modification
+
+## Colliders and selection bias
+
+## Minimal sufficient adjustment sets
+
+## Key terms
+
+Confounder
+: A common cause of exposure and outcome.
+
+Collider
+: A common effect of two variables; conditioning on it opens a non-causal path.
+
+Mediator
+: A variable on the causal path between exposure and outcome.
+
+## Exercises
+
+1. Draw a DAG for the association between maternal education and low birth weight. Mark the minimal adjustment set.
+2. Give an example, from birth-cohort research, where adjusting for a variable would induce collider bias.

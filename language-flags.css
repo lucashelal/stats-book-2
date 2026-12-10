@@ -1,0 +1,39 @@
+/* language-flags.css
+   Bandeiras como imagens no switcher de idioma do babelquarto.
+   Opcional: o caminho mais simples é usar emoji direto no `text:` do
+   _quarto.yml (ver setup-multilingual.R, passo 3). Use este CSS apenas se
+   quiser ícones de bandeira de verdade.
+
+   Os links de idioma do babelquarto recebem href terminando em /<lang>/.
+   Selecionamos por esse padrão e adicionamos a bandeira como ::before. */
+
+a[href$="/en/"]::before,
+a[href$="/pt/"]::before,
+a[href$="/es/"]::before,
+a[href$="/fr/"]::before,
+a[href$="/zh/"]::before {
+  content: "";
+  display: inline-block;
+  width: 1.1em;
+  height: 0.8em;
+  margin-right: 0.4em;
+  vertical-align: middle;
+  background-size: cover;
+  background-position: center;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.1);
+}
+
+/* Bandeiras via flagcdn (substitua por arquivos locais se preferir offline) */
+a[href$="/en/"]::before { background-image: url("https://flagcdn.com/gb.svg"); }
+a[href$="/pt/"]::before { background-image: url("https://flagcdn.com/br.svg"); }
+a[href$="/es/"]::before { background-image: url("https://flagcdn.com/es.svg"); }
+a[href$="/fr/"]::before { background-image: url("https://flagcdn.com/fr.svg"); }
+a[href$="/zh/"]::before { background-image: url("https://flagcdn.com/cn.svg"); }
+
+/* Deixa a lista de idiomas em linha, com leve espaçamento (ajuste fino) */
+.quarto-title-banner .nav-language a,
+.sidebar .nav-language a {
+  margin-right: 0.6rem;
+  white-space: nowrap;
+}

@@ -1,0 +1,50 @@
+# Prefácio{.unnumbered}
+
+Esse é um livro que eu criei pra ajudar alunos de graduação e pós-graduação, pesquisadores, professores e toda a comunidade, seguindo os princípios da ciência aberta.
+
+Esse livro é atualizado constantemente e está disponível no meu GitHub:<https://www.github.com/lucashelal>.
+
+## Sobre o autor
+
+Sou o Lucas Helal, MMSc, PhD, atualmente professor externo e pesquisador de pós-doutorado na Universidade Federal do Maranhão (UFMA), no Programa de Pós-Graduação em Saúde Coletiva, do Departamento de Saúde Coletiva. Atualmente, trabalho com coortes de nascimento. Também tenho experiência em gerenciamento e análise de dados, planejamento de pesquisa, coortes de adultos e ensaios clínicos.
+
+## Sobre o livro
+
+Esse livro surgiu da necessidade de oferecer um recurso abrangente para quem se interessa pela área de saúde pública e por métodos epidemiológicos e estatísticos. Ele começa com os fundamentos da epidemiologia, probabilidade e estatística e avança para o ponto central do livro: a análise de**dados longitudinais e de medidas repetidas**por meio de modelos lineares generalizados, tendo a inferência causal como estrutura orientadora. Ele foi concebido para ser acessível a leitores com diferentes níveis de conhecimento, desde iniciantes até pesquisadores avançados, e inclui exemplos práticos, estudos de caso e exercícios para reforçar o aprendizado e facilitar a aplicação dos conceitos em situações reais.
+
+Este livro também foi pensado para ser um documento abrangente que englobe os conceitos necessários na interseção entre epidemiologia e estatística, com foco em aplicações do mundo real.
+
+## Como este livro está organizado
+
+O livro está dividido em cinco partes:
+
+- **Parte I — Fundamentos:**epidemiologia, probabilidade e estatística descritiva, e inferência estatística (frequentista e bayesiana).
+- **Parte II — Desenhos de estudo e inferência causal:**desenhos transversais e de coorte, e raciocínio causal por meio de grafos acíclicos direcionados (DAGs).
+- **Parte III — Desenhos de estudo**: supervisão dos desenhos de estudo.
+- **Parte IV — Dos modelos lineares aos GLMs:**o modelo linear como estimativa, a família exponencial e as funções de ligação.
+- **Parte V — GEE e análise longitudinal e de medidas repetidas:**a estrutura dos dados longitudinais, correlação intra-sujeito, equações de estimativa generalizadas (GEE) e dados ausentes/atrito.
+- **Parte VI — Melhores práticas em R e estudos de caso:**um fluxo de trabalho reproduzível em R e análises exemplificadas usando uma coorte de nascimentos simulada.
+
+Um conjunto de conjuntos de dados — elaborado com base em coortes de vulnerabilidade relacionadas a cuidados maternos e infantis, bem como resultados comportamentais, nutricionais, cardiometabólicos e outros, de forma com medidas repetidas.
+
+## Tradução e contribuições
+
+Este livro foi escrito em inglês. Estão previstas versões traduzidas (português do Brasil, espanhol, francês e chinês mandarim).
+
+Quero agradecer à Prof. Carolina Abreu de Carvalho, PhD (Departamento de Saúde Pública, Programa de Pós-Graduação em Saúde Coletiva, Universidade Federal do Maranhão), por suas valiosas ideias e comentários sobre o conteúdo deste livro. Sua experiência em epidemiologia e saúde pública enriqueceu muito o material apresentado aqui. Agradeço também ao Prof. Thiago Cerqueira-Silva (London School of Hygiene and Tropical Medicine) por suas valiosas contribuições, especialmente nas áreas de métodos epidemiológicos e análise estatística.
+
+## Licença
+
+Este livro está licenciado sob uma Licença Creative Commons Atribuição-NãoComercial-Compartilhamento pela mesma licença 4.0 Internacional. Você pode compartilhar e adaptar o material, desde que dê o crédito adequado, não o utilize para fins comerciais e distribua quaisquer obras derivadas sob a mesma licença. Confira os detalhes completos da licença em<https://creativecommons.org/licenses/by-nc-sa/4.0/>e fique à vontade para nos ajudar a corrigir qualquer erro encontrado durante o desenvolvimento por meio do sistema de pull requests em<https://github.com/lucashelal/stats-book-2>.
+
+## Contato
+
+- **Autor:**Lucas Helal, MMSc, PhD
+- **Instituição:**Universidade Federal do Maranhão (UFMA), Programa de Pós-Graduação em Saúde Coletiva, Departamento de Saúde Coletiva
+- **Endereço:**Rua Barão de Itapary, Centro, São Luís, Maranhão, Brasil
+- **E-mail 1:**[lucas.helal@ufma.br](mailto:lucas.helal@ufma.br)
+- **E-mail 2:**[lucashelal@gmail.com](mailto:lucashelal@gmail.com)
+- **ORCID:**[0000-0002-6900-7185](https://orcid.org/0000-0002-6900-7185)
+- **Lattes:**<http://lattes.cnpq.br/5431648099471359>
+
+
